@@ -1,0 +1,221 @@
+package com.robot4.rms.drvalue;
+
+import com.drvalue.client.SihunClient;
+import com.drvalue.client.model.EmergencyMessage;
+import com.drvalue.client.model.PoweronMessage;
+import com.drvalue.client.model.ReportMessage;
+import com.robot4.rms.biometric.dto.BiometricStatusReceiveRequest;
+import com.robot4.rms.biometric.service.BiometricService;
+import com.robot4.rms.emergency.dto.EmergencyLogReceiveRequest;
+import com.robot4.rms.emergency.service.EmergencyService;
+import com.robot4.rms.rental.repository.DeviceRentalRepository;
+import com.robot4.rms.rental.repository.DrValueCurrentRentalRow;
+import jakarta.annotation.PostConstruct;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Component;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.util.Optional;
+import java.util.concurrent.atomic.AtomicLong;
+
+@Component
+public class DrValueIntegration {
+
+    private static final Logger log = LoggerFactory.getLogger(DrValueIntegration.class);
+    private static final ZoneId KST = ZoneId.of("Asia/Seoul");
+
+    private final SihunClient client;
+    private final BiometricService biometricService;
+    private final EmergencyService emergencyService;
+    private final DeviceRentalRepository deviceRentalRepository;
+
+    private final AtomicLong reportCount = new AtomicLong();
+    private final AtomicLong poweronCount = new AtomicLong();
+    private final AtomicLong emergencyCount = new AtomicLong();
+
+    public DrValueIntegration(
+            SihunClient client,
+            BiometricService biometricService,
+            EmergencyService emergencyService,
+            DeviceRentalRepository deviceRentalRepository
+    ) {
+        this.client = client;
+        this.biometricService = biometricService;
+        this.emergencyService = emergencyService;
+        this.deviceRentalRepository = deviceRentalRepository;
+    }
+
+    @PostConstruct
+    public void wire() {
+        client.onReport(this::handleReport);
+        client.onPoweron(this::handlePoweron);
+        client.onEmergency(this::handleEmergency);
+
+        log.info("✓ DrValue SihunClient 핸들러 등록 완료");
+    }
+
+    private void handleReport(ReportMessage report) {
+        long count = reportCount.incrementAndGet();
+
+        log.info("[DrValue REPORT 수신] #{} deviceNo={}, battery={}, step={}, breath={}, lat={}, lng={}",
+                count,
+                report.deviceId(),
+                report.battery(),
+                report.stepCount(),
+                report.breathRate(),
+                report.gpsLatitude(),
+                report.gpsLongitude()
+        );
+
+        Optional<DrValueCurrentRentalRow> rentalOpt =
+                deviceRentalRepository.findCurrentRentalByDeviceNoForDrValue(report.deviceId());
+
+        if (rentalOpt.isEmpty()) {
+            log.warn("[DrValue REPORT 무시] 현재 진행 중인 임대가 없습니다. deviceNo={}", report.deviceId());
+            return;
+        }
+
+        DrValueCurrentRentalRow rental = rentalOpt.get();
+
+        BiometricStatusReceiveRequest request = new BiometricStatusReceiveRequest(
+                rental.getDeviceId(),
+                rental.getRentalId(),
+                rental.getUserId(),
+                toBatteryLevel(report.battery()),
+                "Y",
+                BigDecimal.valueOf(report.breathRate()),
+                null,
+                toIntegerSafely(report.stepCount()),
+                BigDecimal.valueOf(report.gpsLatitude()),
+                BigDecimal.valueOf(report.gpsLongitude()),
+                null,
+                toLocalDateTime(report.timestamp())
+        );
+
+        biometricService.receiveCurrentStatus(request);
+
+        log.info("[DrValue REPORT 저장 완료] deviceNo={}, deviceId={}, rentalId={}, userId={}",
+                report.deviceId(),
+                rental.getDeviceId(),
+                rental.getRentalId(),
+                rental.getUserId()
+        );
+    }
+
+    private void handlePoweron(PoweronMessage poweron) {
+        long count = poweronCount.incrementAndGet();
+
+        log.info("[DrValue POWERON 수신] #{} deviceNo={}, model={}, firmware={}",
+                count,
+                poweron.deviceId(),
+                poweron.modelName(),
+                poweron.firmwareVersion()
+        );
+    }
+
+    private void handleEmergency(EmergencyMessage emergency) {
+        long count = emergencyCount.incrementAndGet();
+
+        log.warn("[DrValue EMERGENCY 수신] #{} deviceNo={}, type={}, label={}, lat={}, lng={}",
+                count,
+                emergency.deviceId(),
+                emergency.emergencyType(),
+                emergency.emergencyLabel(),
+                emergency.gpsLatitude(),
+                emergency.gpsLongitude()
+        );
+
+        Optional<DrValueCurrentRentalRow> rentalOpt =
+                deviceRentalRepository.findCurrentRentalByDeviceNoForDrValue(emergency.deviceId());
+
+        if (rentalOpt.isEmpty()) {
+            log.warn("[DrValue EMERGENCY 무시] 현재 진행 중인 임대가 없습니다. deviceNo={}", emergency.deviceId());
+            return;
+        }
+
+        DrValueCurrentRentalRow rental = rentalOpt.get();
+
+        EmergencyLogReceiveRequest request = new EmergencyLogReceiveRequest(
+                rental.getDeviceId(),
+                rental.getRentalId(),
+                rental.getUserId(),
+                toLocalDateTime(emergency.timestamp()),
+                resolveEmergencyTypeCd(emergency),
+                "HIGH",
+                "RECEIVED",
+                null,
+                emergency.emergencyLabel(),
+                "DrValue 응급 메시지 수신"
+        );
+
+        emergencyService.receiveEmergencyLog(request);
+
+        log.warn("[DrValue EMERGENCY 저장 완료] deviceNo={}, deviceId={}, rentalId={}, userId={}",
+                emergency.deviceId(),
+                rental.getDeviceId(),
+                rental.getRentalId(),
+                rental.getUserId()
+        );
+    }
+
+    private String resolveEmergencyTypeCd(EmergencyMessage emergency) {
+        if (emergency.kind() != null) {
+            return emergency.kind().name();
+        }
+
+        if (emergency.emergencyLabel() != null && !emergency.emergencyLabel().isBlank()) {
+            return emergency.emergencyLabel();
+        }
+
+        return "UNKNOWN";
+    }
+
+    private LocalDateTime toLocalDateTime(java.time.Instant instant) {
+        if (instant == null) {
+            return LocalDateTime.now();
+        }
+
+        return LocalDateTime.ofInstant(instant, KST);
+    }
+
+    private Integer toBatteryLevel(double battery) {
+        int value = (int) Math.round(battery);
+
+        if (value < 0) {
+            return 0;
+        }
+
+        if (value > 100) {
+            return 100;
+        }
+
+        return value;
+    }
+
+    private Integer toIntegerSafely(long value) {
+        if (value > Integer.MAX_VALUE) {
+            return Integer.MAX_VALUE;
+        }
+
+        if (value < Integer.MIN_VALUE) {
+            return Integer.MIN_VALUE;
+        }
+
+        return (int) value;
+    }
+
+    public long getReportCount() {
+        return reportCount.get();
+    }
+
+    public long getPoweronCount() {
+        return poweronCount.get();
+    }
+
+    public long getEmergencyCount() {
+        return emergencyCount.get();
+    }
+}
