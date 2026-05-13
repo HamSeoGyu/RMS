@@ -189,6 +189,21 @@ public class BiometricService {
         validateRentalExists(request.rentalId());
         validateUserExists(request.userId());
 
+        if (biometricRepository.countActiveDailyLog(
+                request.deviceId(),
+                request.userId(),
+                request.logDate()
+        ) > 0) {
+            throw new IllegalArgumentException(
+                    "이미 해당 날짜의 생체 로그가 존재합니다. deviceId="
+                            + request.deviceId()
+                            + ", userId="
+                            + request.userId()
+                            + ", logDate="
+                            + request.logDate()
+            );
+        }
+
         BiometricLog biometricLog = BiometricLog.create(
                 request.deviceId(),
                 request.rentalId(),

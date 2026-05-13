@@ -798,4 +798,18 @@ public interface BiometricRepository extends JpaRepository<BiometricLog, Long> {
             @Param("userId") Integer userId,
             @Param("logDate") LocalDate logDate
     );
+    @Query("""
+        select count(b)
+        from BiometricLog b
+        where b.deviceId = :deviceId
+          and b.userId = :userId
+          and b.logDate = :logDate
+          and b.deletedYn = 'N'
+          and b.activeYn = 'Y'
+        """)
+    long countActiveDailyLog(
+            @Param("deviceId") Integer deviceId,
+            @Param("userId") Integer userId,
+            @Param("logDate") LocalDate logDate
+    );
 }
