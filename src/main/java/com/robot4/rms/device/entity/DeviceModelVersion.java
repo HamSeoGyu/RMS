@@ -68,4 +68,88 @@ public class DeviceModelVersion {
     public DeviceModel getModel() {
         return model;
     }
+
+    public static DeviceModelVersion create(
+            DeviceModel model,
+            Long manualFileId,
+            String modelVersion,
+            String modelCode,
+            String specification,
+            LocalDateTime releasedAt,
+            String activeYn,
+            String remark
+    ) {
+        DeviceModelVersion version = new DeviceModelVersion();
+
+        LocalDateTime now = LocalDateTime.now();
+
+        version.model = model;
+        version.manualFileId = manualFileId;
+        version.modelVersion = modelVersion;
+        version.modelCode = modelCode;
+        version.specification = specification;
+        version.releasedAt = releasedAt;
+        version.activeYn = activeYn == null ? "Y" : activeYn;
+        version.remark = remark;
+        version.createdAt = now;
+        version.updatedAt = now;
+        version.deletedYn = "N";
+
+        return version;
+    }
+
+    public void update(
+            Long manualFileId,
+            String modelVersion,
+            String modelCode,
+            String specification,
+            LocalDateTime releasedAt,
+            String activeYn,
+            String remark
+    ) {
+        if (manualFileId != null) {
+            this.manualFileId = manualFileId;
+        }
+
+        if (modelVersion != null) {
+            this.modelVersion = modelVersion;
+        }
+
+        if (modelCode != null) {
+            this.modelCode = modelCode;
+        }
+
+        if (specification != null) {
+            this.specification = specification;
+        }
+
+        if (releasedAt != null) {
+            this.releasedAt = releasedAt;
+        }
+
+        if (activeYn != null) {
+            this.activeYn = activeYn;
+        }
+
+        if (remark != null) {
+            this.remark = remark;
+        }
+
+        this.updatedAt = LocalDateTime.now();
+    }
+
+    public void delete() {
+        this.deletedYn = "Y";
+        this.activeYn = "N";
+        this.deletedAt = LocalDateTime.now();
+        this.updatedAt = LocalDateTime.now();
+    }
+
+    public String getModelVersion() {
+        return modelVersion;
+    }
+
+    public String getModelCode() {
+        return modelCode;
+    }
 }

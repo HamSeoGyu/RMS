@@ -25,7 +25,10 @@ import com.robot4.rms.device.dto.DeviceModelCommandResponse;
 import com.robot4.rms.device.dto.DeviceModelCreateRequest;
 import com.robot4.rms.device.dto.DeviceModelListResponse;
 import com.robot4.rms.device.dto.DeviceModelUpdateRequest;
-
+import com.robot4.rms.device.dto.DeviceModelVersionCommandResponse;
+import com.robot4.rms.device.dto.DeviceModelVersionCreateRequest;
+import com.robot4.rms.device.dto.DeviceModelVersionListResponse;
+import com.robot4.rms.device.dto.DeviceModelVersionUpdateRequest;
 @RestController
 @RequestMapping("/api/device")
 public class DeviceController {
@@ -170,6 +173,48 @@ public class DeviceController {
             @PathVariable Integer modelId
     ) {
         deviceService.deleteDeviceModel(modelId);
+        return ApiResponse.ok();
+    }
+
+    @GetMapping("/model-versions/list")
+    public ApiResponse<PageResponse<DeviceModelVersionListResponse>> searchDeviceModelVersions(
+            @RequestParam(required = false) Integer modelId,
+            @RequestParam(required = false) String searchKeyword,
+            @PageableDefault(size = 20) Pageable pageable
+    ) {
+        Page<DeviceModelVersionListResponse> page =
+                deviceService.searchDeviceModelVersions(modelId, searchKeyword, pageable);
+
+        return ApiResponse.ok(PageResponse.from(page));
+    }
+
+    @GetMapping("/model-versions/detail/{modelVersionId}")
+    public ApiResponse<DeviceModelVersionListResponse> getDeviceModelVersionDetail(
+            @PathVariable Integer modelVersionId
+    ) {
+        return ApiResponse.ok(deviceService.getDeviceModelVersionDetail(modelVersionId));
+    }
+
+    @PostMapping("/model-versions")
+    public ApiResponse<DeviceModelVersionCommandResponse> createDeviceModelVersion(
+            @Valid @RequestBody DeviceModelVersionCreateRequest request
+    ) {
+        return ApiResponse.ok(deviceService.createDeviceModelVersion(request));
+    }
+
+    @PatchMapping("/model-versions/{modelVersionId}")
+    public ApiResponse<DeviceModelVersionCommandResponse> updateDeviceModelVersion(
+            @PathVariable Integer modelVersionId,
+            @Valid @RequestBody DeviceModelVersionUpdateRequest request
+    ) {
+        return ApiResponse.ok(deviceService.updateDeviceModelVersion(modelVersionId, request));
+    }
+
+    @DeleteMapping("/model-versions/{modelVersionId}")
+    public ApiResponse<Void> deleteDeviceModelVersion(
+            @PathVariable Integer modelVersionId
+    ) {
+        deviceService.deleteDeviceModelVersion(modelVersionId);
         return ApiResponse.ok();
     }
 
