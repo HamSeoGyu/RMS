@@ -176,4 +176,16 @@ public class BiometricLog {
     public Long getLogId() {
         return logId;
     }
+
+    public Integer getDeviceId() {
+        return deviceId;
+    }
+
+    public Long getRentalId() {
+        return rentalId;
+    }
+
+    public Integer getUserId() {
+        return userId;
+    }
 }

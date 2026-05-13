@@ -183,4 +183,16 @@ public class EmergencyLog {
     public Long getEmergencyLogId() {
         return emergencyLogId;
     }
+
+    public Integer getDeviceId() {
+        return deviceId;
+    }
+
+    public Long getRentalId() {
+        return rentalId;
+    }
+
+    public Integer getUserId() {
+        return userId;
+    }
 }

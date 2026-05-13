@@ -782,11 +782,11 @@ public interface BiometricRepository extends JpaRepository<BiometricLog, Long> {
           and active_yn = 'Y'
         """, nativeQuery = true)
     long countActiveUserById(@Param("userId") Integer userId);
+
     @Query("""
         select b
         from BiometricLog b
         where b.deviceId = :deviceId
-          and b.rentalId = :rentalId
           and b.userId = :userId
           and b.logDate = :logDate
           and b.deletedYn = 'N'
@@ -794,7 +794,6 @@ public interface BiometricRepository extends JpaRepository<BiometricLog, Long> {
         """)
     Optional<BiometricLog> findTodayLogForReceive(
             @Param("deviceId") Integer deviceId,
-            @Param("rentalId") Long rentalId,
             @Param("userId") Integer userId,
             @Param("logDate") LocalDate logDate
     );
@@ -811,6 +810,20 @@ public interface BiometricRepository extends JpaRepository<BiometricLog, Long> {
             @Param("deviceId") Integer deviceId,
             @Param("userId") Integer userId,
             @Param("logDate") LocalDate logDate
+    );
+    @Query(value = """
+        select count(*)
+        from device_rental
+        where rental_id = :rentalId
+          and device_id = :deviceId
+          and user_id = :userId
+          and deleted_yn = 'N'
+          and active_yn = 'Y'
+        """, nativeQuery = true)
+    long countActiveRentalMapping(
+            @Param("rentalId") Long rentalId,
+            @Param("deviceId") Integer deviceId,
+            @Param("userId") Integer userId
     );
 
 }

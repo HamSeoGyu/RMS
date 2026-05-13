@@ -188,6 +188,7 @@ public class BiometricService {
         validateDeviceExists(request.deviceId());
         validateRentalExists(request.rentalId());
         validateUserExists(request.userId());
+        validateRentalMapping(request.rentalId(), request.deviceId(), request.userId());
 
         if (biometricRepository.countActiveDailyLog(
                 request.deviceId(),
@@ -244,6 +245,20 @@ public class BiometricService {
             validateUserExists(request.userId());
         }
 
+        Integer finalDeviceId = request.deviceId() != null
+                ? request.deviceId()
+                : biometricLog.getDeviceId();
+
+        Long finalRentalId = request.rentalId() != null
+                ? request.rentalId()
+                : biometricLog.getRentalId();
+
+        Integer finalUserId = request.userId() != null
+                ? request.userId()
+                : biometricLog.getUserId();
+
+        validateRentalMapping(finalRentalId, finalDeviceId, finalUserId);
+
         biometricLog.update(
                 request.deviceId(),
                 request.rentalId(),
@@ -282,6 +297,7 @@ public class BiometricService {
         validateDeviceExists(request.deviceId());
         validateRentalExists(request.rentalId());
         validateUserExists(request.userId());
+        validateRentalMapping(request.rentalId(), request.deviceId(), request.userId());
 
         String normalizedWearingYn = normalize(request.wearingYn());
         String finalWearingYn = normalizedWearingYn == null ? "N" : normalizedWearingYn;
@@ -329,7 +345,6 @@ public class BiometricService {
 
         BiometricLog biometricLog = biometricRepository.findTodayLogForReceive(
                 request.deviceId(),
-                request.rentalId(),
                 request.userId(),
                 logDate
         ).orElseGet(() -> BiometricLog.create(
@@ -529,6 +544,22 @@ public class BiometricService {
     private void validateUserExists(Integer userId) {
         if (userId == null || biometricRepository.countActiveUserById(userId) == 0) {
             throw new IllegalArgumentException("존재하지 않는 사용자입니다. userId=" + userId);
+        }
+    }
+
+    private void validateRentalMapping(Long rentalId, Integer deviceId, Integer userId) {
+        if (rentalId == null || deviceId == null || userId == null) {
+            throw new IllegalArgumentException(
+                    "임대 정보 검증에 필요한 값이 부족합니다. rentalId="
+                            + rentalId + ", deviceId=" + deviceId + ", userId=" + userId
+            );
+        }
+
+        if (biometricRepository.countActiveRentalMapping(rentalId, deviceId, userId) == 0) {
+            throw new IllegalArgumentException(
+                    "임대 정보와 디바이스/사용자 정보가 일치하지 않습니다. rentalId="
+                            + rentalId + ", deviceId=" + deviceId + ", userId=" + userId
+            );
         }
     }
 

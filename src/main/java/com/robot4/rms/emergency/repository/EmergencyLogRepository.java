@@ -561,4 +561,19 @@ public interface EmergencyLogRepository extends JpaRepository<EmergencyLog, Long
           and active_yn = 'Y'
         """, nativeQuery = true)
     long countActiveUserById(@Param("userId") Integer userId);
+
+    @Query(value = """
+        select count(*)
+        from device_rental
+        where rental_id = :rentalId
+          and device_id = :deviceId
+          and user_id = :userId
+          and deleted_yn = 'N'
+          and active_yn = 'Y'
+        """, nativeQuery = true)
+    long countActiveRentalMapping(
+            @Param("rentalId") Long rentalId,
+            @Param("deviceId") Integer deviceId,
+            @Param("userId") Integer userId
+    );
 }
