@@ -812,4 +812,5 @@ public interface BiometricRepository extends JpaRepository<BiometricLog, Long> {
             @Param("userId") Integer userId,
             @Param("logDate") LocalDate logDate
     );
+
 }
