@@ -193,9 +193,9 @@ public class BiometricController {
      * 생체 현재상태 수신/갱신
      *
      * 예)
-     * POST /api/biometric/status/receive
+     * POST /api/biometric/status
      */
-    @PostMapping("/status/receive")
+    @PostMapping("/status")
     public ApiResponse<BiometricStatusReceiveResponse> receiveCurrentStatus(
             @Valid @RequestBody BiometricStatusReceiveRequest request
     ) {
