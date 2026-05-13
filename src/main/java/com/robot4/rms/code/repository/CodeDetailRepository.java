@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface CodeDetailRepository extends JpaRepository<TbCodeDtl, Integer> {
 
@@ -38,5 +39,20 @@ public interface CodeDetailRepository extends JpaRepository<TbCodeDtl, Integer> 
             """, nativeQuery = true)
     List<CodeDetailRow> findCodeDetailsByCodeGroupCd(
             @Param("codeGroupCd") String codeGroupCd
+    );
+    boolean existsByCodeIdAndCodeValueCdAndDeletedYn(
+            Integer codeId,
+            String codeValueCd,
+            String deletedYn
+    );
+
+    Optional<TbCodeDtl> findByCodeDtlIdAndDeletedYn(
+            Integer codeDtlId,
+            String deletedYn
+    );
+
+    List<TbCodeDtl> findByCodeIdAndDeletedYn(
+            Integer codeId,
+            String deletedYn
     );
 }

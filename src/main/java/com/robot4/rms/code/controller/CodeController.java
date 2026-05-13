@@ -7,7 +7,13 @@ import com.robot4.rms.global.response.ApiResponse;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-
+import com.robot4.rms.code.dto.CodeDetailCommandResponse;
+import com.robot4.rms.code.dto.CodeDetailCreateRequest;
+import com.robot4.rms.code.dto.CodeDetailUpdateRequest;
+import com.robot4.rms.code.dto.CodeGroupCommandResponse;
+import com.robot4.rms.code.dto.CodeGroupCreateRequest;
+import com.robot4.rms.code.dto.CodeGroupUpdateRequest;
+import jakarta.validation.Valid;
 @RestController
 @RequestMapping("/api/codes")
 public class CodeController {
@@ -53,5 +59,51 @@ public class CodeController {
             @PathVariable String codeGroupCd
     ) {
         return ApiResponse.ok(codeService.getCodeDetails(codeGroupCd));
+    }
+
+    @PostMapping("/groups")
+    public ApiResponse<CodeGroupCommandResponse> createCodeGroup(
+            @Valid @RequestBody CodeGroupCreateRequest request
+    ) {
+        return ApiResponse.ok(codeService.createCodeGroup(request));
+    }
+
+    @PatchMapping("/groups/{codeId}")
+    public ApiResponse<CodeGroupCommandResponse> updateCodeGroup(
+            @PathVariable Integer codeId,
+            @Valid @RequestBody CodeGroupUpdateRequest request
+    ) {
+        return ApiResponse.ok(codeService.updateCodeGroup(codeId, request));
+    }
+
+    @DeleteMapping("/groups/{codeId}")
+    public ApiResponse<Void> deleteCodeGroup(
+            @PathVariable Integer codeId
+    ) {
+        codeService.deleteCodeGroup(codeId);
+        return ApiResponse.ok();
+    }
+
+    @PostMapping("/details")
+    public ApiResponse<CodeDetailCommandResponse> createCodeDetail(
+            @Valid @RequestBody CodeDetailCreateRequest request
+    ) {
+        return ApiResponse.ok(codeService.createCodeDetail(request));
+    }
+
+    @PatchMapping("/details/{codeDtlId}")
+    public ApiResponse<CodeDetailCommandResponse> updateCodeDetail(
+            @PathVariable Integer codeDtlId,
+            @Valid @RequestBody CodeDetailUpdateRequest request
+    ) {
+        return ApiResponse.ok(codeService.updateCodeDetail(codeDtlId, request));
+    }
+
+    @DeleteMapping("/details/{codeDtlId}")
+    public ApiResponse<Void> deleteCodeDetail(
+            @PathVariable Integer codeDtlId
+    ) {
+        codeService.deleteCodeDetail(codeDtlId);
+        return ApiResponse.ok();
     }
 }

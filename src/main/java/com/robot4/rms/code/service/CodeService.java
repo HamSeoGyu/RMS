@@ -10,7 +10,14 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-
+import com.robot4.rms.code.dto.CodeDetailCommandResponse;
+import com.robot4.rms.code.dto.CodeDetailCreateRequest;
+import com.robot4.rms.code.dto.CodeDetailUpdateRequest;
+import com.robot4.rms.code.dto.CodeGroupCommandResponse;
+import com.robot4.rms.code.dto.CodeGroupCreateRequest;
+import com.robot4.rms.code.dto.CodeGroupUpdateRequest;
+import com.robot4.rms.code.entity.TbCode;
+import com.robot4.rms.code.entity.TbCodeDtl;
 @Service
 @Transactional(readOnly = true)
 public class CodeService {
@@ -46,6 +53,116 @@ public class CodeService {
                 .stream()
                 .map(this::toCodeDetailResponse)
                 .toList();
+    }
+
+    @Transactional
+    public CodeGroupCommandResponse createCodeGroup(CodeGroupCreateRequest request) {
+        String codeGroupCd = requireText(request.codeGroupCd(), "코드 그룹 코드는 필수입니다.");
+        String codeGroupName = requireText(request.codeGroupName(), "코드 그룹명은 필수입니다.");
+        String activeYn = normalizeYn(request.activeYn(), "Y");
+
+        if (codeRepository.existsByCodeGroupCdAndDeletedYn(codeGroupCd, "N")) {
+            throw new IllegalArgumentException("이미 존재하는 코드 그룹 코드입니다. codeGroupCd=" + codeGroupCd);
+        }
+
+        TbCode codeGroup = TbCode.create(
+                codeGroupCd,
+                codeGroupName,
+                activeYn,
+                normalize(request.remark())
+        );
+
+        TbCode savedCodeGroup = codeRepository.save(codeGroup);
+
+        return new CodeGroupCommandResponse(savedCodeGroup.getCodeId());
+    }
+
+    @Transactional
+    public CodeGroupCommandResponse updateCodeGroup(
+            Integer codeId,
+            CodeGroupUpdateRequest request
+    ) {
+        TbCode codeGroup = codeRepository.findByCodeIdAndDeletedYn(codeId, "N")
+                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 코드 그룹입니다. codeId=" + codeId));
+
+        codeGroup.update(
+                normalize(request.codeGroupName()),
+                normalizeYnNullable(request.activeYn()),
+                normalize(request.remark())
+        );
+
+        return new CodeGroupCommandResponse(codeGroup.getCodeId());
+    }
+
+    @Transactional
+    public void deleteCodeGroup(Integer codeId) {
+        TbCode codeGroup = codeRepository.findByCodeIdAndDeletedYn(codeId, "N")
+                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 코드 그룹입니다. codeId=" + codeId));
+
+        List<TbCodeDtl> details = codeDetailRepository.findByCodeIdAndDeletedYn(codeId, "N");
+
+        for (TbCodeDtl detail : details) {
+            detail.delete();
+        }
+
+        codeGroup.delete();
+    }
+
+    @Transactional
+    public CodeDetailCommandResponse createCodeDetail(CodeDetailCreateRequest request) {
+        Integer codeId = request.codeId();
+
+        codeRepository.findByCodeIdAndDeletedYnAndActiveYn(codeId, "N", "Y")
+                .orElseThrow(() -> new IllegalArgumentException("존재하지 않거나 비활성 상태인 코드 그룹입니다. codeId=" + codeId));
+
+        String codeValueCd = requireText(request.codeValueCd(), "코드값은 필수입니다.");
+        String codeName = requireText(request.codeName(), "코드명은 필수입니다.");
+        String activeYn = normalizeYn(request.activeYn(), "Y");
+
+        if (codeDetailRepository.existsByCodeIdAndCodeValueCdAndDeletedYn(codeId, codeValueCd, "N")) {
+            throw new IllegalArgumentException(
+                    "이미 존재하는 코드 상세 값입니다. codeId=" + codeId + ", codeValueCd=" + codeValueCd
+            );
+        }
+
+        TbCodeDtl codeDetail = TbCodeDtl.create(
+                codeId,
+                codeValueCd,
+                codeName,
+                request.sortOrder(),
+                activeYn,
+                normalize(request.remark())
+        );
+
+        TbCodeDtl savedCodeDetail = codeDetailRepository.save(codeDetail);
+
+        return new CodeDetailCommandResponse(savedCodeDetail.getCodeDtlId());
+    }
+
+    @Transactional
+    public CodeDetailCommandResponse updateCodeDetail(
+            Integer codeDtlId,
+            CodeDetailUpdateRequest request
+    ) {
+        TbCodeDtl codeDetail = codeDetailRepository.findByCodeDtlIdAndDeletedYn(codeDtlId, "N")
+                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 코드 상세입니다. codeDtlId=" + codeDtlId));
+
+        codeDetail.update(
+                normalize(request.codeName()),
+                request.sortOrder(),
+                normalizeYnNullable(request.activeYn()),
+                normalize(request.remark())
+        );
+
+        return new CodeDetailCommandResponse(codeDetail.getCodeDtlId());
+    }
+
+    @Transactional
+    public void deleteCodeDetail(Integer codeDtlId) {
+        TbCodeDtl codeDetail = codeDetailRepository.findByCodeDtlIdAndDeletedYn(codeDtlId, "N")
+                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 코드 상세입니다. codeDtlId=" + codeDtlId));
+
+        codeDetail.delete();
     }
 
     private CodeGroupResponse toCodeGroupResponse(CodeGroupRow row) {
@@ -86,5 +203,33 @@ public class CodeService {
         }
 
         return value.trim();
+    }
+
+    private String normalizeYn(String value, String defaultValue) {
+        String normalized = normalize(value);
+
+        if (normalized == null) {
+            return defaultValue;
+        }
+
+        if (!normalized.equals("Y") && !normalized.equals("N")) {
+            throw new IllegalArgumentException("activeYn은 Y 또는 N만 사용할 수 있습니다.");
+        }
+
+        return normalized;
+    }
+
+    private String normalizeYnNullable(String value) {
+        String normalized = normalize(value);
+
+        if (normalized == null) {
+            return null;
+        }
+
+        if (!normalized.equals("Y") && !normalized.equals("N")) {
+            throw new IllegalArgumentException("activeYn은 Y 또는 N만 사용할 수 있습니다.");
+        }
+
+        return normalized;
     }
 }

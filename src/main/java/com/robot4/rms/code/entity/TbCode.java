@@ -43,4 +43,52 @@ public class TbCode {
     public Integer getCodeId() {
         return codeId;
     }
+
+    public static TbCode create(
+            String codeGroupCd,
+            String codeGroupName,
+            String activeYn,
+            String remark
+    ) {
+        TbCode code = new TbCode();
+
+        LocalDateTime now = LocalDateTime.now();
+
+        code.codeGroupCd = codeGroupCd;
+        code.codeGroupName = codeGroupName;
+        code.activeYn = activeYn == null ? "Y" : activeYn;
+        code.remark = remark;
+        code.createdAt = now;
+        code.updatedAt = now;
+        code.deletedYn = "N";
+
+        return code;
+    }
+
+    public void update(
+            String codeGroupName,
+            String activeYn,
+            String remark
+    ) {
+        if (codeGroupName != null) {
+            this.codeGroupName = codeGroupName;
+        }
+
+        if (activeYn != null) {
+            this.activeYn = activeYn;
+        }
+
+        if (remark != null) {
+            this.remark = remark;
+        }
+
+        this.updatedAt = LocalDateTime.now();
+    }
+
+    public void delete() {
+        this.deletedYn = "Y";
+        this.activeYn = "N";
+        this.deletedAt = LocalDateTime.now();
+        this.updatedAt = LocalDateTime.now();
+    }
 }

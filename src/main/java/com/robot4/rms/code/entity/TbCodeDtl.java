@@ -49,4 +49,61 @@ public class TbCodeDtl {
     public Integer getCodeDtlId() {
         return codeDtlId;
     }
+
+    public static TbCodeDtl create(
+            Integer codeId,
+            String codeValueCd,
+            String codeName,
+            Integer sortOrder,
+            String activeYn,
+            String remark
+    ) {
+        TbCodeDtl detail = new TbCodeDtl();
+
+        LocalDateTime now = LocalDateTime.now();
+
+        detail.codeId = codeId;
+        detail.codeValueCd = codeValueCd;
+        detail.codeName = codeName;
+        detail.sortOrder = sortOrder;
+        detail.activeYn = activeYn == null ? "Y" : activeYn;
+        detail.remark = remark;
+        detail.createdAt = now;
+        detail.updatedAt = now;
+        detail.deletedYn = "N";
+
+        return detail;
+    }
+
+    public void update(
+            String codeName,
+            Integer sortOrder,
+            String activeYn,
+            String remark
+    ) {
+        if (codeName != null) {
+            this.codeName = codeName;
+        }
+
+        if (sortOrder != null) {
+            this.sortOrder = sortOrder;
+        }
+
+        if (activeYn != null) {
+            this.activeYn = activeYn;
+        }
+
+        if (remark != null) {
+            this.remark = remark;
+        }
+
+        this.updatedAt = LocalDateTime.now();
+    }
+
+    public void delete() {
+        this.deletedYn = "Y";
+        this.activeYn = "N";
+        this.deletedAt = LocalDateTime.now();
+        this.updatedAt = LocalDateTime.now();
+    }
 }

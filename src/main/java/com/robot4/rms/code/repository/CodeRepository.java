@@ -5,6 +5,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface CodeRepository extends JpaRepository<TbCode, Integer> {
 
@@ -29,4 +30,20 @@ public interface CodeRepository extends JpaRepository<TbCode, Integer> {
             order by c.code_group_cd asc, c.code_id asc
             """, nativeQuery = true)
     List<CodeGroupRow> findCodeGroups();
+
+    boolean existsByCodeGroupCdAndDeletedYn(
+            String codeGroupCd,
+            String deletedYn
+    );
+
+    Optional<TbCode> findByCodeIdAndDeletedYn(
+            Integer codeId,
+            String deletedYn
+    );
+
+    Optional<TbCode> findByCodeIdAndDeletedYnAndActiveYn(
+            Integer codeId,
+            String deletedYn,
+            String activeYn
+    );
 }
