@@ -55,4 +55,64 @@ public class DeviceModel {
     public String getModelName() {
         return modelName;
     }
+
+    public static DeviceModel create(
+            String modelName,
+            String manufacturerName,
+            String deviceTypeCd,
+            String activeYn,
+            String remark
+    ) {
+        DeviceModel model = new DeviceModel();
+
+        LocalDateTime now = LocalDateTime.now();
+
+        model.modelName = modelName;
+        model.manufacturerName = manufacturerName;
+        model.deviceTypeCd = deviceTypeCd;
+        model.activeYn = activeYn == null ? "Y" : activeYn;
+        model.remark = remark;
+        model.createdAt = now;
+        model.updatedAt = now;
+        model.deletedYn = "N";
+
+        return model;
+    }
+
+    public void update(
+            String modelName,
+            String manufacturerName,
+            String deviceTypeCd,
+            String activeYn,
+            String remark
+    ) {
+        if (modelName != null) {
+            this.modelName = modelName;
+        }
+
+        if (manufacturerName != null) {
+            this.manufacturerName = manufacturerName;
+        }
+
+        if (deviceTypeCd != null) {
+            this.deviceTypeCd = deviceTypeCd;
+        }
+
+        if (activeYn != null) {
+            this.activeYn = activeYn;
+        }
+
+        if (remark != null) {
+            this.remark = remark;
+        }
+
+        this.updatedAt = LocalDateTime.now();
+    }
+
+    public void delete() {
+        this.deletedYn = "Y";
+        this.activeYn = "N";
+        this.deletedAt = LocalDateTime.now();
+        this.updatedAt = LocalDateTime.now();
+    }
 }

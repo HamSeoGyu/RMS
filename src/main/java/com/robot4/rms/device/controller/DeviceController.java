@@ -21,6 +21,11 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import com.robot4.rms.device.dto.DeviceDetailResponse;
+import com.robot4.rms.device.dto.DeviceModelCommandResponse;
+import com.robot4.rms.device.dto.DeviceModelCreateRequest;
+import com.robot4.rms.device.dto.DeviceModelListResponse;
+import com.robot4.rms.device.dto.DeviceModelUpdateRequest;
+
 @RestController
 @RequestMapping("/api/device")
 public class DeviceController {
@@ -132,6 +137,40 @@ public class DeviceController {
             @PathVariable Integer modelId
     ) {
         return ApiResponse.ok(deviceService.getDeviceModelDetail(modelId));
+    }
+
+    @GetMapping("/models/list")
+    public ApiResponse<PageResponse<DeviceModelListResponse>> searchDeviceModels(
+            @RequestParam(required = false) String searchKeyword,
+            @PageableDefault(size = 20) Pageable pageable
+    ) {
+        Page<DeviceModelListResponse> page =
+                deviceService.searchDeviceModels(searchKeyword, pageable);
+
+        return ApiResponse.ok(PageResponse.from(page));
+    }
+
+    @PostMapping("/models")
+    public ApiResponse<DeviceModelCommandResponse> createDeviceModel(
+            @Valid @RequestBody DeviceModelCreateRequest request
+    ) {
+        return ApiResponse.ok(deviceService.createDeviceModel(request));
+    }
+
+    @PatchMapping("/models/{modelId}")
+    public ApiResponse<DeviceModelCommandResponse> updateDeviceModel(
+            @PathVariable Integer modelId,
+            @Valid @RequestBody DeviceModelUpdateRequest request
+    ) {
+        return ApiResponse.ok(deviceService.updateDeviceModel(modelId, request));
+    }
+
+    @DeleteMapping("/models/{modelId}")
+    public ApiResponse<Void> deleteDeviceModel(
+            @PathVariable Integer modelId
+    ) {
+        deviceService.deleteDeviceModel(modelId);
+        return ApiResponse.ok();
     }
 
     @GetMapping("/as/deviceid/{deviceId}")
