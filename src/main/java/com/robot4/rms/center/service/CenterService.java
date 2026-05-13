@@ -1,0 +1,91 @@
+package com.robot4.rms.center.service;
+
+import com.robot4.rms.center.dto.*;
+import com.robot4.rms.center.entity.Center;
+import com.robot4.rms.center.repository.CenterRepository;
+import com.robot4.rms.global.response.ApiResponse;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@RequiredArgsConstructor
+public class CenterService {
+
+    private final CenterRepository centerRepository;
+
+    // 목록 조회
+    @Transactional(readOnly = true)
+    public Page<CenterListResponse> getCenterList(CenterSearchRequest request, Pageable pageable) {
+        return centerRepository.findCentersByCondition(request, pageable)
+                .map(c -> new CenterListResponse(c.getCenterId(), c.getCenterName(), c.getCenterTypeCd(), c.getActiveYn(), c.getCreatedAt()));
+    }
+
+    // 단건 상세 조회
+    @Transactional(readOnly = true)
+    public CenterDetailResponse getCenterDetail(Integer centerId) {
+        Center center = centerRepository.findByCenterIdAndDeletedYn(centerId, "N")
+                .orElseThrow(() -> new IllegalArgumentException("존재하지 않거나 삭제된 센터입니다."));
+
+        return new CenterDetailResponse(
+                center.getCenterId(), center.getRentalCompanyId(), center.getCenterName(), center.getCenterTypeCd(),
+                center.getHeadquartersYn(), center.getRepresentativePhone(), center.getAddress(),
+                center.getAddressDetail(), center.getZipCode(), center.getRemark(), center.getActiveYn(),
+                center.getCreatedAt(), center.getUpdatedAt()
+        );
+    }
+
+    // 신규 등록
+    @Transactional
+    public ApiResponse<Integer> createCenter(CenterSaveRequest request) {
+        Center center = Center.builder()
+                .rentalCompanyId(request.rentalCompanyId())
+                .centerName(request.centerName())
+                .centerTypeCd(request.centerTypeCd())
+                .headquartersYn(request.headquartersYn() != null ? request.headquartersYn() : "N")
+                .representativePhone(request.representativePhone())
+                .address(request.address())
+                .addressDetail(request.addressDetail())
+                .zipCode(request.zipCode())
+                .remark(request.remark())
+                .build();
+        Center saved = centerRepository.save(center);
+
+        return ApiResponse.ok("센터가 정상적으로 등록되었습니다.", saved.getCenterId());
+    }
+
+    // 정보 수정
+    @Transactional
+    public ApiResponse<Void> updateCenter(Integer centerId, CenterUpdateRequest request) {
+        Center center = centerRepository.findByCenterIdAndDeletedYn(centerId, "N")
+                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 센터입니다."));
+
+        center.updateInfo(request.centerName(), request.centerTypeCd(), request.headquartersYn(),
+                request.representativePhone(), request.address(), request.addressDetail(),
+                request.zipCode(), request.remark());
+
+        return ApiResponse.ok("센터 정보가 수정되었습니다.", null);
+    }
+
+    // 논리 삭제
+    @Transactional
+    public ApiResponse<Void> deleteCenter(Integer centerId) {
+        Center center = centerRepository.findByCenterIdAndDeletedYn(centerId, "N")
+                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 센터입니다."));
+        center.markAsDeleted();
+
+        return ApiResponse.ok("센터가 성공적으로 삭제되었습니다.", null);
+    }
+
+    // 활성/비활성 변경
+    @Transactional
+    public ApiResponse<Void> updateActivation(Integer centerId, ActivationUpdateRequest request) {
+        Center center = centerRepository.findByCenterIdAndDeletedYn(centerId, "N")
+                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 센터입니다."));
+        center.updateActivation(request.activeYn());
+
+        return ApiResponse.ok("센터 활성화 상태가 변경되었습니다.", null);
+    }
+}

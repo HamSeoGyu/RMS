@@ -1,16 +1,18 @@
 package com.robot4.rms.center.entity;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
+import lombok.*;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "center")
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@AllArgsConstructor
+@Builder
 public class Center {
 
     @Id
@@ -18,17 +20,18 @@ public class Center {
     @Column(name = "center_id")
     private Integer centerId;
 
-    @Column(name = "rental_company_id", nullable = false)
+    @Column(name = "rental_company_id")
     private Integer rentalCompanyId;
 
-    @Column(name = "center_name", nullable = false, length = 100)
+    @Column(name = "center_name", length = 100, nullable = false)
     private String centerName;
 
     @Column(name = "center_type_cd", length = 30)
     private String centerTypeCd;
 
-    @Column(name = "headquarters_yn", nullable = false, length = 1)
-    private String headquartersYn;
+    @Column(name = "headquarters_yn", length = 1)
+    @Builder.Default
+    private String headquartersYn = "N";
 
     @Column(name = "representative_phone", length = 30)
     private String representativePhone;
@@ -45,29 +48,48 @@ public class Center {
     @Column(name = "remark", columnDefinition = "TEXT")
     private String remark;
 
-    @Column(name = "created_at", nullable = false)
+    @CreationTimestamp
+    @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
 
-    @Column(name = "updated_at", nullable = false)
+    @UpdateTimestamp
+    @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
-    @Column(name = "deleted_yn", nullable = false, length = 1)
-    private String deletedYn;
+    @Column(name = "deleted_yn", length = 1)
+    @Builder.Default
+    private String deletedYn = "N";
 
     @Column(name = "deleted_at")
     private LocalDateTime deletedAt;
 
-    @Column(name = "active_yn", nullable = false, length = 1)
-    private String activeYn;
+    @Column(name = "active_yn", length = 1)
+    @Builder.Default
+    private String activeYn = "Y";
 
-    protected Center() {
+    // 데이터 수정
+    public void updateInfo(String centerName, String centerTypeCd, String headquartersYn,
+                           String representativePhone, String address, String addressDetail,
+                           String zipCode, String remark) {
+        if(centerName != null) this.centerName = centerName;
+        if(centerTypeCd != null) this.centerTypeCd = centerTypeCd;
+        if(headquartersYn != null) this.headquartersYn = headquartersYn;
+        if(representativePhone != null) this.representativePhone = representativePhone;
+        if(address != null) this.address = address;
+        if(addressDetail != null) this.addressDetail = addressDetail;
+        if(zipCode != null) this.zipCode = zipCode;
+        if(remark != null) this.remark = remark;
     }
 
-    public Integer getCenterId() {
-        return centerId;
+    // 논리 삭제
+    public void markAsDeleted() {
+        this.deletedYn = "Y";
+        this.activeYn = "N";
+        this.deletedAt = LocalDateTime.now();
     }
 
-    public String getCenterName() {
-        return centerName;
+    // 활성/비활성 변경
+    public void updateActivation(String activeYn) {
+        this.activeYn = activeYn;
     }
 }
