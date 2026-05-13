@@ -39,4 +39,3 @@ out/
 .gradle/
 build/
 out/
-src/main/resources/application-local.yml
