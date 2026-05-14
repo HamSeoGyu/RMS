@@ -96,4 +96,163 @@ public class AsRequest {
     public Long getAsId() {
         return asId;
     }
+
+    public static AsRequest create(
+            Integer deviceId,
+            Integer userId,
+            Integer centerId,
+            Integer checkManagerId,
+            String checkManagerNameSnapshot,
+            Integer repairManagerId,
+            String repairManagerNameSnapshot,
+            String requestTypeCd,
+            String requestStatusCd,
+            LocalDateTime receivedAt,
+            LocalDateTime checkedAt,
+            LocalDateTime pickedUpAt,
+            LocalDateTime completedAt,
+            LocalDateTime sentToManagementCompanyAt,
+            LocalDateTime reshippedAt,
+            String symptom,
+            String requestDetail,
+            String processResultDetail,
+            String remark
+    ) {
+        AsRequest asRequest = new AsRequest();
+
+        LocalDateTime now = LocalDateTime.now();
+
+        asRequest.deviceId = deviceId;
+        asRequest.userId = userId;
+        asRequest.centerId = centerId;
+        asRequest.checkManagerId = checkManagerId;
+        asRequest.checkManagerNameSnapshot = checkManagerNameSnapshot;
+        asRequest.repairManagerId = repairManagerId;
+        asRequest.repairManagerNameSnapshot = repairManagerNameSnapshot;
+        asRequest.requestTypeCd = requestTypeCd;
+        asRequest.requestStatusCd = requestStatusCd == null ? "REQUESTED" : requestStatusCd;
+        asRequest.receivedAt = receivedAt == null ? now : receivedAt;
+        asRequest.checkedAt = checkedAt;
+        asRequest.pickedUpAt = pickedUpAt;
+        asRequest.completedAt = completedAt;
+        asRequest.sentToManagementCompanyAt = sentToManagementCompanyAt;
+        asRequest.reshippedAt = reshippedAt;
+        asRequest.symptom = symptom;
+        asRequest.requestDetail = requestDetail;
+        asRequest.processResultDetail = processResultDetail;
+        asRequest.remark = remark;
+        asRequest.createdAt = now;
+        asRequest.updatedAt = now;
+        asRequest.deletedYn = "N";
+        asRequest.activeYn = "Y";
+
+        return asRequest;
+    }
+
+    public void update(
+            Integer deviceId,
+            Integer userId,
+            Integer centerId,
+            Integer checkManagerId,
+            String checkManagerNameSnapshot,
+            Integer repairManagerId,
+            String repairManagerNameSnapshot,
+            String requestTypeCd,
+            String requestStatusCd,
+            LocalDateTime receivedAt,
+            LocalDateTime checkedAt,
+            LocalDateTime pickedUpAt,
+            LocalDateTime completedAt,
+            LocalDateTime sentToManagementCompanyAt,
+            LocalDateTime reshippedAt,
+            String symptom,
+            String requestDetail,
+            String processResultDetail,
+            String remark
+    ) {
+        if (deviceId != null) {
+            this.deviceId = deviceId;
+        }
+
+        if (userId != null) {
+            this.userId = userId;
+        }
+
+        if (centerId != null) {
+            this.centerId = centerId;
+        }
+
+        if (checkManagerId != null) {
+            this.checkManagerId = checkManagerId;
+        }
+
+        if (checkManagerNameSnapshot != null) {
+            this.checkManagerNameSnapshot = checkManagerNameSnapshot;
+        }
+
+        if (repairManagerId != null) {
+            this.repairManagerId = repairManagerId;
+        }
+
+        if (repairManagerNameSnapshot != null) {
+            this.repairManagerNameSnapshot = repairManagerNameSnapshot;
+        }
+
+        if (requestTypeCd != null) {
+            this.requestTypeCd = requestTypeCd;
+        }
+
+        if (requestStatusCd != null) {
+            this.requestStatusCd = requestStatusCd;
+        }
+
+        if (receivedAt != null) {
+            this.receivedAt = receivedAt;
+        }
+
+        if (checkedAt != null) {
+            this.checkedAt = checkedAt;
+        }
+
+        if (pickedUpAt != null) {
+            this.pickedUpAt = pickedUpAt;
+        }
+
+        if (completedAt != null) {
+            this.completedAt = completedAt;
+        }
+
+        if (sentToManagementCompanyAt != null) {
+            this.sentToManagementCompanyAt = sentToManagementCompanyAt;
+        }
+
+        if (reshippedAt != null) {
+            this.reshippedAt = reshippedAt;
+        }
+
+        if (symptom != null) {
+            this.symptom = symptom;
+        }
+
+        if (requestDetail != null) {
+            this.requestDetail = requestDetail;
+        }
+
+        if (processResultDetail != null) {
+            this.processResultDetail = processResultDetail;
+        }
+
+        if (remark != null) {
+            this.remark = remark;
+        }
+
+        this.updatedAt = LocalDateTime.now();
+    }
+
+    public void delete() {
+        this.deletedYn = "Y";
+        this.activeYn = "N";
+        this.deletedAt = LocalDateTime.now();
+        this.updatedAt = LocalDateTime.now();
+    }
 }
