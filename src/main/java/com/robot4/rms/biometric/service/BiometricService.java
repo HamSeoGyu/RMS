@@ -289,36 +289,43 @@ public class BiometricService {
         String normalizedWearingYn = normalize(request.wearingYn());
         String finalWearingYn = normalizedWearingYn == null ? "N" : normalizedWearingYn;
 
-        BiometricCurrentStatus currentStatus = biometricCurrentStatusRepository
-                .findByDeviceIdForReceive(request.deviceId())
-                .orElseGet(() -> BiometricCurrentStatus.create(
-                        request.deviceId(),
-                        request.rentalId(),
-                        request.userId(),
-                        request.batteryLevel(),
-                        finalWearingYn,
-                        request.respRate(),
-                        request.heartRate(),
-                        request.stepCount(),
-                        request.latitude(),
-                        request.longitude(),
-                        normalize(request.locationAddress()),
-                        request.lastReceivedAt()
-                ));
+        BiometricCurrentStatus currentStatus;
 
-        currentStatus.receive(
-                request.rentalId(),
-                request.userId(),
-                request.batteryLevel(),
-                finalWearingYn,
-                request.respRate(),
-                request.heartRate(),
-                request.stepCount(),
-                request.latitude(),
-                request.longitude(),
-                normalize(request.locationAddress()),
-                request.lastReceivedAt()
-        );
+        var currentStatusOpt = biometricCurrentStatusRepository
+                .findByDeviceIdForReceive(request.deviceId());
+
+        if (currentStatusOpt.isPresent()) {
+            currentStatus = currentStatusOpt.get();
+
+            currentStatus.receive(
+                    request.rentalId(),
+                    request.userId(),
+                    request.batteryLevel(),
+                    finalWearingYn,
+                    request.respRate(),
+                    request.heartRate(),
+                    request.stepCount(),
+                    request.latitude(),
+                    request.longitude(),
+                    normalize(request.locationAddress()),
+                    request.lastReceivedAt()
+            );
+        } else {
+            currentStatus = BiometricCurrentStatus.create(
+                    request.deviceId(),
+                    request.rentalId(),
+                    request.userId(),
+                    request.batteryLevel(),
+                    finalWearingYn,
+                    request.respRate(),
+                    request.heartRate(),
+                    request.stepCount(),
+                    request.latitude(),
+                    request.longitude(),
+                    normalize(request.locationAddress()),
+                    request.lastReceivedAt()
+            );
+        }
 
         BiometricCurrentStatus savedStatus = biometricCurrentStatusRepository.save(currentStatus);
 

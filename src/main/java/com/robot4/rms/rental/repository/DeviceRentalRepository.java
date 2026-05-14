@@ -6,9 +6,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
-import java.util.Optional;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface DeviceRentalRepository extends JpaRepository<DeviceRental, Long> {
 
@@ -207,6 +207,22 @@ public interface DeviceRentalRepository extends JpaRepository<DeviceRental, Long
           and r.activeYn = 'Y'
         """)
     Optional<DeviceRental> findActiveById(@Param("rentalId") Long rentalId);
+
+    @Query("""
+        select case when count(r) > 0 then true else false end
+        from DeviceRental r
+        where r.rentalId = :rentalId
+          and r.deviceId = :deviceId
+          and r.userId = :userId
+          and r.deletedYn = 'N'
+          and r.activeYn = 'Y'
+        """)
+    boolean existsActiveRentalMapping(
+            @Param("rentalId") Long rentalId,
+            @Param("deviceId") Integer deviceId,
+            @Param("userId") Integer userId
+    );
+
     @Query(value = """
         select
             dr.rental_id as rentalId,

@@ -8,6 +8,7 @@ import com.robot4.rms.biometric.dto.BiometricStatusReceiveRequest;
 import com.robot4.rms.biometric.service.BiometricService;
 import com.robot4.rms.emergency.dto.EmergencyLogReceiveRequest;
 import com.robot4.rms.emergency.service.EmergencyService;
+import com.robot4.rms.global.exception.BusinessException;
 import com.robot4.rms.rental.repository.DeviceRentalRepository;
 import com.robot4.rms.rental.repository.DrValueCurrentRentalRow;
 import jakarta.annotation.PostConstruct;
@@ -60,105 +61,136 @@ public class DrValueIntegration {
     private void handleReport(ReportMessage report) {
         long count = reportCount.incrementAndGet();
 
-        log.info("[DrValue REPORT 수신] #{} deviceNo={}, battery={}, step={}, breath={}, lat={}, lng={}",
-                count,
-                report.deviceId(),
-                report.battery(),
-                report.stepCount(),
-                report.breathRate(),
-                report.gpsLatitude(),
-                report.gpsLongitude()
-        );
+        try {
+            log.info("[DrValue REPORT 수신] #{} deviceNo={}, battery={}, step={}, breath={}, lat={}, lng={}",
+                    count,
+                    report.deviceId(),
+                    report.battery(),
+                    report.stepCount(),
+                    report.breathRate(),
+                    report.gpsLatitude(),
+                    report.gpsLongitude()
+            );
 
-        Optional<DrValueCurrentRentalRow> rentalOpt =
-                deviceRentalRepository.findCurrentRentalByDeviceNoForDrValue(report.deviceId());
+            Optional<DrValueCurrentRentalRow> rentalOpt =
+                    deviceRentalRepository.findCurrentRentalByDeviceNoForDrValue(report.deviceId());
 
-        if (rentalOpt.isEmpty()) {
-            log.warn("[DrValue REPORT 무시] 현재 진행 중인 임대가 없습니다. deviceNo={}", report.deviceId());
-            return;
+            if (rentalOpt.isEmpty()) {
+                log.warn("[DrValue REPORT 무시] 현재 진행 중인 임대가 없습니다. deviceNo={}", report.deviceId());
+                return;
+            }
+
+            DrValueCurrentRentalRow rental = rentalOpt.get();
+
+            BiometricStatusReceiveRequest request = new BiometricStatusReceiveRequest(
+                    rental.getDeviceId(),
+                    rental.getRentalId(),
+                    rental.getUserId(),
+                    toBatteryLevel(report.battery()),
+                    "Y",
+                    BigDecimal.valueOf(report.breathRate()),
+                    null,
+                    toIntegerSafely(report.stepCount()),
+                    BigDecimal.valueOf(report.gpsLatitude()),
+                    BigDecimal.valueOf(report.gpsLongitude()),
+                    null,
+                    toLocalDateTime(report.timestamp())
+            );
+
+            biometricService.receiveCurrentStatus(request);
+
+            log.info("[DrValue REPORT 저장 완료] deviceNo={}, deviceId={}, rentalId={}, userId={}",
+                    report.deviceId(),
+                    rental.getDeviceId(),
+                    rental.getRentalId(),
+                    rental.getUserId()
+            );
+        } catch (BusinessException e) {
+            log.warn("[DrValue REPORT 처리 실패] message={}, deviceNo={}",
+                    e.getMessage(),
+                    report.deviceId()
+            );
+        } catch (Exception e) {
+            log.error("[DrValue REPORT 처리 중 알 수 없는 오류] deviceNo={}",
+                    report.deviceId(),
+                    e
+            );
         }
-
-        DrValueCurrentRentalRow rental = rentalOpt.get();
-
-        BiometricStatusReceiveRequest request = new BiometricStatusReceiveRequest(
-                rental.getDeviceId(),
-                rental.getRentalId(),
-                rental.getUserId(),
-                toBatteryLevel(report.battery()),
-                "Y",
-                BigDecimal.valueOf(report.breathRate()),
-                null,
-                toIntegerSafely(report.stepCount()),
-                BigDecimal.valueOf(report.gpsLatitude()),
-                BigDecimal.valueOf(report.gpsLongitude()),
-                null,
-                toLocalDateTime(report.timestamp())
-        );
-
-        biometricService.receiveCurrentStatus(request);
-
-        log.info("[DrValue REPORT 저장 완료] deviceNo={}, deviceId={}, rentalId={}, userId={}",
-                report.deviceId(),
-                rental.getDeviceId(),
-                rental.getRentalId(),
-                rental.getUserId()
-        );
     }
 
     private void handlePoweron(PoweronMessage poweron) {
         long count = poweronCount.incrementAndGet();
 
-        log.info("[DrValue POWERON 수신] #{} deviceNo={}, model={}, firmware={}",
-                count,
-                poweron.deviceId(),
-                poweron.modelName(),
-                poweron.firmwareVersion()
-        );
+        try {
+            log.info("[DrValue POWERON 수신] #{} deviceNo={}, model={}, firmware={}",
+                    count,
+                    poweron.deviceId(),
+                    poweron.modelName(),
+                    poweron.firmwareVersion()
+            );
+        } catch (Exception e) {
+            log.error("[DrValue POWERON 처리 중 알 수 없는 오류] deviceNo={}",
+                    poweron.deviceId(),
+                    e
+            );
+        }
     }
 
     private void handleEmergency(EmergencyMessage emergency) {
         long count = emergencyCount.incrementAndGet();
 
-        log.warn("[DrValue EMERGENCY 수신] #{} deviceNo={}, type={}, label={}, lat={}, lng={}",
-                count,
-                emergency.deviceId(),
-                emergency.emergencyType(),
-                emergency.emergencyLabel(),
-                emergency.gpsLatitude(),
-                emergency.gpsLongitude()
-        );
+        try {
+            log.warn("[DrValue EMERGENCY 수신] #{} deviceNo={}, type={}, label={}, lat={}, lng={}",
+                    count,
+                    emergency.deviceId(),
+                    emergency.emergencyType(),
+                    emergency.emergencyLabel(),
+                    emergency.gpsLatitude(),
+                    emergency.gpsLongitude()
+            );
 
-        Optional<DrValueCurrentRentalRow> rentalOpt =
-                deviceRentalRepository.findCurrentRentalByDeviceNoForDrValue(emergency.deviceId());
+            Optional<DrValueCurrentRentalRow> rentalOpt =
+                    deviceRentalRepository.findCurrentRentalByDeviceNoForDrValue(emergency.deviceId());
 
-        if (rentalOpt.isEmpty()) {
-            log.warn("[DrValue EMERGENCY 무시] 현재 진행 중인 임대가 없습니다. deviceNo={}", emergency.deviceId());
-            return;
+            if (rentalOpt.isEmpty()) {
+                log.warn("[DrValue EMERGENCY 무시] 현재 진행 중인 임대가 없습니다. deviceNo={}", emergency.deviceId());
+                return;
+            }
+
+            DrValueCurrentRentalRow rental = rentalOpt.get();
+
+            EmergencyLogReceiveRequest request = new EmergencyLogReceiveRequest(
+                    rental.getDeviceId(),
+                    rental.getRentalId(),
+                    rental.getUserId(),
+                    toLocalDateTime(emergency.timestamp()),
+                    resolveEmergencyTypeCd(emergency),
+                    "HIGH",
+                    "RECEIVED",
+                    null,
+                    emergency.emergencyLabel(),
+                    "DrValue 응급 메시지 수신"
+            );
+
+            emergencyService.receiveEmergencyLog(request);
+
+            log.warn("[DrValue EMERGENCY 저장 완료] deviceNo={}, deviceId={}, rentalId={}, userId={}",
+                    emergency.deviceId(),
+                    rental.getDeviceId(),
+                    rental.getRentalId(),
+                    rental.getUserId()
+            );
+        } catch (BusinessException e) {
+            log.warn("[DrValue EMERGENCY 처리 실패] message={}, deviceNo={}",
+                    e.getMessage(),
+                    emergency.deviceId()
+            );
+        } catch (Exception e) {
+            log.error("[DrValue EMERGENCY 처리 중 알 수 없는 오류] deviceNo={}",
+                    emergency.deviceId(),
+                    e
+            );
         }
-
-        DrValueCurrentRentalRow rental = rentalOpt.get();
-
-        EmergencyLogReceiveRequest request = new EmergencyLogReceiveRequest(
-                rental.getDeviceId(),
-                rental.getRentalId(),
-                rental.getUserId(),
-                toLocalDateTime(emergency.timestamp()),
-                resolveEmergencyTypeCd(emergency),
-                "HIGH",
-                "RECEIVED",
-                null,
-                emergency.emergencyLabel(),
-                "DrValue 응급 메시지 수신"
-        );
-
-        emergencyService.receiveEmergencyLog(request);
-
-        log.warn("[DrValue EMERGENCY 저장 완료] deviceNo={}, deviceId={}, rentalId={}, userId={}",
-                emergency.deviceId(),
-                rental.getDeviceId(),
-                rental.getRentalId(),
-                rental.getUserId()
-        );
     }
 
     private String resolveEmergencyTypeCd(EmergencyMessage emergency) {

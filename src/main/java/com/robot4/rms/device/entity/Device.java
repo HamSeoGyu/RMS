@@ -246,30 +246,27 @@ public class Device {
         this.statusUpdatedAt = LocalDateTime.now();
     }
 
-    public void applyRentalStatus(String rentalStatusCd, LocalDateTime receivedAt) {
-        if (rentalStatusCd == null || rentalStatusCd.isBlank()) {
+    public void applyRentalStatus(String rentalStatusCd) {
+        if (rentalStatusCd == null) {
             return;
         }
 
         switch (rentalStatusCd) {
-            case "REQUESTED" -> changeRentalAvailability("UNAVAILABLE");
-
-            case "RENTAL_APPROVED", "RECEIVED", "IN_USE", "RETURN_REQUEST", "RETURNING" -> {
-                changeRentalAvailability("RENTED");
-
-                if (receivedAt != null) {
-                    this.lastRentedAt = receivedAt;
-                } else if ("IN_USE".equals(rentalStatusCd) && this.lastRentedAt == null) {
-                    this.lastRentedAt = LocalDateTime.now();
-                }
+            case "REQUESTED", "APPROVED", "RENTAL_APPROVED", "IN_USE" -> {
+                this.rentalAvailabilityCd = "RENTED";
             }
 
-            case "RETURNED", "CANCELLED" -> changeRentalAvailability("AVAILABLE");
+            case "RETURN_REQUEST", "RETURN_REQUESTED", "RETURNING" -> {
+                this.rentalAvailabilityCd = "RETURNING";
+            }
 
             default -> {
-                // 정의되지 않은 임대 상태는 디바이스 상태를 바꾸지 않습니다.
+                return;
             }
         }
+
+        this.statusUpdatedAt = LocalDateTime.now();
+        this.updatedAt = LocalDateTime.now();
     }
 
     public void markRentalAvailable() {

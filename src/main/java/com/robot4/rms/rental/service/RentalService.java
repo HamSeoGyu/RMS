@@ -317,7 +317,10 @@ public class RentalService {
     }
     private void syncDeviceByRentalStatus(DeviceRental rental) {
         Device device = deviceRepository.findActiveById(rental.getDeviceId())
-                .orElseThrow(() -> new BusinessException(ErrorCode.DEVICE_NOT_FOUND, "deviceId=" + rental.getDeviceId()));
+                .orElseThrow(() -> new BusinessException(
+                        ErrorCode.DEVICE_NOT_FOUND,
+                        "deviceId=" + rental.getDeviceId()
+                ));
 
         String rentalStatusCd = normalize(rental.getRentalStatusCd());
 
@@ -334,7 +337,11 @@ public class RentalService {
             return;
         }
 
-        device.applyRentalStatus(rentalStatusCd, rental.getReceivedAt());
+        device.applyRentalStatus(rentalStatusCd);
+    }
+    private boolean isClosedRentalStatus(String rentalStatusCd) {
+        return "RETURNED".equals(rentalStatusCd)
+                || "CANCELLED".equals(rentalStatusCd);
     }
 
     private void restoreDeviceAvailabilityIfNoOngoingRental(Integer deviceId, Long deletedRentalId) {
@@ -351,10 +358,6 @@ public class RentalService {
         }
     }
 
-    private boolean isClosedRentalStatus(String rentalStatusCd) {
-        return "RETURNED".equals(rentalStatusCd)
-                || "CANCELLED".equals(rentalStatusCd);
-    }
     /**
      * 사용자 렌탈 현재 상태 모니터링
      * GET /api/device/rentals/status/userid/{userId}
