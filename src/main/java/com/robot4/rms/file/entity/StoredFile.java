@@ -102,4 +102,70 @@ public class StoredFile {
     public String getMimeType() {
         return mimeType;
     }
+
+    public String getActiveYn() {
+        return activeYn;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public static StoredFile createManualFile(
+            String originalFileName,
+            String storedFileName,
+            String fileUuid,
+            String fileExtension,
+            String filePathKey,
+            String fileRelativePath,
+            Long fileSizeBytes,
+            String mimeType,
+            String activeYn
+    ) {
+        StoredFile file = new StoredFile();
+
+        LocalDateTime now = LocalDateTime.now();
+
+        file.fileCategoryCd = "MANUAL";
+        file.originalFileName = originalFileName;
+        file.storedFileName = storedFileName;
+        file.fileUuid = fileUuid;
+        file.fileExtension = fileExtension;
+        file.filePathKey = filePathKey;
+        file.fileRelativePath = fileRelativePath;
+        file.fileSizeBytes = fileSizeBytes;
+        file.mimeType = mimeType;
+        file.createdAt = now;
+        file.updatedAt = now;
+        file.deletedYn = "N";
+        file.activeYn = activeYn == null ? "Y" : activeYn;
+
+        return file;
+    }
+
+    public void updateManualFile(
+            String originalFileName,
+            String activeYn
+    ) {
+        if (originalFileName != null) {
+            this.originalFileName = originalFileName;
+        }
+
+        if (activeYn != null) {
+            this.activeYn = activeYn;
+        }
+
+        this.updatedAt = LocalDateTime.now();
+    }
+
+    public void delete() {
+        this.deletedYn = "Y";
+        this.activeYn = "N";
+        this.deletedAt = LocalDateTime.now();
+        this.updatedAt = LocalDateTime.now();
+    }
 }

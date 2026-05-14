@@ -13,7 +13,21 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
-
+import com.robot4.rms.file.dto.ManualFileCommandResponse;
+import com.robot4.rms.file.dto.ManualFileResponse;
+import com.robot4.rms.file.dto.ManualFileUpdateRequest;
+import com.robot4.rms.global.response.ApiResponse;
+import com.robot4.rms.global.response.PageResponse;
+import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
 @RestController
 @RequestMapping("/api/manual-files")
 public class ManualFileController {
@@ -54,5 +68,48 @@ public class ManualFileController {
         }
 
         return responseBuilder.body(downloadFile.resource());
+    }
+
+    @GetMapping("/list")
+    public ApiResponse<PageResponse<ManualFileResponse>> searchManualFiles(
+            @RequestParam(required = false) String activeYn,
+            @RequestParam(required = false) String searchKeyword,
+            @PageableDefault(size = 20) Pageable pageable
+    ) {
+        Page<ManualFileResponse> page =
+                storedFileService.searchManualFiles(activeYn, searchKeyword, pageable);
+
+        return ApiResponse.ok(PageResponse.from(page));
+    }
+
+    @GetMapping("/detail/{manualFileId}")
+    public ApiResponse<ManualFileResponse> getManualFileDetail(
+            @PathVariable Long manualFileId
+    ) {
+        return ApiResponse.ok(storedFileService.getManualFileDetail(manualFileId));
+    }
+
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ApiResponse<ManualFileCommandResponse> uploadManualFile(
+            @RequestParam("file") MultipartFile file,
+            @RequestParam(required = false) String activeYn
+    ) {
+        return ApiResponse.ok(storedFileService.uploadManualFile(file, activeYn));
+    }
+
+    @PatchMapping("/{manualFileId}")
+    public ApiResponse<ManualFileCommandResponse> updateManualFile(
+            @PathVariable Long manualFileId,
+            @Valid @RequestBody ManualFileUpdateRequest request
+    ) {
+        return ApiResponse.ok(storedFileService.updateManualFile(manualFileId, request));
+    }
+
+    @DeleteMapping("/{manualFileId}")
+    public ApiResponse<Void> deleteManualFile(
+            @PathVariable Long manualFileId
+    ) {
+        storedFileService.deleteManualFile(manualFileId);
+        return ApiResponse.ok();
     }
 }
