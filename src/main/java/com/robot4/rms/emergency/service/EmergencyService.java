@@ -1,26 +1,17 @@
 package com.robot4.rms.emergency.service;
 
-import com.robot4.rms.emergency.dto.EmergencyListResponse;
-import com.robot4.rms.emergency.dto.EmergencySearchCondition;
-import com.robot4.rms.emergency.repository.EmergencyListRow;
-import com.robot4.rms.emergency.repository.EmergencyLogRepository;
+import com.robot4.rms.emergency.dto.*;
+import com.robot4.rms.emergency.entity.EmergencyLog;
+import com.robot4.rms.emergency.repository.*;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import com.robot4.rms.emergency.dto.EmergencyDetailResponse;
-import com.robot4.rms.emergency.repository.EmergencyDetailRow;
+
 import java.time.LocalDateTime;
-import com.robot4.rms.emergency.dto.EmergencyUserLogResponse;
-import com.robot4.rms.emergency.repository.EmergencyUserLogRow;
-import com.robot4.rms.emergency.dto.EmergencyCountResponse;
-import com.robot4.rms.emergency.repository.EmergencyCountRow;
-import com.robot4.rms.emergency.dto.EmergencyLogCommandResponse;
-import com.robot4.rms.emergency.dto.EmergencyLogCreateRequest;
-import com.robot4.rms.emergency.dto.EmergencyLogUpdateRequest;
-import com.robot4.rms.emergency.entity.EmergencyLog;
-import com.robot4.rms.emergency.dto.EmergencyLogReceiveRequest;
-import com.robot4.rms.emergency.dto.EmergencyLogReceiveResponse;
+
+import static com.robot4.rms.global.util.TextUtils.normalize;
+import static com.robot4.rms.global.util.TextUtils.requireText;
 @Service
 @Transactional(readOnly = true)
 public class EmergencyService {
@@ -107,13 +98,6 @@ public class EmergencyService {
         );
     }
 
-    private String normalize(String value) {
-        if (value == null || value.isBlank()) {
-            return null;
-        }
-
-        return value.trim();
-    }
     public EmergencyDetailResponse getEmergencyDetail(Long emergencyLogId) {
         EmergencyDetailRow row = emergencyLogRepository.findEmergencyDetailById(emergencyLogId)
                 .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 응급 정보입니다. emergencyLogId=" + emergencyLogId));
@@ -390,15 +374,6 @@ public class EmergencyService {
         }
     }
 
-    private String requireText(String value, String message) {
-        String normalized = normalize(value);
-
-        if (normalized == null) {
-            throw new IllegalArgumentException(message);
-        }
-
-        return normalized;
-    }
     /**
      * 응급정보 수신 저장
      * POST /api/emergency/logs/receive

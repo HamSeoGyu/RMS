@@ -1,30 +1,33 @@
 package com.robot4.rms.file.service;
 
 import com.robot4.rms.file.config.FileStorageProperties;
+import com.robot4.rms.file.dto.ManualFileCommandResponse;
+import com.robot4.rms.file.dto.ManualFileResponse;
+import com.robot4.rms.file.dto.ManualFileUpdateRequest;
 import com.robot4.rms.file.entity.StoredFile;
 import com.robot4.rms.file.repository.StoredFileRepository;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
-import com.robot4.rms.file.dto.ManualFileCommandResponse;
-import com.robot4.rms.file.dto.ManualFileResponse;
-import com.robot4.rms.file.dto.ManualFileUpdateRequest;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.web.multipart.MultipartFile;
-import java.nio.file.StandardCopyOption;
+
 import java.io.IOException;
 import java.io.InputStream;
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
-import java.util.UUID;
 import java.net.MalformedURLException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.UUID;
+
+import static com.robot4.rms.global.util.TextUtils.*;
 
 @Service
 @Transactional(readOnly = true)
@@ -83,41 +86,6 @@ public class StoredFileService {
         return MediaType.APPLICATION_OCTET_STREAM_VALUE;
     }
 
-    private String normalize(String value) {
-        if (value == null || value.isBlank()) {
-            return null;
-        }
-
-        return value.trim();
-    }
-
-    private String normalizeYn(String value, String defaultValue) {
-        String normalized = normalize(value);
-
-        if (normalized == null) {
-            return defaultValue;
-        }
-
-        if (!normalized.equals("Y") && !normalized.equals("N")) {
-            throw new IllegalArgumentException("activeYn은 Y 또는 N만 사용할 수 있습니다.");
-        }
-
-        return normalized;
-    }
-
-    private String normalizeYnNullable(String value) {
-        String normalized = normalize(value);
-
-        if (normalized == null) {
-            return null;
-        }
-
-        if (!normalized.equals("Y") && !normalized.equals("N")) {
-            throw new IllegalArgumentException("activeYn은 Y 또는 N만 사용할 수 있습니다.");
-        }
-
-        return normalized;
-    }
 
     public StoredFileService(
             StoredFileRepository storedFileRepository,

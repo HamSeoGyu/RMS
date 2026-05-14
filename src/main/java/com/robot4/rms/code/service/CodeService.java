@@ -1,7 +1,8 @@
 package com.robot4.rms.code.service;
 
-import com.robot4.rms.code.dto.CodeDetailResponse;
-import com.robot4.rms.code.dto.CodeGroupResponse;
+import com.robot4.rms.code.dto.*;
+import com.robot4.rms.code.entity.TbCode;
+import com.robot4.rms.code.entity.TbCodeDtl;
 import com.robot4.rms.code.repository.CodeDetailRepository;
 import com.robot4.rms.code.repository.CodeDetailRow;
 import com.robot4.rms.code.repository.CodeGroupRow;
@@ -10,14 +11,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import com.robot4.rms.code.dto.CodeDetailCommandResponse;
-import com.robot4.rms.code.dto.CodeDetailCreateRequest;
-import com.robot4.rms.code.dto.CodeDetailUpdateRequest;
-import com.robot4.rms.code.dto.CodeGroupCommandResponse;
-import com.robot4.rms.code.dto.CodeGroupCreateRequest;
-import com.robot4.rms.code.dto.CodeGroupUpdateRequest;
-import com.robot4.rms.code.entity.TbCode;
-import com.robot4.rms.code.entity.TbCodeDtl;
+
+import static com.robot4.rms.global.util.TextUtils.*;
 @Service
 @Transactional(readOnly = true)
 public class CodeService {
@@ -187,49 +182,4 @@ public class CodeService {
         );
     }
 
-    private String requireText(String value, String message) {
-        String normalized = normalize(value);
-
-        if (normalized == null) {
-            throw new IllegalArgumentException(message);
-        }
-
-        return normalized;
-    }
-
-    private String normalize(String value) {
-        if (value == null || value.isBlank()) {
-            return null;
-        }
-
-        return value.trim();
-    }
-
-    private String normalizeYn(String value, String defaultValue) {
-        String normalized = normalize(value);
-
-        if (normalized == null) {
-            return defaultValue;
-        }
-
-        if (!normalized.equals("Y") && !normalized.equals("N")) {
-            throw new IllegalArgumentException("activeYn은 Y 또는 N만 사용할 수 있습니다.");
-        }
-
-        return normalized;
-    }
-
-    private String normalizeYnNullable(String value) {
-        String normalized = normalize(value);
-
-        if (normalized == null) {
-            return null;
-        }
-
-        if (!normalized.equals("Y") && !normalized.equals("N")) {
-            throw new IllegalArgumentException("activeYn은 Y 또는 N만 사용할 수 있습니다.");
-        }
-
-        return normalized;
-    }
 }

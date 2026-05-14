@@ -1,38 +1,21 @@
 package com.robot4.rms.biometric.service;
 
-import com.robot4.rms.biometric.dto.BiometricCurrentStatusResponse;
-import com.robot4.rms.biometric.dto.BiometricDashboardResponse;
-import com.robot4.rms.biometric.dto.BiometricLogCommandResponse;
-import com.robot4.rms.biometric.dto.BiometricLogCountResponse;
-import com.robot4.rms.biometric.dto.BiometricLogCreateRequest;
-import com.robot4.rms.biometric.dto.BiometricLogDetailResponse;
-import com.robot4.rms.biometric.dto.BiometricLogUpdateRequest;
-import com.robot4.rms.biometric.dto.BiometricModelCountResponse;
-import com.robot4.rms.biometric.dto.BiometricSearchCondition;
-import com.robot4.rms.biometric.dto.BiometricStatusReceiveRequest;
-import com.robot4.rms.biometric.dto.BiometricStatusReceiveResponse;
-import com.robot4.rms.biometric.dto.BiometricStatusSearchCondition;
-import com.robot4.rms.biometric.dto.BiometricUserLogResponse;
+import com.robot4.rms.biometric.dto.*;
 import com.robot4.rms.biometric.entity.BiometricCurrentStatus;
 import com.robot4.rms.biometric.entity.BiometricLog;
-import com.robot4.rms.biometric.repository.BiometricCurrentStatusRepository;
-import com.robot4.rms.biometric.repository.BiometricCurrentStatusRow;
-import com.robot4.rms.biometric.repository.BiometricDashboardRow;
-import com.robot4.rms.biometric.repository.BiometricLogCountRow;
-import com.robot4.rms.biometric.repository.BiometricLogDetailRow;
-import com.robot4.rms.biometric.repository.BiometricModelCountRow;
-import com.robot4.rms.biometric.repository.BiometricRepository;
-import com.robot4.rms.biometric.repository.BiometricUserLogRow;
+import com.robot4.rms.biometric.repository.*;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import java.time.LocalDateTime;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+
+import static com.robot4.rms.global.util.TextUtils.normalize;
 
 @Service
 @Transactional(readOnly = true)
@@ -571,11 +554,4 @@ public class BiometricService {
         return value == null ? BigDecimal.ZERO : value;
     }
 
-    private String normalize(String value) {
-        if (value == null || value.isBlank()) {
-            return null;
-        }
-
-        return value.trim();
-    }
 }

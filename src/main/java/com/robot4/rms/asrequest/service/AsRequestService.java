@@ -1,12 +1,6 @@
 package com.robot4.rms.asrequest.service;
 
-import com.robot4.rms.asrequest.dto.AsHistoryResponse;
-import com.robot4.rms.asrequest.dto.AsRequestCommandResponse;
-import com.robot4.rms.asrequest.dto.AsRequestCreateRequest;
-import com.robot4.rms.asrequest.dto.AsRequestDetailResponse;
-import com.robot4.rms.asrequest.dto.AsRequestListResponse;
-import com.robot4.rms.asrequest.dto.AsRequestSearchCondition;
-import com.robot4.rms.asrequest.dto.AsRequestUpdateRequest;
+import com.robot4.rms.asrequest.dto.*;
 import com.robot4.rms.asrequest.entity.AsRequest;
 import com.robot4.rms.asrequest.repository.AsHistoryRow;
 import com.robot4.rms.asrequest.repository.AsRequestRepository;
@@ -20,6 +14,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+
+import static com.robot4.rms.global.util.TextUtils.normalize;
 
 @Service
 @Transactional(readOnly = true)
@@ -249,11 +245,4 @@ public class AsRequestService {
         );
     }
 
-    private String normalize(String value) {
-        if (value == null || value.isBlank()) {
-            return null;
-        }
-
-        return value.trim();
-    }
 }

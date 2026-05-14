@@ -15,7 +15,10 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
+import static com.robot4.rms.global.util.TextUtils.normalize;
+import static com.robot4.rms.global.util.TextUtils.normalizeYn;
+import static com.robot4.rms.global.util.TextUtils.normalizeYnNullable;
+import static com.robot4.rms.global.util.TextUtils.requireText;
 import java.util.List;
 
 @Service
@@ -125,49 +128,4 @@ public class DeviceModelService {
         model.delete();
     }
 
-    private String requireText(String value, String message) {
-        String normalized = normalize(value);
-
-        if (normalized == null) {
-            throw new IllegalArgumentException(message);
-        }
-
-        return normalized;
-    }
-
-    private String normalize(String value) {
-        if (value == null || value.isBlank()) {
-            return null;
-        }
-
-        return value.trim();
-    }
-
-    private String normalizeYn(String value, String defaultValue) {
-        String normalized = normalize(value);
-
-        if (normalized == null) {
-            return defaultValue;
-        }
-
-        if (!normalized.equals("Y") && !normalized.equals("N")) {
-            throw new IllegalArgumentException("activeYn은 Y 또는 N만 사용할 수 있습니다.");
-        }
-
-        return normalized;
-    }
-
-    private String normalizeYnNullable(String value) {
-        String normalized = normalize(value);
-
-        if (normalized == null) {
-            return null;
-        }
-
-        if (!normalized.equals("Y") && !normalized.equals("N")) {
-            throw new IllegalArgumentException("activeYn은 Y 또는 N만 사용할 수 있습니다.");
-        }
-
-        return normalized;
-    }
 }

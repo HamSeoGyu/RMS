@@ -17,6 +17,9 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.ArrayList;
 import java.util.List;
 
+import static com.robot4.rms.global.util.TextUtils.normalize;
+import static com.robot4.rms.global.util.TextUtils.requireText;
+
 @Service
 @Transactional(readOnly = true)
 public class DeviceService {
@@ -282,25 +285,9 @@ public class DeviceService {
         );
     }
 
-    private String requireText(String value, String message) {
-        String normalized = normalize(value);
-
-        if (normalized == null) {
-            throw new IllegalArgumentException(message);
-        }
-
-        return normalized;
-    }
 
     private long safeLong(Long value) {
         return value == null ? 0L : value;
     }
 
-    private String normalize(String value) {
-        if (value == null || value.isBlank()) {
-            return null;
-        }
-
-        return value.trim();
-    }
 }
