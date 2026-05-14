@@ -1,5 +1,8 @@
 package com.robot4.rms.global.util;
 
+import com.robot4.rms.global.exception.BusinessException;
+import com.robot4.rms.global.exception.ErrorCode;
+
 public final class TextUtils {
 
     private TextUtils() {
@@ -17,7 +20,7 @@ public final class TextUtils {
         String normalized = normalize(value);
 
         if (normalized == null) {
-            throw new IllegalArgumentException(message);
+            throw new BusinessException(ErrorCode.INVALID_REQUEST, message);
         }
 
         return normalized;
@@ -31,7 +34,7 @@ public final class TextUtils {
         }
 
         if (!normalized.equals("Y") && !normalized.equals("N")) {
-            throw new IllegalArgumentException("activeYn은 Y 또는 N만 사용할 수 있습니다.");
+            throw new BusinessException(ErrorCode.INVALID_REQUEST, "activeYn은 Y 또는 N만 사용할 수 있습니다.");
         }
 
         return normalized;
@@ -45,7 +48,7 @@ public final class TextUtils {
         }
 
         if (!normalized.equals("Y") && !normalized.equals("N")) {
-            throw new IllegalArgumentException("activeYn은 Y 또는 N만 사용할 수 있습니다.");
+            throw new BusinessException(ErrorCode.INVALID_REQUEST, "activeYn은 Y 또는 N만 사용할 수 있습니다.");
         }
 
         return normalized;

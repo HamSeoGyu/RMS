@@ -4,12 +4,15 @@ import com.robot4.rms.biometric.dto.*;
 import com.robot4.rms.biometric.entity.BiometricCurrentStatus;
 import com.robot4.rms.biometric.entity.BiometricLog;
 import com.robot4.rms.biometric.repository.*;
+import com.robot4.rms.global.exception.BusinessException;
+import com.robot4.rms.global.exception.ErrorCode;
+import com.robot4.rms.global.validator.ReferenceValidator;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import com.robot4.rms.global.validator.ReferenceValidator;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -98,7 +101,7 @@ public class BiometricService {
             Pageable pageable
     ) {
         if (userId == null) {
-            throw new IllegalArgumentException("사용자 ID는 필수입니다.");
+            throw new BusinessException(ErrorCode.INVALID_REQUEST, "userId는 필수입니다.");
         }
 
         return biometricRepository.findUserBiometricLogs(
@@ -114,11 +117,11 @@ public class BiometricService {
      */
     public BiometricLogDetailResponse getBiometricLogDetail(Long logId) {
         if (logId == null) {
-            throw new IllegalArgumentException("생체 로그 ID는 필수입니다.");
+            throw new BusinessException(ErrorCode.INVALID_REQUEST, "logId는 필수입니다.");
         }
 
         BiometricLogDetailRow row = biometricRepository.findBiometricLogDetailById(logId)
-                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 생체 로그입니다. logId=" + logId));
+                .orElseThrow(() -> new BusinessException(ErrorCode.BIOMETRIC_LOG_NOT_FOUND, "logId=" + logId));
 
         return toBiometricLogDetailResponse(row);
     }
@@ -177,13 +180,11 @@ public class BiometricService {
                 request.userId(),
                 request.logDate()
         ) > 0) {
-            throw new IllegalArgumentException(
-                    "이미 해당 날짜의 생체 로그가 존재합니다. deviceId="
-                            + request.deviceId()
-                            + ", userId="
-                            + request.userId()
-                            + ", logDate="
-                            + request.logDate()
+            throw new BusinessException(
+                    ErrorCode.BIOMETRIC_LOG_DUPLICATED,
+                    "deviceId=" + request.deviceId()
+                            + ", userId=" + request.userId()
+                            + ", logDate=" + request.logDate()
             );
         }
 
@@ -213,7 +214,7 @@ public class BiometricService {
             BiometricLogUpdateRequest request
     ) {
         BiometricLog biometricLog = biometricRepository.findActiveLogById(logId)
-                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 생체 로그입니다. logId=" + logId));
+                .orElseThrow(() -> new BusinessException(ErrorCode.BIOMETRIC_LOG_NOT_FOUND, "logId=" + logId));
 
         if (request.deviceId() != null) {
             referenceValidator.validateDeviceExists(request.deviceId());
@@ -262,7 +263,7 @@ public class BiometricService {
     @Transactional
     public void deleteBiometricLog(Long logId) {
         BiometricLog biometricLog = biometricRepository.findActiveLogById(logId)
-                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 생체 로그입니다. logId=" + logId));
+                .orElseThrow(() -> new BusinessException(ErrorCode.BIOMETRIC_LOG_NOT_FOUND, "logId=" + logId));
 
         biometricLog.delete();
     }

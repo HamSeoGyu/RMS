@@ -1,5 +1,7 @@
 package com.robot4.rms.user.service;
 
+import com.robot4.rms.global.exception.BusinessException;
+import com.robot4.rms.global.exception.ErrorCode;
 import com.robot4.rms.user.dto.*;
 import com.robot4.rms.user.entity.AppUser;
 import com.robot4.rms.user.repository.AppUserRepository;
@@ -32,7 +34,7 @@ public class UserService {
 
     public UserDetailResponse getUserDetail(Integer userId) {
         AppUser user = appUserRepository.findByUserIdAndDeletedYnN(userId)
-                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 사용자입니다. userId=" + userId));
+                .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND, "userId=" + userId));
 
         return toDetailResponse(user);
     }
@@ -62,7 +64,7 @@ public class UserService {
             UserUpdateRequest request
     ) {
         AppUser user = appUserRepository.findByUserIdAndDeletedYnN(userId)
-                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 사용자입니다. userId=" + userId));
+                .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND, "userId=" + userId));
 
         user.update(
                 normalize(request.userName()),
@@ -85,7 +87,7 @@ public class UserService {
             UserActivationUpdateRequest request
     ) {
         AppUser user = appUserRepository.findByUserIdAndDeletedYnN(userId)
-                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 사용자입니다. userId=" + userId));
+                .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND, "userId=" + userId));
 
         user.updateActivation(normalizeYn(request.activeYn(), "Y"));
     }
@@ -93,7 +95,7 @@ public class UserService {
     @Transactional
     public void deleteUser(Integer userId) {
         AppUser user = appUserRepository.findByUserIdAndDeletedYnN(userId)
-                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 사용자입니다. userId=" + userId));
+                .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND, "userId=" + userId));
 
         user.delete();
     }

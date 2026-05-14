@@ -27,26 +27,21 @@ import com.robot4.rms.rental.repository.RentalDetailRow;
 import com.robot4.rms.device.entity.Device;
 import com.robot4.rms.rental.dto.UserRentalStatusResponse;
 import com.robot4.rms.rental.repository.UserRentalStatusRow;
+import com.robot4.rms.global.exception.BusinessException;
+import com.robot4.rms.global.exception.ErrorCode;
+import lombok.RequiredArgsConstructor;
+
+import static com.robot4.rms.global.util.TextUtils.normalize;
+import static com.robot4.rms.global.util.TextUtils.requireText;
 @Service
 @Transactional(readOnly = true)
+@RequiredArgsConstructor
 public class RentalService {
 
     private final DeviceRentalRepository deviceRentalRepository;
     private final DeviceRepository deviceRepository;
     private final CenterRepository centerRepository;
     private final AppUserRepository appUserRepository;
-
-    public RentalService(
-            DeviceRentalRepository deviceRentalRepository,
-            DeviceRepository deviceRepository,
-            CenterRepository centerRepository,
-            AppUserRepository appUserRepository
-    ) {
-        this.deviceRentalRepository = deviceRentalRepository;
-        this.deviceRepository = deviceRepository;
-        this.centerRepository = centerRepository;
-        this.appUserRepository = appUserRepository;
-    }
 
     /**
      * 디바이스 임대 현황 왼쪽 패널: 지점별 총수량 / 임대중 수량
@@ -137,7 +132,7 @@ public class RentalService {
     @Transactional
     public RentalCommandResponse updateRental(Long rentalId, RentalUpdateRequest request) {
         DeviceRental rental = deviceRentalRepository.findActiveById(rentalId)
-                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 임대 정보입니다. rentalId=" + rentalId));
+                .orElseThrow(() -> new BusinessException(ErrorCode.RENTAL_NOT_FOUND, "rentalId=" + rentalId));
 
         if (request.deviceId() != null) {
             validateDeviceExists(request.deviceId());
@@ -180,7 +175,7 @@ public class RentalService {
     @Transactional
     public void deleteRental(Long rentalId) {
         DeviceRental rental = deviceRentalRepository.findActiveById(rentalId)
-                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 임대 정보입니다. rentalId=" + rentalId));
+                .orElseThrow(() -> new BusinessException(ErrorCode.RENTAL_NOT_FOUND, "rentalId=" + rentalId));
 
         Integer deviceId = rental.getDeviceId();
 
@@ -191,17 +186,17 @@ public class RentalService {
 
     private void validateDeviceExists(Integer deviceId) {
         deviceRepository.findActiveById(deviceId)
-                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 디바이스입니다. deviceId=" + deviceId));
+                .orElseThrow(() -> new BusinessException(ErrorCode.DEVICE_NOT_FOUND, "deviceId=" + deviceId));
     }
 
     private void validateCenterExists(Integer centerId) {
         centerRepository.findActiveById(centerId)
-                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 지점입니다. centerId=" + centerId));
+                .orElseThrow(() -> new BusinessException(ErrorCode.CENTER_NOT_FOUND, "centerId=" + centerId));
     }
 
     private void validateUserExists(Integer userId) {
         appUserRepository.findActiveById(userId)
-                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 사용자입니다. userId=" + userId));
+                .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND, "userId=" + userId));
     }
 
     private RentalCenterCountResponse toCenterCountResponse(RentalCenterCountRow row) {
@@ -260,30 +255,14 @@ public class RentalService {
         );
     }
 
-    private String requireText(String value, String message) {
-        String normalized = normalize(value);
-
-        if (normalized == null) {
-            throw new IllegalArgumentException(message);
-        }
-
-        return normalized;
-    }
 
     private long safeLong(Long value) {
         return value == null ? 0L : value;
     }
 
-    private String normalize(String value) {
-        if (value == null || value.isBlank()) {
-            return null;
-        }
-
-        return value.trim();
-    }
     public RentalDetailResponse getRentalDetail(Long rentalId) {
         RentalDetailRow row = deviceRentalRepository.findRentalDetailById(rentalId)
-                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 임대 정보입니다. rentalId=" + rentalId));
+                .orElseThrow(() -> new BusinessException(ErrorCode.RENTAL_NOT_FOUND, "rentalId=" + rentalId));
 
         return toRentalDetailResponse(row);
     }
@@ -338,7 +317,7 @@ public class RentalService {
     }
     private void syncDeviceByRentalStatus(DeviceRental rental) {
         Device device = deviceRepository.findActiveById(rental.getDeviceId())
-                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 디바이스입니다. deviceId=" + rental.getDeviceId()));
+                .orElseThrow(() -> new BusinessException(ErrorCode.DEVICE_NOT_FOUND, "deviceId=" + rental.getDeviceId()));
 
         String rentalStatusCd = normalize(rental.getRentalStatusCd());
 
@@ -360,7 +339,7 @@ public class RentalService {
 
     private void restoreDeviceAvailabilityIfNoOngoingRental(Integer deviceId, Long deletedRentalId) {
         Device device = deviceRepository.findActiveById(deviceId)
-                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 디바이스입니다. deviceId=" + deviceId));
+                .orElseThrow(() -> new BusinessException(ErrorCode.DEVICE_NOT_FOUND, "deviceId=" + deviceId));
 
         boolean hasOtherOngoingRental = deviceRentalRepository.existsActiveOngoingRentalByDeviceId(
                 deviceId,
@@ -386,7 +365,7 @@ public class RentalService {
             Pageable pageable
     ) {
         if (userId == null) {
-            throw new IllegalArgumentException("사용자 ID는 필수입니다.");
+            throw new BusinessException(ErrorCode.INVALID_REQUEST, "userId는 필수입니다.");
         }
 
         return deviceRentalRepository.findUserRentalStatuses(

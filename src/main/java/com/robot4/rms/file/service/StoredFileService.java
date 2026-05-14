@@ -6,6 +6,8 @@ import com.robot4.rms.file.dto.ManualFileResponse;
 import com.robot4.rms.file.dto.ManualFileUpdateRequest;
 import com.robot4.rms.file.entity.StoredFile;
 import com.robot4.rms.file.repository.StoredFileRepository;
+import com.robot4.rms.global.exception.BusinessException;
+import com.robot4.rms.global.exception.ErrorCode;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
@@ -28,10 +30,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.UUID;
 
-import static com.robot4.rms.global.util.TextUtils.normalize;
-import static com.robot4.rms.global.util.TextUtils.normalizeYn;
-import static com.robot4.rms.global.util.TextUtils.normalizeYnNullable;
-
+import static com.robot4.rms.global.util.TextUtils.*;
 @Service
 @Transactional(readOnly = true)
 @RequiredArgsConstructor
@@ -99,23 +98,23 @@ public class StoredFileService {
 
     public DownloadFile getManualFile(Long manualFileId) {
         StoredFile file = storedFileRepository.findActiveById(manualFileId)
-                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 파일입니다. manualFileId=" + manualFileId));
+                .orElseThrow(() -> new BusinessException(ErrorCode.FILE_NOT_FOUND, "manualFileId=" + manualFileId));
 
         if (!FILE_CATEGORY_MANUAL.equals(file.getFileCategoryCd())) {
-            throw new IllegalArgumentException("매뉴얼 파일이 아닙니다. manualFileId=" + manualFileId);
+            throw new BusinessException(ErrorCode.NOT_MANUAL_FILE, "manualFileId=" + manualFileId);
         }
 
         Path realFilePath = resolveRealFilePath(file);
 
         if (!Files.exists(realFilePath) || !Files.isRegularFile(realFilePath)) {
-            throw new IllegalArgumentException("실제 파일이 존재하지 않습니다. path=" + realFilePath);
+            throw new BusinessException(ErrorCode.FILE_NOT_EXISTS, "path=" + realFilePath);
         }
 
         try {
             Resource resource = new UrlResource(realFilePath.toUri());
 
             if (!resource.exists() || !resource.isReadable()) {
-                throw new IllegalArgumentException("파일을 읽을 수 없습니다. manualFileId=" + manualFileId);
+                throw new BusinessException(ErrorCode.FILE_NOT_READABLE, "manualFileId=" + manualFileId);
             }
 
             return new DownloadFile(
@@ -125,7 +124,7 @@ public class StoredFileService {
                     file.getFileSizeBytes()
             );
         } catch (MalformedURLException e) {
-            throw new IllegalArgumentException("파일 경로가 올바르지 않습니다. manualFileId=" + manualFileId);
+            throw new BusinessException(ErrorCode.INVALID_FILE_PATH, "manualFileId=" + manualFileId);
         }
     }
 
@@ -143,7 +142,7 @@ public class StoredFileService {
             String activeYn
     ) {
         if (multipartFile == null || multipartFile.isEmpty()) {
-            throw new IllegalArgumentException("업로드할 파일은 필수입니다.");
+            throw new BusinessException(ErrorCode.FILE_REQUIRED);
         }
 
         String originalFileName = cleanOriginalFileName(multipartFile.getOriginalFilename());
@@ -160,7 +159,7 @@ public class StoredFileService {
         Path saveDirectory = basePath.resolve(fileRelativePath).normalize();
 
         if (!saveDirectory.startsWith(basePath)) {
-            throw new IllegalArgumentException("허용되지 않은 파일 경로입니다.");
+            throw new BusinessException(ErrorCode.INVALID_FILE_PATH);
         }
 
         try {
@@ -169,14 +168,14 @@ public class StoredFileService {
             Path targetPath = saveDirectory.resolve(storedFileName).normalize();
 
             if (!targetPath.startsWith(saveDirectory)) {
-                throw new IllegalArgumentException("허용되지 않은 파일명입니다.");
+                throw new BusinessException(ErrorCode.INVALID_FILE_NAME);
             }
 
             try (InputStream inputStream = multipartFile.getInputStream()) {
                 Files.copy(inputStream, targetPath, StandardCopyOption.REPLACE_EXISTING);
             }
         } catch (IOException e) {
-            throw new IllegalArgumentException("파일 저장 중 오류가 발생했습니다.");
+            throw new BusinessException(ErrorCode.FILE_SAVE_FAILED);
         }
 
         return storedFileRepository.save(
@@ -199,7 +198,7 @@ public class StoredFileService {
         return storedFileRepository.findFileByIdAndCategory(
                 manualFileId,
                 FILE_CATEGORY_MANUAL
-        ).orElseThrow(() -> new IllegalArgumentException("존재하지 않는 매뉴얼 파일입니다. manualFileId=" + manualFileId));
+        ).orElseThrow(() -> new BusinessException(ErrorCode.MANUAL_FILE_NOT_FOUND, "manualFileId=" + manualFileId));
     }
 
     private ManualFileResponse toManualFileResponse(StoredFile file) {
@@ -224,11 +223,11 @@ public class StoredFileService {
         String cleaned = StringUtils.cleanPath(originalFileName == null ? "" : originalFileName);
 
         if (!StringUtils.hasText(cleaned)) {
-            throw new IllegalArgumentException("원본 파일명이 없습니다.");
+            throw new BusinessException(ErrorCode.ORIGINAL_FILE_NAME_REQUIRED);
         }
 
         if (cleaned.contains("..") || cleaned.contains("/") || cleaned.contains("\\")) {
-            throw new IllegalArgumentException("원본 파일명이 올바르지 않습니다.");
+            throw new BusinessException(ErrorCode.INVALID_ORIGINAL_FILE_NAME);
         }
 
         return cleaned;
@@ -263,7 +262,7 @@ public class StoredFileService {
                 .normalize();
 
         if (!realPath.startsWith(basePath)) {
-            throw new IllegalArgumentException("허용되지 않은 파일 경로입니다.");
+            throw new BusinessException(ErrorCode.INVALID_FILE_PATH);
         }
 
         return realPath;
@@ -281,7 +280,7 @@ public class StoredFileService {
         }
 
         if (!StringUtils.hasText(path)) {
-            throw new IllegalArgumentException("파일 기본 경로 설정이 없습니다.");
+            throw new BusinessException(ErrorCode.FILE_BASE_PATH_NOT_CONFIGURED);
         }
 
         return Paths.get(path).toAbsolutePath().normalize();
@@ -303,13 +302,13 @@ public class StoredFileService {
 
     private String requireStoredFileName(String storedFileName) {
         if (!StringUtils.hasText(storedFileName)) {
-            throw new IllegalArgumentException("저장 파일명이 없습니다.");
+            throw new BusinessException(ErrorCode.STORED_FILE_NAME_REQUIRED);
         }
 
         String normalized = storedFileName.trim();
 
         if (normalized.contains("..") || normalized.contains("/") || normalized.contains("\\")) {
-            throw new IllegalArgumentException("저장 파일명이 올바르지 않습니다.");
+            throw new BusinessException(ErrorCode.INVALID_STORED_FILE_NAME);
         }
 
         return normalized;

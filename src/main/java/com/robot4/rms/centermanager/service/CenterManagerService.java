@@ -9,7 +9,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
+import com.robot4.rms.global.exception.BusinessException;
+import com.robot4.rms.global.exception.ErrorCode;
 @Service
 @RequiredArgsConstructor
 public class CenterManagerService {
@@ -26,7 +27,7 @@ public class CenterManagerService {
     @Transactional(readOnly = true)
     public CenterManagerDetailDto getDetail(Integer managerId) {
         CenterManager m = centerManagerRepository.findByManagerIdAndDeletedYn(managerId, "N")
-                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 담당자입니다."));
+                .orElseThrow(() -> new BusinessException(ErrorCode.CENTER_MANAGER_NOT_FOUND, "managerId=" + managerId));
 
         return new CenterManagerDetailDto(
                 m.getManagerId(), m.getCenterId(), m.getManagerName(), m.getManagerRole(),
@@ -54,7 +55,7 @@ public class CenterManagerService {
     @Transactional
     public ApiResponse<Void> update(Integer managerId, CenterManagerUpdateRequest request) {
         CenterManager m = centerManagerRepository.findByManagerIdAndDeletedYn(managerId, "N")
-                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 담당자입니다."));
+                .orElseThrow(() -> new BusinessException(ErrorCode.CENTER_MANAGER_NOT_FOUND, "managerId=" + managerId));
 
         m.updateInfo(request.managerName(), request.managerRole(), request.managerPhone(),
                 request.managerEmail(), request.sortOrder(), request.remark());
@@ -65,7 +66,7 @@ public class CenterManagerService {
     @Transactional
     public ApiResponse<Void> delete(Integer managerId) {
         CenterManager m = centerManagerRepository.findByManagerIdAndDeletedYn(managerId, "N")
-                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 담당자입니다."));
+                .orElseThrow(() -> new BusinessException(ErrorCode.CENTER_MANAGER_NOT_FOUND, "managerId=" + managerId));
         m.markAsDeleted();
         return ApiResponse.ok("삭제되었습니다.", null);
     }
@@ -73,7 +74,7 @@ public class CenterManagerService {
     @Transactional
     public ApiResponse<Void> updateActivation(Integer managerId, String activeYn) {
         CenterManager m = centerManagerRepository.findByManagerIdAndDeletedYn(managerId, "N")
-                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 담당자입니다."));
+                .orElseThrow(() -> new BusinessException(ErrorCode.CENTER_MANAGER_NOT_FOUND, "managerId=" + managerId));
         m.updateActivation(activeYn);
         return ApiResponse.ok("상태가 변경되었습니다.", null);
     }

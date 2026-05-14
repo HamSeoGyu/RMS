@@ -3,12 +3,15 @@ package com.robot4.rms.emergency.service;
 import com.robot4.rms.emergency.dto.*;
 import com.robot4.rms.emergency.entity.EmergencyLog;
 import com.robot4.rms.emergency.repository.*;
+import com.robot4.rms.global.exception.BusinessException;
+import com.robot4.rms.global.exception.ErrorCode;
+import com.robot4.rms.global.validator.ReferenceValidator;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import com.robot4.rms.global.validator.ReferenceValidator;
+
 import java.time.LocalDateTime;
 
 import static com.robot4.rms.global.util.TextUtils.normalize;
@@ -99,7 +102,7 @@ public class EmergencyService {
 
     public EmergencyDetailResponse getEmergencyDetail(Long emergencyLogId) {
         EmergencyDetailRow row = emergencyLogRepository.findEmergencyDetailById(emergencyLogId)
-                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 응급 정보입니다. emergencyLogId=" + emergencyLogId));
+                .orElseThrow(() -> new BusinessException(ErrorCode.EMERGENCY_LOG_NOT_FOUND, "emergencyLogId=" + emergencyLogId));
 
         return toEmergencyDetailResponse(row);
     }
@@ -158,7 +161,7 @@ public class EmergencyService {
             Pageable pageable
     ) {
         if (userId == null) {
-            throw new IllegalArgumentException("사용자 ID는 필수입니다.");
+            throw new BusinessException(ErrorCode.INVALID_REQUEST, "userId는 필수입니다.");
         }
 
         return emergencyLogRepository.findEmergencyLogsByUserId(
@@ -291,7 +294,7 @@ public class EmergencyService {
             EmergencyLogUpdateRequest request
     ) {
         EmergencyLog emergencyLog = emergencyLogRepository.findActiveLogById(emergencyLogId)
-                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 응급 정보입니다. emergencyLogId=" + emergencyLogId));
+                .orElseThrow(() -> new BusinessException(ErrorCode.EMERGENCY_LOG_NOT_FOUND, "emergencyLogId=" + emergencyLogId));
 
         if (request.deviceId() != null) {
             referenceValidator.validateDeviceExists(request.deviceId());
@@ -338,7 +341,7 @@ public class EmergencyService {
     @Transactional
     public void deleteEmergencyLog(Long emergencyLogId) {
         EmergencyLog emergencyLog = emergencyLogRepository.findActiveLogById(emergencyLogId)
-                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 응급 정보입니다. emergencyLogId=" + emergencyLogId));
+                .orElseThrow(() -> new BusinessException(ErrorCode.EMERGENCY_LOG_NOT_FOUND, "emergencyLogId=" + emergencyLogId));
 
         emergencyLog.delete();
     }

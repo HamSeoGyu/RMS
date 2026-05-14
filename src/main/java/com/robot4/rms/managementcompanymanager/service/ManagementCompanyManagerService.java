@@ -9,7 +9,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
+import com.robot4.rms.global.exception.BusinessException;
+import com.robot4.rms.global.exception.ErrorCode;
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
@@ -26,7 +27,7 @@ public class ManagementCompanyManagerService {
 
     public ManagementCompanyManagerDetailDto getDetail(Integer id) {
         ManagementCompanyManager m = managerRepository.findByManagerIdAndDeletedYn(id, "N")
-                .orElseThrow(() -> new IllegalArgumentException("담당자를 찾을 수 없습니다."));
+                .orElseThrow(() -> new BusinessException(ErrorCode.MANAGEMENT_COMPANY_MANAGER_NOT_FOUND, "managerId=" + id));
 
         return new ManagementCompanyManagerDetailDto(
                 m.getManagerId(), m.getManagementCompanyId(), m.getManagerName(), m.getManagerRole(),
@@ -52,7 +53,7 @@ public class ManagementCompanyManagerService {
     @Transactional
     public ApiResponse<Void> update(Integer id, ManagementCompanyManagerUpdateRequest request) {
         ManagementCompanyManager m = managerRepository.findByManagerIdAndDeletedYn(id, "N")
-                .orElseThrow(() -> new IllegalArgumentException("담당자를 찾을 수 없습니다."));
+                .orElseThrow(() -> new BusinessException(ErrorCode.MANAGEMENT_COMPANY_MANAGER_NOT_FOUND, "managerId=" + id));
 
         m.updateInfo(request.managerName(), request.managerRole(), request.managerPhone(),
                 request.managerEmail(), request.sortOrder(), request.remark());
@@ -70,7 +71,7 @@ public class ManagementCompanyManagerService {
     @Transactional
     public ApiResponse<Void> updateActivation(Integer id, String activeYn) {
         ManagementCompanyManager m = managerRepository.findByManagerIdAndDeletedYn(id, "N")
-                .orElseThrow(() -> new IllegalArgumentException("담당자를 찾을 수 없습니다."));
+                .orElseThrow(() -> new BusinessException(ErrorCode.MANAGEMENT_COMPANY_MANAGER_NOT_FOUND, "managerId=" + id));
 
         m.updateActivation(activeYn);
         return ApiResponse.ok("사용 여부가 변경되었습니다.", null);

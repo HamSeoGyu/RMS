@@ -9,6 +9,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.robot4.rms.global.exception.BusinessException;
+import com.robot4.rms.global.exception.ErrorCode;
 
 @Service
 @RequiredArgsConstructor
@@ -26,7 +28,7 @@ public class ManagementCompanyService {
 
     public ManagementCompanyDetailDto getDetail(Integer id) {
         ManagementCompany c = companyRepository.findByManagementCompanyIdAndDeletedYn(id, "N")
-                .orElseThrow(() -> new IllegalArgumentException("관리업체를 찾을 수 없습니다."));
+                .orElseThrow(() -> new BusinessException(ErrorCode.MANAGEMENT_COMPANY_NOT_FOUND, "managementCompanyId=" + id));
 
         return new ManagementCompanyDetailDto(
                 c.getManagementCompanyId(), c.getCompanyName(), c.getBusinessRegistrationNo(),
@@ -52,7 +54,7 @@ public class ManagementCompanyService {
     @Transactional
     public ApiResponse<Void> update(Integer id, ManagementCompanyUpdateRequest request) {
         ManagementCompany c = companyRepository.findByManagementCompanyIdAndDeletedYn(id, "N")
-                .orElseThrow(() -> new IllegalArgumentException("관리업체를 찾을 수 없습니다."));
+                .orElseThrow(() -> new BusinessException(ErrorCode.MANAGEMENT_COMPANY_NOT_FOUND, "managementCompanyId=" + id));
 
         c.updateInfo(request.companyName(), request.businessRegistrationNo(), request.representativePhone(),
                 request.address(), request.addressDetail(), request.zipCode(), request.remark());
@@ -70,7 +72,7 @@ public class ManagementCompanyService {
     @Transactional
     public ApiResponse<Void> updateActivation(Integer id, String activeYn) {
         ManagementCompany c = companyRepository.findByManagementCompanyIdAndDeletedYn(id, "N")
-                .orElseThrow(() -> new IllegalArgumentException("관리업체를 찾을 수 없습니다."));
+                .orElseThrow(() -> new BusinessException(ErrorCode.MANAGEMENT_COMPANY_NOT_FOUND, "managementCompanyId=" + id));
 
         c.updateActivation(activeYn);
         return ApiResponse.ok("사용 여부가 변경되었습니다.", null);

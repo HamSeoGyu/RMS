@@ -9,7 +9,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
+import com.robot4.rms.global.exception.BusinessException;
+import com.robot4.rms.global.exception.ErrorCode;
 @Service
 @RequiredArgsConstructor
 public class CenterService {
@@ -27,7 +28,7 @@ public class CenterService {
     @Transactional(readOnly = true)
     public CenterDetailResponse getCenterDetail(Integer centerId) {
         Center center = centerRepository.findByCenterIdAndDeletedYn(centerId, "N")
-                .orElseThrow(() -> new IllegalArgumentException("존재하지 않거나 삭제된 센터입니다."));
+                .orElseThrow(() -> new BusinessException(ErrorCode.CENTER_NOT_FOUND, "centerId=" + centerId));
 
         return new CenterDetailResponse(
                 center.getCenterId(), center.getRentalCompanyId(), center.getCenterName(), center.getCenterTypeCd(),
@@ -60,7 +61,7 @@ public class CenterService {
     @Transactional
     public ApiResponse<Void> updateCenter(Integer centerId, CenterUpdateRequest request) {
         Center center = centerRepository.findByCenterIdAndDeletedYn(centerId, "N")
-                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 센터입니다."));
+                .orElseThrow(() -> new BusinessException(ErrorCode.CENTER_NOT_FOUND, "centerId=" + centerId));
 
         center.updateInfo(request.centerName(), request.centerTypeCd(), request.headquartersYn(),
                 request.representativePhone(), request.address(), request.addressDetail(),
@@ -73,7 +74,7 @@ public class CenterService {
     @Transactional
     public ApiResponse<Void> deleteCenter(Integer centerId) {
         Center center = centerRepository.findByCenterIdAndDeletedYn(centerId, "N")
-                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 센터입니다."));
+                .orElseThrow(() -> new BusinessException(ErrorCode.CENTER_NOT_FOUND, "centerId=" + centerId));
         center.markAsDeleted();
 
         return ApiResponse.ok("센터가 성공적으로 삭제되었습니다.", null);
@@ -83,7 +84,7 @@ public class CenterService {
     @Transactional
     public ApiResponse<Void> updateActivation(Integer centerId, ActivationUpdateRequest request) {
         Center center = centerRepository.findByCenterIdAndDeletedYn(centerId, "N")
-                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 센터입니다."));
+                .orElseThrow(() -> new BusinessException(ErrorCode.CENTER_NOT_FOUND, "centerId=" + centerId));
         center.updateActivation(request.activeYn());
 
         return ApiResponse.ok("센터 활성화 상태가 변경되었습니다.", null);

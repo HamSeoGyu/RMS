@@ -7,6 +7,8 @@ import com.robot4.rms.code.repository.CodeDetailRepository;
 import com.robot4.rms.code.repository.CodeDetailRow;
 import com.robot4.rms.code.repository.CodeGroupRow;
 import com.robot4.rms.code.repository.CodeRepository;
+import com.robot4.rms.global.exception.BusinessException;
+import com.robot4.rms.global.exception.ErrorCode;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -51,7 +53,7 @@ public class CodeService {
         String activeYn = normalizeYn(request.activeYn(), "Y");
 
         if (codeRepository.existsByCodeGroupCdAndDeletedYn(codeGroupCd, "N")) {
-            throw new IllegalArgumentException("이미 존재하는 코드 그룹 코드입니다. codeGroupCd=" + codeGroupCd);
+            throw new BusinessException(ErrorCode.CODE_GROUP_DUPLICATED, "codeGroupCd=" + codeGroupCd);
         }
 
         TbCode codeGroup = TbCode.create(
@@ -72,7 +74,7 @@ public class CodeService {
             CodeGroupUpdateRequest request
     ) {
         TbCode codeGroup = codeRepository.findByCodeIdAndDeletedYn(codeId, "N")
-                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 코드 그룹입니다. codeId=" + codeId));
+                .orElseThrow(() -> new BusinessException(ErrorCode.CODE_GROUP_NOT_FOUND, "codeId=" + codeId));
 
         codeGroup.update(
                 normalize(request.codeGroupName()),
@@ -86,7 +88,7 @@ public class CodeService {
     @Transactional
     public void deleteCodeGroup(Integer codeId) {
         TbCode codeGroup = codeRepository.findByCodeIdAndDeletedYn(codeId, "N")
-                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 코드 그룹입니다. codeId=" + codeId));
+                .orElseThrow(() -> new BusinessException(ErrorCode.CODE_GROUP_NOT_FOUND, "codeId=" + codeId));
 
         List<TbCodeDtl> details = codeDetailRepository.findByCodeIdAndDeletedYn(codeId, "N");
 
@@ -102,15 +104,16 @@ public class CodeService {
         Integer codeId = request.codeId();
 
         codeRepository.findByCodeIdAndDeletedYnAndActiveYn(codeId, "N", "Y")
-                .orElseThrow(() -> new IllegalArgumentException("존재하지 않거나 비활성 상태인 코드 그룹입니다. codeId=" + codeId));
+                .orElseThrow(() -> new BusinessException(ErrorCode.CODE_GROUP_INACTIVE, "codeId=" + codeId));
 
         String codeValueCd = requireText(request.codeValueCd(), "코드값은 필수입니다.");
         String codeName = requireText(request.codeName(), "코드명은 필수입니다.");
         String activeYn = normalizeYn(request.activeYn(), "Y");
 
         if (codeDetailRepository.existsByCodeIdAndCodeValueCdAndDeletedYn(codeId, codeValueCd, "N")) {
-            throw new IllegalArgumentException(
-                    "이미 존재하는 코드 상세 값입니다. codeId=" + codeId + ", codeValueCd=" + codeValueCd
+            throw new BusinessException(
+                    ErrorCode.CODE_DETAIL_DUPLICATED,
+                    "codeId=" + codeId + ", codeValueCd=" + codeValueCd
             );
         }
 
@@ -134,7 +137,7 @@ public class CodeService {
             CodeDetailUpdateRequest request
     ) {
         TbCodeDtl codeDetail = codeDetailRepository.findByCodeDtlIdAndDeletedYn(codeDtlId, "N")
-                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 코드 상세입니다. codeDtlId=" + codeDtlId));
+                .orElseThrow(() -> new BusinessException(ErrorCode.CODE_DETAIL_NOT_FOUND, "codeDtlId=" + codeDtlId));
 
         codeDetail.update(
                 normalize(request.codeName()),
@@ -149,7 +152,7 @@ public class CodeService {
     @Transactional
     public void deleteCodeDetail(Integer codeDtlId) {
         TbCodeDtl codeDetail = codeDetailRepository.findByCodeDtlIdAndDeletedYn(codeDtlId, "N")
-                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 코드 상세입니다. codeDtlId=" + codeDtlId));
+                .orElseThrow(() -> new BusinessException(ErrorCode.CODE_DETAIL_NOT_FOUND, "codeDtlId=" + codeDtlId));
 
         codeDetail.delete();
     }

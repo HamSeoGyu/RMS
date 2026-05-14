@@ -5,6 +5,8 @@ import com.robot4.rms.asrequest.entity.AsRequest;
 import com.robot4.rms.asrequest.repository.AsHistoryRow;
 import com.robot4.rms.asrequest.repository.AsRequestRepository;
 import com.robot4.rms.asrequest.repository.AsRequestRow;
+import com.robot4.rms.global.exception.BusinessException;
+import com.robot4.rms.global.exception.ErrorCode;
 import com.robot4.rms.global.validator.ReferenceValidator;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -43,7 +45,7 @@ public class AsRequestService {
 
     public AsRequestDetailResponse getAsRequestDetail(Long asId) {
         AsRequestRow row = asRequestRepository.findAsRequestDetailById(asId)
-                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 AS 요청입니다. asId=" + asId));
+                .orElseThrow(() -> new BusinessException(ErrorCode.AS_REQUEST_NOT_FOUND, "asId=" + asId));
 
         return toDetailResponse(row);
     }
@@ -96,7 +98,7 @@ public class AsRequestService {
             AsRequestUpdateRequest request
     ) {
         AsRequest asRequest = asRequestRepository.findActiveById(asId)
-                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 AS 요청입니다. asId=" + asId));
+                .orElseThrow(() -> new BusinessException(ErrorCode.AS_REQUEST_NOT_FOUND, "asId=" + asId));
 
         if (request.deviceId() != null) {
             referenceValidator.validateDeviceExists(request.deviceId());
@@ -138,7 +140,7 @@ public class AsRequestService {
     @Transactional
     public void deleteAsRequest(Long asId) {
         AsRequest asRequest = asRequestRepository.findActiveById(asId)
-                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 AS 요청입니다. asId=" + asId));
+                .orElseThrow(() -> new BusinessException(ErrorCode.AS_REQUEST_NOT_FOUND, "asId=" + asId));
 
         asRequest.delete();
     }

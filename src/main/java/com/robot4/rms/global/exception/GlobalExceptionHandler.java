@@ -2,6 +2,7 @@ package com.robot4.rms.global.exception;
 
 import com.robot4.rms.global.response.ApiResponse;
 import jakarta.validation.ConstraintViolationException;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -13,12 +14,22 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.sql.SQLIntegrityConstraintViolationException;
 
+@Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    @ExceptionHandler(BusinessException.class)
+    public ResponseEntity<ApiResponse<Void>> handleBusinessException(
+            BusinessException e
+    ) {
+        return ResponseEntity
+                .status(e.getErrorCode().getStatus())
+                .body(ApiResponse.fail(e.getMessage()));
+    }
+
     /**
-     * Service에서 직접 던지는 검증 오류
-     * 예: 존재하지 않는 디바이스입니다, 이미 등록된 데이터입니다.
+     * 기존 코드 또는 외부 라이브러리에서 IllegalArgumentException이 발생했을 때를 대비한 방어용 처리입니다.
+     * 서비스 코드가 모두 BusinessException으로 바뀌었더라도 남겨두는 것이 안전합니다.
      */
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<ApiResponse<Void>> handleIllegalArgumentException(
@@ -29,15 +40,11 @@ public class GlobalExceptionHandler {
                 .body(ApiResponse.fail(e.getMessage()));
     }
 
-    /**
-     * @Valid 검증 오류
-     * 예: 필수값 누락, 숫자 범위 오류
-     */
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ApiResponse<Void>> handleMethodArgumentNotValidException(
             MethodArgumentNotValidException e
     ) {
-        String message = "요청값이 올바르지 않습니다.";
+        String message = ErrorCode.INVALID_REQUEST.getMessage();
 
         FieldError fieldError = e.getBindingResult().getFieldError();
         if (fieldError != null) {
@@ -45,44 +52,33 @@ public class GlobalExceptionHandler {
         }
 
         return ResponseEntity
-                .status(HttpStatus.BAD_REQUEST)
+                .status(ErrorCode.INVALID_REQUEST.getStatus())
                 .body(ApiResponse.fail(message));
     }
 
-    /**
-     * PathVariable, RequestParam 검증 오류
-     */
     @ExceptionHandler(ConstraintViolationException.class)
     public ResponseEntity<ApiResponse<Void>> handleConstraintViolationException(
             ConstraintViolationException e
     ) {
         return ResponseEntity
-                .status(HttpStatus.BAD_REQUEST)
+                .status(ErrorCode.INVALID_REQUEST.getStatus())
                 .body(ApiResponse.fail(e.getMessage()));
     }
 
-    /**
-     * JSON 형식 오류
-     * 예: "avgRespRate": 18,5 처럼 잘못된 JSON
-     */
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ApiResponse<Void>> handleHttpMessageNotReadableException(
             HttpMessageNotReadableException e
     ) {
         return ResponseEntity
-                .status(HttpStatus.BAD_REQUEST)
-                .body(ApiResponse.fail("요청 JSON 형식이 올바르지 않습니다."));
+                .status(ErrorCode.INVALID_JSON.getStatus())
+                .body(ApiResponse.fail(ErrorCode.INVALID_JSON.getMessage()));
     }
 
-    /**
-     * DB 제약조건 오류
-     * 예: UNIQUE 중복, NOT NULL 위반
-     */
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ApiResponse<Void>> handleDataIntegrityViolationException(
             DataIntegrityViolationException e
     ) {
-        String message = "데이터 제약조건을 위반했습니다.";
+        String message = ErrorCode.DATA_INTEGRITY_VIOLATION.getMessage();
 
         Throwable rootCause = getRootCause(e);
 
@@ -90,25 +86,22 @@ public class GlobalExceptionHandler {
             String rootMessage = rootCause.getMessage();
 
             if (rootMessage != null && rootMessage.contains("Duplicate entry")) {
-                message = "이미 등록된 데이터입니다.";
+                message = ErrorCode.DUPLICATE_RESOURCE.getMessage();
             }
         }
 
         return ResponseEntity
-                .status(HttpStatus.BAD_REQUEST)
+                .status(ErrorCode.DATA_INTEGRITY_VIOLATION.getStatus())
                 .body(ApiResponse.fail(message));
     }
 
-    /**
-     * 예상하지 못한 서버 오류
-     */
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiResponse<Void>> handleException(Exception e) {
-        e.printStackTrace();
+        log.error("Unhandled server error", e);
 
         return ResponseEntity
-                .status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(ApiResponse.fail("서버 내부 오류가 발생했습니다."));
+                .status(ErrorCode.INTERNAL_SERVER_ERROR.getStatus())
+                .body(ApiResponse.fail(ErrorCode.INTERNAL_SERVER_ERROR.getMessage()));
     }
 
     private Throwable getRootCause(Throwable throwable) {

@@ -9,6 +9,8 @@ import com.robot4.rms.device.dto.*;
 import com.robot4.rms.device.entity.Device;
 import com.robot4.rms.device.entity.DeviceModelVersion;
 import com.robot4.rms.device.repository.*;
+import com.robot4.rms.global.exception.BusinessException;
+import com.robot4.rms.global.exception.ErrorCode;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -66,7 +68,7 @@ public class DeviceService {
 
     public DeviceDetailResponse getDeviceDetail(Integer deviceId) {
         DeviceDetailRow row = deviceRepository.findDeviceDetailById(deviceId)
-                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 디바이스입니다. deviceId=" + deviceId));
+                .orElseThrow(() -> new BusinessException(ErrorCode.DEVICE_NOT_FOUND, "deviceId=" + deviceId));
 
         return toDeviceDetailResponse(row);
     }
@@ -118,14 +120,14 @@ public class DeviceService {
         String deviceNo = requireText(request.deviceNo(), "디바이스 ID는 필수입니다.");
 
         if (deviceRepository.existsActiveDeviceNo(deviceNo, null)) {
-            throw new IllegalArgumentException("이미 등록된 디바이스 ID입니다. deviceNo=" + deviceNo);
+            throw new BusinessException(ErrorCode.DEVICE_NO_DUPLICATED, "deviceNo=" + deviceNo);
         }
 
         Center center = centerRepository.findActiveById(request.centerId())
-                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 지점입니다. centerId=" + request.centerId()));
+                .orElseThrow(() -> new BusinessException(ErrorCode.CENTER_NOT_FOUND, "centerId=" + request.centerId()));
 
         DeviceModelVersion modelVersion = deviceModelVersionRepository.findActiveById(request.modelVersionId())
-                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 모델 버전입니다. modelVersionId=" + request.modelVersionId()));
+                .orElseThrow(() -> new BusinessException(ErrorCode.DEVICE_MODEL_VERSION_NOT_FOUND, "modelVersionId=" + request.modelVersionId()));
 
         Device device = Device.create(
                 modelVersion,
@@ -153,26 +155,26 @@ public class DeviceService {
             DeviceUpdateRequest request
     ) {
         Device device = deviceRepository.findActiveById(deviceId)
-                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 디바이스입니다. deviceId=" + deviceId));
+                .orElseThrow(() -> new BusinessException(ErrorCode.DEVICE_NOT_FOUND, "deviceId=" + deviceId));
 
         String deviceNo = normalize(request.deviceNo());
 
         if (deviceNo != null && !deviceNo.equals(device.getDeviceNo())) {
             if (deviceRepository.existsActiveDeviceNo(deviceNo, deviceId)) {
-                throw new IllegalArgumentException("이미 등록된 디바이스 ID입니다. deviceNo=" + deviceNo);
+                throw new BusinessException(ErrorCode.DEVICE_NO_DUPLICATED, "deviceNo=" + deviceNo);
             }
         }
 
         Center center = null;
         if (request.centerId() != null) {
             center = centerRepository.findActiveById(request.centerId())
-                    .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 지점입니다. centerId=" + request.centerId()));
+                    .orElseThrow(() -> new BusinessException(ErrorCode.CENTER_NOT_FOUND, "centerId=" + request.centerId()));
         }
 
         DeviceModelVersion modelVersion = null;
         if (request.modelVersionId() != null) {
             modelVersion = deviceModelVersionRepository.findActiveById(request.modelVersionId())
-                    .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 모델 버전입니다. modelVersionId=" + request.modelVersionId()));
+                    .orElseThrow(() -> new BusinessException(ErrorCode.DEVICE_MODEL_VERSION_NOT_FOUND, "modelVersionId=" + request.modelVersionId()));
         }
 
         device.update(
@@ -196,7 +198,7 @@ public class DeviceService {
     @Transactional
     public void deleteDevice(Integer deviceId) {
         Device device = deviceRepository.findActiveById(deviceId)
-                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 디바이스입니다. deviceId=" + deviceId));
+                .orElseThrow(() -> new BusinessException(ErrorCode.DEVICE_NOT_FOUND, "deviceId=" + deviceId));
 
         device.delete();
     }

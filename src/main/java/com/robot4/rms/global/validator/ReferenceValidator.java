@@ -1,20 +1,20 @@
 package com.robot4.rms.global.validator;
 
+import com.robot4.rms.global.exception.BusinessException;
+import com.robot4.rms.global.exception.ErrorCode;
+import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 
 @Component
+@RequiredArgsConstructor
 public class ReferenceValidator {
 
     private final JdbcTemplate jdbcTemplate;
 
-    public ReferenceValidator(JdbcTemplate jdbcTemplate) {
-        this.jdbcTemplate = jdbcTemplate;
-    }
-
     public void validateDeviceExists(Integer deviceId) {
         if (deviceId == null) {
-            throw new IllegalArgumentException("디바이스 ID는 필수입니다.");
+            throw new BusinessException(ErrorCode.INVALID_REQUEST, "deviceId는 필수입니다.");
         }
 
         Long count = jdbcTemplate.queryForObject(
@@ -30,13 +30,13 @@ public class ReferenceValidator {
         );
 
         if (count == null || count == 0) {
-            throw new IllegalArgumentException("존재하지 않는 디바이스입니다. deviceId=" + deviceId);
+            throw new BusinessException(ErrorCode.DEVICE_NOT_FOUND, "deviceId=" + deviceId);
         }
     }
 
     public void validateUserExists(Integer userId) {
         if (userId == null) {
-            throw new IllegalArgumentException("사용자 ID는 필수입니다.");
+            throw new BusinessException(ErrorCode.INVALID_REQUEST, "userId는 필수입니다.");
         }
 
         Long count = jdbcTemplate.queryForObject(
@@ -52,13 +52,13 @@ public class ReferenceValidator {
         );
 
         if (count == null || count == 0) {
-            throw new IllegalArgumentException("존재하지 않는 사용자입니다. userId=" + userId);
+            throw new BusinessException(ErrorCode.USER_NOT_FOUND, "userId=" + userId);
         }
     }
 
     public void validateCenterExists(Integer centerId) {
         if (centerId == null) {
-            throw new IllegalArgumentException("센터 ID는 필수입니다.");
+            throw new BusinessException(ErrorCode.INVALID_REQUEST, "centerId는 필수입니다.");
         }
 
         Long count = jdbcTemplate.queryForObject(
@@ -74,13 +74,13 @@ public class ReferenceValidator {
         );
 
         if (count == null || count == 0) {
-            throw new IllegalArgumentException("존재하지 않는 센터입니다. centerId=" + centerId);
+            throw new BusinessException(ErrorCode.CENTER_NOT_FOUND, "centerId=" + centerId);
         }
     }
 
     public void validateRentalExists(Long rentalId) {
         if (rentalId == null) {
-            throw new IllegalArgumentException("임대 ID는 필수입니다.");
+            throw new BusinessException(ErrorCode.INVALID_REQUEST, "rentalId는 필수입니다.");
         }
 
         Long count = jdbcTemplate.queryForObject(
@@ -96,7 +96,7 @@ public class ReferenceValidator {
         );
 
         if (count == null || count == 0) {
-            throw new IllegalArgumentException("존재하지 않는 임대 정보입니다. rentalId=" + rentalId);
+            throw new BusinessException(ErrorCode.RENTAL_NOT_FOUND, "rentalId=" + rentalId);
         }
     }
 
@@ -106,7 +106,8 @@ public class ReferenceValidator {
             Integer userId
     ) {
         if (rentalId == null || deviceId == null || userId == null) {
-            throw new IllegalArgumentException(
+            throw new BusinessException(
+                    ErrorCode.INVALID_REQUEST,
                     "임대 정보 검증에 필요한 값이 부족합니다. rentalId="
                             + rentalId + ", deviceId=" + deviceId + ", userId=" + userId
             );
@@ -129,9 +130,9 @@ public class ReferenceValidator {
         );
 
         if (count == null || count == 0) {
-            throw new IllegalArgumentException(
-                    "임대 정보와 디바이스/사용자 정보가 일치하지 않습니다. rentalId="
-                            + rentalId + ", deviceId=" + deviceId + ", userId=" + userId
+            throw new BusinessException(
+                    ErrorCode.RENTAL_MAPPING_MISMATCH,
+                    "rentalId=" + rentalId + ", deviceId=" + deviceId + ", userId=" + userId
             );
         }
     }

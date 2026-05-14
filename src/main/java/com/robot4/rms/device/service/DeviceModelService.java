@@ -5,6 +5,8 @@ import com.robot4.rms.device.entity.DeviceModel;
 import com.robot4.rms.device.repository.DeviceModelRepository;
 import com.robot4.rms.device.repository.DeviceModelVersionRepository;
 import com.robot4.rms.device.repository.DeviceRepository;
+import com.robot4.rms.global.exception.BusinessException;
+import com.robot4.rms.global.exception.ErrorCode;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -36,7 +38,7 @@ public class DeviceModelService {
 
     public DeviceModelDetailResponse getDeviceModelDetail(Integer modelId) {
         DeviceModelInfoResponse modelInfo = deviceModelRepository.findModelInfo(modelId)
-                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 모델입니다. modelId=" + modelId));
+                .orElseThrow(() -> new BusinessException(ErrorCode.DEVICE_MODEL_NOT_FOUND, "modelId=" + modelId));
 
         long totalDeviceCount = deviceRepository.countActiveDevicesByModelId(modelId);
 
@@ -58,7 +60,7 @@ public class DeviceModelService {
         String modelName = requireText(request.modelName(), "모델명은 필수입니다.");
 
         if (deviceModelRepository.countActiveModelName(modelName, null) > 0) {
-            throw new IllegalArgumentException("이미 존재하는 모델명입니다. modelName=" + modelName);
+            throw new BusinessException(ErrorCode.DEVICE_MODEL_DUPLICATED, "modelName=" + modelName);
         }
 
         DeviceModel model = DeviceModel.create(
@@ -80,13 +82,13 @@ public class DeviceModelService {
             DeviceModelUpdateRequest request
     ) {
         DeviceModel model = deviceModelRepository.findActiveModelById(modelId)
-                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 모델입니다. modelId=" + modelId));
+                .orElseThrow(() -> new BusinessException(ErrorCode.DEVICE_MODEL_NOT_FOUND, "modelId=" + modelId));
 
         String modelName = normalize(request.modelName());
 
         if (modelName != null && !modelName.equals(model.getModelName())) {
             if (deviceModelRepository.countActiveModelName(modelName, modelId) > 0) {
-                throw new IllegalArgumentException("이미 존재하는 모델명입니다. modelName=" + modelName);
+                throw new BusinessException(ErrorCode.DEVICE_MODEL_DUPLICATED, "modelName=" + modelName);
             }
         }
 
@@ -104,10 +106,10 @@ public class DeviceModelService {
     @Transactional
     public void deleteDeviceModel(Integer modelId) {
         DeviceModel model = deviceModelRepository.findActiveModelById(modelId)
-                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 모델입니다. modelId=" + modelId));
+                .orElseThrow(() -> new BusinessException(ErrorCode.DEVICE_MODEL_NOT_FOUND, "modelId=" + modelId));
 
         if (deviceModelRepository.countActiveVersionsByModelId(modelId) > 0) {
-            throw new IllegalArgumentException("하위 모델 버전이 존재하여 모델을 삭제할 수 없습니다. modelId=" + modelId);
+            throw new BusinessException(ErrorCode.DEVICE_MODEL_DELETE_BLOCKED, "modelId=" + modelId);
         }
 
         model.delete();
