@@ -8,7 +8,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
+import com.robot4.rms.global.validator.ReferenceValidator;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -23,13 +23,16 @@ public class BiometricService {
 
     private final BiometricRepository biometricRepository;
     private final BiometricCurrentStatusRepository biometricCurrentStatusRepository;
+    private final ReferenceValidator referenceValidator;
 
     public BiometricService(
             BiometricRepository biometricRepository,
-            BiometricCurrentStatusRepository biometricCurrentStatusRepository
+            BiometricCurrentStatusRepository biometricCurrentStatusRepository,
+            ReferenceValidator referenceValidator
     ) {
         this.biometricRepository = biometricRepository;
         this.biometricCurrentStatusRepository = biometricCurrentStatusRepository;
+        this.referenceValidator = referenceValidator;
     }
 
     /**
@@ -168,10 +171,14 @@ public class BiometricService {
      */
     @Transactional
     public BiometricLogCommandResponse createBiometricLog(BiometricLogCreateRequest request) {
-        validateDeviceExists(request.deviceId());
-        validateRentalExists(request.rentalId());
-        validateUserExists(request.userId());
-        validateRentalMapping(request.rentalId(), request.deviceId(), request.userId());
+        referenceValidator.validateDeviceExists(request.deviceId());
+        referenceValidator.validateRentalExists(request.rentalId());
+        referenceValidator.validateUserExists(request.userId());
+        referenceValidator.validateRentalMapping(
+                request.rentalId(),
+                request.deviceId(),
+                request.userId()
+        );
 
         if (biometricRepository.countActiveDailyLog(
                 request.deviceId(),
@@ -217,15 +224,15 @@ public class BiometricService {
                 .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 생체 로그입니다. logId=" + logId));
 
         if (request.deviceId() != null) {
-            validateDeviceExists(request.deviceId());
+            referenceValidator.validateDeviceExists(request.deviceId());
         }
 
         if (request.rentalId() != null) {
-            validateRentalExists(request.rentalId());
+            referenceValidator.validateRentalExists(request.rentalId());
         }
 
         if (request.userId() != null) {
-            validateUserExists(request.userId());
+            referenceValidator.validateUserExists(request.userId());
         }
 
         Integer finalDeviceId = request.deviceId() != null
@@ -240,7 +247,7 @@ public class BiometricService {
                 ? request.userId()
                 : biometricLog.getUserId();
 
-        validateRentalMapping(finalRentalId, finalDeviceId, finalUserId);
+        referenceValidator.validateRentalMapping(finalRentalId, finalDeviceId, finalUserId);
 
         biometricLog.update(
                 request.deviceId(),
@@ -277,10 +284,14 @@ public class BiometricService {
      */
     @Transactional
     public BiometricStatusReceiveResponse receiveCurrentStatus(BiometricStatusReceiveRequest request) {
-        validateDeviceExists(request.deviceId());
-        validateRentalExists(request.rentalId());
-        validateUserExists(request.userId());
-        validateRentalMapping(request.rentalId(), request.deviceId(), request.userId());
+        referenceValidator.validateDeviceExists(request.deviceId());
+        referenceValidator.validateRentalExists(request.rentalId());
+        referenceValidator.validateUserExists(request.userId());
+        referenceValidator.validateRentalMapping(
+                request.rentalId(),
+                request.deviceId(),
+                request.userId()
+        );
 
         String normalizedWearingYn = normalize(request.wearingYn());
         String finalWearingYn = normalizedWearingYn == null ? "N" : normalizedWearingYn;
@@ -510,40 +521,6 @@ public class BiometricService {
                 row.getCreatedAt(),
                 row.getUpdatedAt()
         );
-    }
-
-    private void validateDeviceExists(Integer deviceId) {
-        if (deviceId == null || biometricRepository.countActiveDeviceById(deviceId) == 0) {
-            throw new IllegalArgumentException("존재하지 않는 디바이스입니다. deviceId=" + deviceId);
-        }
-    }
-
-    private void validateRentalExists(Long rentalId) {
-        if (rentalId == null || biometricRepository.countActiveRentalById(rentalId) == 0) {
-            throw new IllegalArgumentException("존재하지 않는 임대 정보입니다. rentalId=" + rentalId);
-        }
-    }
-
-    private void validateUserExists(Integer userId) {
-        if (userId == null || biometricRepository.countActiveUserById(userId) == 0) {
-            throw new IllegalArgumentException("존재하지 않는 사용자입니다. userId=" + userId);
-        }
-    }
-
-    private void validateRentalMapping(Long rentalId, Integer deviceId, Integer userId) {
-        if (rentalId == null || deviceId == null || userId == null) {
-            throw new IllegalArgumentException(
-                    "임대 정보 검증에 필요한 값이 부족합니다. rentalId="
-                            + rentalId + ", deviceId=" + deviceId + ", userId=" + userId
-            );
-        }
-
-        if (biometricRepository.countActiveRentalMapping(rentalId, deviceId, userId) == 0) {
-            throw new IllegalArgumentException(
-                    "임대 정보와 디바이스/사용자 정보가 일치하지 않습니다. rentalId="
-                            + rentalId + ", deviceId=" + deviceId + ", userId=" + userId
-            );
-        }
     }
 
     private long safeLong(Long value) {

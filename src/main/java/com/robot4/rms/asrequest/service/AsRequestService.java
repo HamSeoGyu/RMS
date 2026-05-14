@@ -5,9 +5,7 @@ import com.robot4.rms.asrequest.entity.AsRequest;
 import com.robot4.rms.asrequest.repository.AsHistoryRow;
 import com.robot4.rms.asrequest.repository.AsRequestRepository;
 import com.robot4.rms.asrequest.repository.AsRequestRow;
-import com.robot4.rms.center.repository.CenterRepository;
-import com.robot4.rms.device.repository.DeviceRepository;
-import com.robot4.rms.user.repository.AppUserRepository;
+import com.robot4.rms.global.validator.ReferenceValidator;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -22,20 +20,11 @@ import static com.robot4.rms.global.util.TextUtils.normalize;
 public class AsRequestService {
 
     private final AsRequestRepository asRequestRepository;
-    private final DeviceRepository deviceRepository;
-    private final AppUserRepository appUserRepository;
-    private final CenterRepository centerRepository;
+    private final ReferenceValidator referenceValidator;
 
-    public AsRequestService(
-            AsRequestRepository asRequestRepository,
-            DeviceRepository deviceRepository,
-            AppUserRepository appUserRepository,
-            CenterRepository centerRepository
-    ) {
+    public AsRequestService(AsRequestRepository asRequestRepository, ReferenceValidator referenceValidator) {
         this.asRequestRepository = asRequestRepository;
-        this.deviceRepository = deviceRepository;
-        this.appUserRepository = appUserRepository;
-        this.centerRepository = centerRepository;
+        this.referenceValidator = referenceValidator;
     }
 
     public Page<AsRequestListResponse> searchAsRequests(
@@ -63,7 +52,7 @@ public class AsRequestService {
     }
 
     public List<AsHistoryResponse> getAsHistoryByDeviceId(Integer deviceId) {
-        validateDeviceExists(deviceId);
+        referenceValidator.validateDeviceExists(deviceId);
 
         return asRequestRepository.findAsHistoryByDeviceId(deviceId)
                 .stream()
@@ -73,9 +62,9 @@ public class AsRequestService {
 
     @Transactional
     public AsRequestCommandResponse createAsRequest(AsRequestCreateRequest request) {
-        validateDeviceExists(request.deviceId());
-        validateUserExists(request.userId());
-        validateCenterExists(request.centerId());
+        referenceValidator.validateDeviceExists(request.deviceId());
+        referenceValidator.validateUserExists(request.userId());
+        referenceValidator.validateCenterExists(request.centerId());
 
         AsRequest asRequest = AsRequest.create(
                 request.deviceId(),
@@ -113,15 +102,15 @@ public class AsRequestService {
                 .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 AS 요청입니다. asId=" + asId));
 
         if (request.deviceId() != null) {
-            validateDeviceExists(request.deviceId());
+            referenceValidator.validateDeviceExists(request.deviceId());
         }
 
         if (request.userId() != null) {
-            validateUserExists(request.userId());
+            referenceValidator.validateUserExists(request.userId());
         }
 
         if (request.centerId() != null) {
-            validateCenterExists(request.centerId());
+            referenceValidator.validateCenterExists(request.centerId());
         }
 
         asRequest.update(
@@ -157,20 +146,6 @@ public class AsRequestService {
         asRequest.delete();
     }
 
-    private void validateDeviceExists(Integer deviceId) {
-        deviceRepository.findActiveById(deviceId)
-                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 디바이스입니다. deviceId=" + deviceId));
-    }
-
-    private void validateUserExists(Integer userId) {
-        appUserRepository.findActiveById(userId)
-                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 사용자입니다. userId=" + userId));
-    }
-
-    private void validateCenterExists(Integer centerId) {
-        centerRepository.findActiveById(centerId)
-                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 센터입니다. centerId=" + centerId));
-    }
 
     private AsRequestListResponse toListResponse(AsRequestRow row) {
         return new AsRequestListResponse(

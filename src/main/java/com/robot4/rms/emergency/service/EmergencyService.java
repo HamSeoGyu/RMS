@@ -7,7 +7,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
+import com.robot4.rms.global.validator.ReferenceValidator;
 import java.time.LocalDateTime;
 
 import static com.robot4.rms.global.util.TextUtils.normalize;
@@ -17,9 +17,11 @@ import static com.robot4.rms.global.util.TextUtils.requireText;
 public class EmergencyService {
 
     private final EmergencyLogRepository emergencyLogRepository;
+    private final ReferenceValidator referenceValidator;
 
-    public EmergencyService(EmergencyLogRepository emergencyLogRepository) {
+    public EmergencyService(EmergencyLogRepository emergencyLogRepository, ReferenceValidator referenceValidator) {
         this.emergencyLogRepository = emergencyLogRepository;
+        this.referenceValidator = referenceValidator;
     }
 
     public Page<EmergencyListResponse> searchEmergencies(
@@ -259,10 +261,14 @@ public class EmergencyService {
     }
     @Transactional
     public EmergencyLogCommandResponse createEmergencyLog(EmergencyLogCreateRequest request) {
-        validateDeviceExists(request.deviceId());
-        validateRentalExists(request.rentalId());
-        validateUserExists(request.userId());
-        validateRentalMapping(request.rentalId(), request.deviceId(), request.userId());
+        referenceValidator.validateDeviceExists(request.deviceId());
+        referenceValidator.validateRentalExists(request.rentalId());
+        referenceValidator.validateUserExists(request.userId());
+        referenceValidator.validateRentalMapping(
+                request.rentalId(),
+                request.deviceId(),
+                request.userId()
+        );
 
         EmergencyLog emergencyLog = EmergencyLog.create(
                 request.deviceId(),
@@ -291,15 +297,15 @@ public class EmergencyService {
                 .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 응급 정보입니다. emergencyLogId=" + emergencyLogId));
 
         if (request.deviceId() != null) {
-            validateDeviceExists(request.deviceId());
+            referenceValidator.validateDeviceExists(request.deviceId());
         }
 
         if (request.rentalId() != null) {
-            validateRentalExists(request.rentalId());
+            referenceValidator.validateRentalExists(request.rentalId());
         }
 
         if (request.userId() != null) {
-            validateUserExists(request.userId());
+            referenceValidator.validateUserExists(request.userId());
         }
 
         Integer finalDeviceId = request.deviceId() != null
@@ -314,7 +320,7 @@ public class EmergencyService {
                 ? request.userId()
                 : emergencyLog.getUserId();
 
-        validateRentalMapping(finalRentalId, finalDeviceId, finalUserId);
+        referenceValidator.validateRentalMapping(finalRentalId, finalDeviceId, finalUserId);
 
         emergencyLog.update(
                 request.deviceId(),
@@ -340,39 +346,7 @@ public class EmergencyService {
         emergencyLog.delete();
     }
 
-    private void validateDeviceExists(Integer deviceId) {
-        if (deviceId == null || emergencyLogRepository.countActiveDeviceById(deviceId) == 0) {
-            throw new IllegalArgumentException("존재하지 않는 디바이스입니다. deviceId=" + deviceId);
-        }
-    }
 
-    private void validateRentalExists(Long rentalId) {
-        if (rentalId == null || emergencyLogRepository.countActiveRentalById(rentalId) == 0) {
-            throw new IllegalArgumentException("존재하지 않는 임대 정보입니다. rentalId=" + rentalId);
-        }
-    }
-
-    private void validateUserExists(Integer userId) {
-        if (userId == null || emergencyLogRepository.countActiveUserById(userId) == 0) {
-            throw new IllegalArgumentException("존재하지 않는 사용자입니다. userId=" + userId);
-        }
-    }
-
-    private void validateRentalMapping(Long rentalId, Integer deviceId, Integer userId) {
-        if (rentalId == null || deviceId == null || userId == null) {
-            throw new IllegalArgumentException(
-                    "임대 정보 검증에 필요한 값이 부족합니다. rentalId="
-                            + rentalId + ", deviceId=" + deviceId + ", userId=" + userId
-            );
-        }
-
-        if (emergencyLogRepository.countActiveRentalMapping(rentalId, deviceId, userId) == 0) {
-            throw new IllegalArgumentException(
-                    "임대 정보와 디바이스/사용자 정보가 일치하지 않습니다. rentalId="
-                            + rentalId + ", deviceId=" + deviceId + ", userId=" + userId
-            );
-        }
-    }
 
     /**
      * 응급정보 수신 저장
@@ -382,10 +356,14 @@ public class EmergencyService {
      */
     @Transactional
     public EmergencyLogReceiveResponse receiveEmergencyLog(EmergencyLogReceiveRequest request) {
-        validateDeviceExists(request.deviceId());
-        validateRentalExists(request.rentalId());
-        validateUserExists(request.userId());
-        validateRentalMapping(request.rentalId(), request.deviceId(), request.userId());
+        referenceValidator.validateDeviceExists(request.deviceId());
+        referenceValidator.validateRentalExists(request.rentalId());
+        referenceValidator.validateUserExists(request.userId());
+        referenceValidator.validateRentalMapping(
+                request.rentalId(),
+                request.deviceId(),
+                request.userId()
+        );
 
         LocalDateTime occurredAt = request.occurredAt() == null
                 ? LocalDateTime.now()
