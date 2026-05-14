@@ -5,62 +5,34 @@ import com.robot4.rms.asrequest.repository.AsHistoryRow;
 import com.robot4.rms.asrequest.repository.AsRequestRepository;
 import com.robot4.rms.center.entity.Center;
 import com.robot4.rms.center.repository.CenterRepository;
-import com.robot4.rms.device.dto.DeviceCenterCountResponse;
-import com.robot4.rms.device.dto.DeviceCommandResponse;
-import com.robot4.rms.device.dto.DeviceCountResponse;
-import com.robot4.rms.device.dto.DeviceCreateRequest;
-import com.robot4.rms.device.dto.DeviceListResponse;
-import com.robot4.rms.device.dto.DeviceModelDetailResponse;
-import com.robot4.rms.device.dto.DeviceModelInfoResponse;
-import com.robot4.rms.device.dto.DeviceModelVersionItemResponse;
-import com.robot4.rms.device.dto.DeviceSearchCondition;
-import com.robot4.rms.device.dto.DeviceStatusCountResponse;
-import com.robot4.rms.device.dto.DeviceUpdateRequest;
+import com.robot4.rms.device.dto.*;
 import com.robot4.rms.device.entity.Device;
 import com.robot4.rms.device.entity.DeviceModelVersion;
-import com.robot4.rms.device.repository.DeviceCountRow;
-import com.robot4.rms.device.repository.DeviceModelRepository;
-import com.robot4.rms.device.repository.DeviceModelVersionRepository;
-import com.robot4.rms.device.repository.DeviceRepository;
-import com.robot4.rms.device.repository.DeviceStatusCountRow;
+import com.robot4.rms.device.repository.*;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import com.robot4.rms.device.dto.DeviceDetailResponse;
-import com.robot4.rms.device.repository.DeviceDetailRow;
+
 import java.util.ArrayList;
 import java.util.List;
-import com.robot4.rms.device.dto.DeviceModelCommandResponse;
-import com.robot4.rms.device.dto.DeviceModelCreateRequest;
-import com.robot4.rms.device.dto.DeviceModelListResponse;
-import com.robot4.rms.device.dto.DeviceModelUpdateRequest;
-import com.robot4.rms.device.entity.DeviceModel;
-import com.robot4.rms.device.dto.DeviceModelVersionCommandResponse;
-import com.robot4.rms.device.dto.DeviceModelVersionCreateRequest;
-import com.robot4.rms.device.dto.DeviceModelVersionListResponse;
-import com.robot4.rms.device.dto.DeviceModelVersionUpdateRequest;
-import com.robot4.rms.device.entity.DeviceModel;
 
 @Service
 @Transactional(readOnly = true)
 public class DeviceService {
 
     private final DeviceRepository deviceRepository;
-    private final DeviceModelRepository deviceModelRepository;
     private final DeviceModelVersionRepository deviceModelVersionRepository;
     private final AsRequestRepository asRequestRepository;
     private final CenterRepository centerRepository;
 
     public DeviceService(
             DeviceRepository deviceRepository,
-            DeviceModelRepository deviceModelRepository,
             DeviceModelVersionRepository deviceModelVersionRepository,
             AsRequestRepository asRequestRepository,
             CenterRepository centerRepository
     ) {
         this.deviceRepository = deviceRepository;
-        this.deviceModelRepository = deviceModelRepository;
         this.deviceModelVersionRepository = deviceModelVersionRepository;
         this.asRequestRepository = asRequestRepository;
         this.centerRepository = centerRepository;
@@ -84,7 +56,10 @@ public class DeviceService {
         return result;
     }
 
-    public Page<DeviceListResponse> searchDevices(DeviceSearchCondition condition, Pageable pageable) {
+    public Page<DeviceListResponse> searchDevices(
+            DeviceSearchCondition condition,
+            Pageable pageable
+    ) {
         return deviceRepository.searchDevices(
                 condition.centerId(),
                 condition.modelId(),
@@ -93,6 +68,13 @@ public class DeviceService {
                 normalize(condition.searchKeyword()),
                 pageable
         );
+    }
+
+    public DeviceDetailResponse getDeviceDetail(Integer deviceId) {
+        DeviceDetailRow row = deviceRepository.findDeviceDetailById(deviceId)
+                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 디바이스입니다. deviceId=" + deviceId));
+
+        return toDeviceDetailResponse(row);
     }
 
     public DeviceCountResponse getDeviceCount(DeviceSearchCondition condition) {
@@ -128,198 +110,6 @@ public class DeviceService {
                 .stream()
                 .map(this::toDeviceStatusCountResponse)
                 .toList();
-    }
-
-    public DeviceModelDetailResponse getDeviceModelDetail(Integer modelId) {
-        DeviceModelInfoResponse modelInfo = deviceModelRepository.findModelInfo(modelId)
-                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 모델입니다. modelId=" + modelId));
-
-        long totalDeviceCount = deviceRepository.countActiveDevicesByModelId(modelId);
-
-        List<DeviceModelVersionItemResponse> versions =
-                deviceModelVersionRepository.findVersionsByModelId(modelId);
-
-        return new DeviceModelDetailResponse(
-                modelInfo.modelId(),
-                modelInfo.modelName(),
-                modelInfo.manufacturerName(),
-                modelInfo.deviceTypeCd(),
-                totalDeviceCount,
-                versions
-        );
-    }
-
-    public Page<DeviceModelListResponse> searchDeviceModels(
-            String searchKeyword,
-            Pageable pageable
-    ) {
-        return deviceModelRepository.searchModels(
-                normalize(searchKeyword),
-                pageable
-        );
-    }
-
-    @Transactional
-    public DeviceModelCommandResponse createDeviceModel(DeviceModelCreateRequest request) {
-        String modelName = requireText(request.modelName(), "모델명은 필수입니다.");
-
-        if (deviceModelRepository.countActiveModelName(modelName, null) > 0) {
-            throw new IllegalArgumentException("이미 존재하는 모델명입니다. modelName=" + modelName);
-        }
-
-        DeviceModel model = DeviceModel.create(
-                modelName,
-                normalize(request.manufacturerName()),
-                normalize(request.deviceTypeCd()),
-                normalizeYn(request.activeYn(), "Y"),
-                normalize(request.remark())
-        );
-
-        DeviceModel savedModel = deviceModelRepository.save(model);
-
-        return new DeviceModelCommandResponse(savedModel.getModelId());
-    }
-
-    @Transactional
-    public DeviceModelCommandResponse updateDeviceModel(
-            Integer modelId,
-            DeviceModelUpdateRequest request
-    ) {
-        DeviceModel model = deviceModelRepository.findActiveModelById(modelId)
-                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 모델입니다. modelId=" + modelId));
-
-        String modelName = normalize(request.modelName());
-
-        if (modelName != null && !modelName.equals(model.getModelName())) {
-            if (deviceModelRepository.countActiveModelName(modelName, modelId) > 0) {
-                throw new IllegalArgumentException("이미 존재하는 모델명입니다. modelName=" + modelName);
-            }
-        }
-
-        model.update(
-                modelName,
-                normalize(request.manufacturerName()),
-                normalize(request.deviceTypeCd()),
-                normalizeYnNullable(request.activeYn()),
-                normalize(request.remark())
-        );
-
-        return new DeviceModelCommandResponse(model.getModelId());
-    }
-
-    @Transactional
-    public void deleteDeviceModel(Integer modelId) {
-        DeviceModel model = deviceModelRepository.findActiveModelById(modelId)
-                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 모델입니다. modelId=" + modelId));
-
-        if (deviceModelRepository.countActiveVersionsByModelId(modelId) > 0) {
-            throw new IllegalArgumentException("하위 모델 버전이 존재하여 모델을 삭제할 수 없습니다. modelId=" + modelId);
-        }
-
-        model.delete();
-    }
-
-    public Page<DeviceModelVersionListResponse> searchDeviceModelVersions(
-            Integer modelId,
-            String searchKeyword,
-            Pageable pageable
-    ) {
-        return deviceModelVersionRepository.searchModelVersions(
-                modelId,
-                normalize(searchKeyword),
-                pageable
-        );
-    }
-
-    public DeviceModelVersionListResponse getDeviceModelVersionDetail(Integer modelVersionId) {
-        return deviceModelVersionRepository.findVersionDetailResponse(modelVersionId)
-                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 모델 버전입니다. modelVersionId=" + modelVersionId));
-    }
-
-    @Transactional
-    public DeviceModelVersionCommandResponse createDeviceModelVersion(
-            DeviceModelVersionCreateRequest request
-    ) {
-        DeviceModel model = deviceModelRepository.findActiveModelById(request.modelId())
-                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 모델입니다. modelId=" + request.modelId()));
-
-        String modelVersion = requireText(request.modelVersion(), "모델 버전은 필수입니다.");
-
-        if (deviceModelVersionRepository.countActiveModelVersion(
-                request.modelId(),
-                modelVersion,
-                null
-        ) > 0) {
-            throw new IllegalArgumentException(
-                    "이미 존재하는 모델 버전입니다. modelId=" + request.modelId() + ", modelVersion=" + modelVersion
-            );
-        }
-
-        DeviceModelVersion version = DeviceModelVersion.create(
-                model,
-                request.manualFileId(),
-                modelVersion,
-                normalize(request.modelCode()),
-                normalize(request.specification()),
-                request.releasedAt(),
-                normalizeYn(request.activeYn(), "Y"),
-                normalize(request.remark())
-        );
-
-        DeviceModelVersion savedVersion = deviceModelVersionRepository.save(version);
-
-        return new DeviceModelVersionCommandResponse(savedVersion.getModelVersionId());
-    }
-
-    @Transactional
-    public DeviceModelVersionCommandResponse updateDeviceModelVersion(
-            Integer modelVersionId,
-            DeviceModelVersionUpdateRequest request
-    ) {
-        DeviceModelVersion version = deviceModelVersionRepository.findActiveVersionById(modelVersionId)
-                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 모델 버전입니다. modelVersionId=" + modelVersionId));
-
-        String modelVersion = normalize(request.modelVersion());
-
-        if (modelVersion != null && !modelVersion.equals(version.getModelVersion())) {
-            Integer modelId = version.getModel().getModelId();
-
-            if (deviceModelVersionRepository.countActiveModelVersion(
-                    modelId,
-                    modelVersion,
-                    modelVersionId
-            ) > 0) {
-                throw new IllegalArgumentException(
-                        "이미 존재하는 모델 버전입니다. modelId=" + modelId + ", modelVersion=" + modelVersion
-                );
-            }
-        }
-
-        version.update(
-                request.manualFileId(),
-                modelVersion,
-                normalize(request.modelCode()),
-                normalize(request.specification()),
-                request.releasedAt(),
-                normalizeYnNullable(request.activeYn()),
-                normalize(request.remark())
-        );
-
-        return new DeviceModelVersionCommandResponse(version.getModelVersionId());
-    }
-
-    @Transactional
-    public void deleteDeviceModelVersion(Integer modelVersionId) {
-        DeviceModelVersion version = deviceModelVersionRepository.findActiveVersionById(modelVersionId)
-                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 모델 버전입니다. modelVersionId=" + modelVersionId));
-
-        if (deviceModelVersionRepository.countActiveDevicesByModelVersionId(modelVersionId) > 0) {
-            throw new IllegalArgumentException(
-                    "해당 모델 버전을 사용하는 디바이스가 존재하여 삭제할 수 없습니다. modelVersionId=" + modelVersionId
-            );
-        }
-
-        version.delete();
     }
 
     public List<AsHistoryResponse> getDeviceAsHistory(Integer deviceId) {
@@ -364,7 +154,10 @@ public class DeviceService {
     }
 
     @Transactional
-    public DeviceCommandResponse updateDevice(Integer deviceId, DeviceUpdateRequest request) {
+    public DeviceCommandResponse updateDevice(
+            Integer deviceId,
+            DeviceUpdateRequest request
+    ) {
         Device device = deviceRepository.findActiveById(deviceId)
                 .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 디바이스입니다. deviceId=" + deviceId));
 
@@ -412,6 +205,52 @@ public class DeviceService {
                 .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 디바이스입니다. deviceId=" + deviceId));
 
         device.delete();
+    }
+
+    private DeviceDetailResponse toDeviceDetailResponse(DeviceDetailRow row) {
+        return new DeviceDetailResponse(
+                row.getDeviceId(),
+                row.getDeviceNo(),
+
+                row.getCenterId(),
+                row.getCenterName(),
+
+                row.getModelId(),
+                row.getModelName(),
+
+                row.getModelVersionId(),
+                row.getModelVersion(),
+
+                row.getDeviceStatusCd(),
+                row.getDeviceStatusName(),
+
+                row.getRentalAvailabilityCd(),
+                row.getRentalAvailabilityName(),
+
+                row.getShipmentStatusCd(),
+                row.getShipmentStatusName(),
+
+                row.getBatteryLevel(),
+
+                row.getWarehousedAt(),
+                row.getSentToCenterAt(),
+                row.getLastRentedAt(),
+                row.getLastAsAt(),
+
+                row.getReplacedAt(),
+                row.getReplacementReason(),
+
+                row.getDisposedAt(),
+                row.getDisposalReasonCd(),
+                row.getDisposalReasonDetail(),
+
+                row.getStatusUpdatedAt(),
+
+                row.getRemark(),
+
+                row.getCreatedAt(),
+                row.getUpdatedAt()
+        );
     }
 
     private DeviceStatusCountResponse toDeviceStatusCountResponse(DeviceStatusCountRow row) {
@@ -463,86 +302,5 @@ public class DeviceService {
         }
 
         return value.trim();
-    }
-
-    private String normalizeYn(String value, String defaultValue) {
-        String normalized = normalize(value);
-
-        if (normalized == null) {
-            return defaultValue;
-        }
-
-        if (!normalized.equals("Y") && !normalized.equals("N")) {
-            throw new IllegalArgumentException("activeYn은 Y 또는 N만 사용할 수 있습니다.");
-        }
-
-        return normalized;
-    }
-
-    private String normalizeYnNullable(String value) {
-        String normalized = normalize(value);
-
-        if (normalized == null) {
-            return null;
-        }
-
-        if (!normalized.equals("Y") && !normalized.equals("N")) {
-            throw new IllegalArgumentException("activeYn은 Y 또는 N만 사용할 수 있습니다.");
-        }
-
-        return normalized;
-    }
-
-    public DeviceDetailResponse getDeviceDetail(Integer deviceId) {
-        DeviceDetailRow row = deviceRepository.findDeviceDetailById(deviceId)
-                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 디바이스입니다. deviceId=" + deviceId));
-
-        return toDeviceDetailResponse(row);
-    }
-
-    private DeviceDetailResponse toDeviceDetailResponse(DeviceDetailRow row) {
-        return new DeviceDetailResponse(
-                row.getDeviceId(),
-                row.getDeviceNo(),
-
-                row.getCenterId(),
-                row.getCenterName(),
-
-                row.getModelId(),
-                row.getModelName(),
-
-                row.getModelVersionId(),
-                row.getModelVersion(),
-
-                row.getDeviceStatusCd(),
-                row.getDeviceStatusName(),
-
-                row.getRentalAvailabilityCd(),
-                row.getRentalAvailabilityName(),
-
-                row.getShipmentStatusCd(),
-                row.getShipmentStatusName(),
-
-                row.getBatteryLevel(),
-
-                row.getWarehousedAt(),
-                row.getSentToCenterAt(),
-                row.getLastRentedAt(),
-                row.getLastAsAt(),
-
-                row.getReplacedAt(),
-                row.getReplacementReason(),
-
-                row.getDisposedAt(),
-                row.getDisposalReasonCd(),
-                row.getDisposalReasonDetail(),
-
-                row.getStatusUpdatedAt(),
-
-                row.getRemark(),
-
-                row.getCreatedAt(),
-                row.getUpdatedAt()
-        );
     }
 }

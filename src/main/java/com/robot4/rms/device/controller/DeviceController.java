@@ -1,15 +1,9 @@
 package com.robot4.rms.device.controller;
 
 import com.robot4.rms.asrequest.dto.AsHistoryResponse;
-import com.robot4.rms.device.dto.DeviceCenterCountResponse;
-import com.robot4.rms.device.dto.DeviceCommandResponse;
-import com.robot4.rms.device.dto.DeviceCountResponse;
-import com.robot4.rms.device.dto.DeviceCreateRequest;
-import com.robot4.rms.device.dto.DeviceListResponse;
-import com.robot4.rms.device.dto.DeviceModelDetailResponse;
-import com.robot4.rms.device.dto.DeviceSearchCondition;
-import com.robot4.rms.device.dto.DeviceStatusCountResponse;
-import com.robot4.rms.device.dto.DeviceUpdateRequest;
+import com.robot4.rms.device.dto.*;
+import com.robot4.rms.device.service.DeviceModelService;
+import com.robot4.rms.device.service.DeviceModelVersionService;
 import com.robot4.rms.device.service.DeviceService;
 import com.robot4.rms.global.response.ApiResponse;
 import com.robot4.rms.global.response.PageResponse;
@@ -20,23 +14,23 @@ import org.springframework.data.web.PageableDefault;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import com.robot4.rms.device.dto.DeviceDetailResponse;
-import com.robot4.rms.device.dto.DeviceModelCommandResponse;
-import com.robot4.rms.device.dto.DeviceModelCreateRequest;
-import com.robot4.rms.device.dto.DeviceModelListResponse;
-import com.robot4.rms.device.dto.DeviceModelUpdateRequest;
-import com.robot4.rms.device.dto.DeviceModelVersionCommandResponse;
-import com.robot4.rms.device.dto.DeviceModelVersionCreateRequest;
-import com.robot4.rms.device.dto.DeviceModelVersionListResponse;
-import com.robot4.rms.device.dto.DeviceModelVersionUpdateRequest;
+
 @RestController
 @RequestMapping("/api/device")
 public class DeviceController {
 
     private final DeviceService deviceService;
+    private final DeviceModelService deviceModelService;
+    private final DeviceModelVersionService deviceModelVersionService;
 
-    public DeviceController(DeviceService deviceService) {
+    public DeviceController(
+            DeviceService deviceService,
+            DeviceModelService deviceModelService,
+            DeviceModelVersionService deviceModelVersionService
+    ) {
         this.deviceService = deviceService;
+        this.deviceModelService = deviceModelService;
+        this.deviceModelVersionService = deviceModelVersionService;
     }
 
     @GetMapping("/count")
@@ -132,14 +126,7 @@ public class DeviceController {
             @PathVariable Integer deviceId
     ) {
         deviceService.deleteDevice(deviceId);
-        return ApiResponse.ok(null);
-    }
-
-    @GetMapping("/models/detail/{modelId}")
-    public ApiResponse<DeviceModelDetailResponse> getDeviceModelDetail(
-            @PathVariable Integer modelId
-    ) {
-        return ApiResponse.ok(deviceService.getDeviceModelDetail(modelId));
+        return ApiResponse.ok();
     }
 
     @GetMapping("/models/list")
@@ -148,16 +135,23 @@ public class DeviceController {
             @PageableDefault(size = 20) Pageable pageable
     ) {
         Page<DeviceModelListResponse> page =
-                deviceService.searchDeviceModels(searchKeyword, pageable);
+                deviceModelService.searchDeviceModels(searchKeyword, pageable);
 
         return ApiResponse.ok(PageResponse.from(page));
+    }
+
+    @GetMapping("/models/detail/{modelId}")
+    public ApiResponse<DeviceModelDetailResponse> getDeviceModelDetail(
+            @PathVariable Integer modelId
+    ) {
+        return ApiResponse.ok(deviceModelService.getDeviceModelDetail(modelId));
     }
 
     @PostMapping("/models")
     public ApiResponse<DeviceModelCommandResponse> createDeviceModel(
             @Valid @RequestBody DeviceModelCreateRequest request
     ) {
-        return ApiResponse.ok(deviceService.createDeviceModel(request));
+        return ApiResponse.ok(deviceModelService.createDeviceModel(request));
     }
 
     @PatchMapping("/models/{modelId}")
@@ -165,14 +159,14 @@ public class DeviceController {
             @PathVariable Integer modelId,
             @Valid @RequestBody DeviceModelUpdateRequest request
     ) {
-        return ApiResponse.ok(deviceService.updateDeviceModel(modelId, request));
+        return ApiResponse.ok(deviceModelService.updateDeviceModel(modelId, request));
     }
 
     @DeleteMapping("/models/{modelId}")
     public ApiResponse<Void> deleteDeviceModel(
             @PathVariable Integer modelId
     ) {
-        deviceService.deleteDeviceModel(modelId);
+        deviceModelService.deleteDeviceModel(modelId);
         return ApiResponse.ok();
     }
 
@@ -183,7 +177,7 @@ public class DeviceController {
             @PageableDefault(size = 20) Pageable pageable
     ) {
         Page<DeviceModelVersionListResponse> page =
-                deviceService.searchDeviceModelVersions(modelId, searchKeyword, pageable);
+                deviceModelVersionService.searchDeviceModelVersions(modelId, searchKeyword, pageable);
 
         return ApiResponse.ok(PageResponse.from(page));
     }
@@ -192,14 +186,14 @@ public class DeviceController {
     public ApiResponse<DeviceModelVersionListResponse> getDeviceModelVersionDetail(
             @PathVariable Integer modelVersionId
     ) {
-        return ApiResponse.ok(deviceService.getDeviceModelVersionDetail(modelVersionId));
+        return ApiResponse.ok(deviceModelVersionService.getDeviceModelVersionDetail(modelVersionId));
     }
 
     @PostMapping("/model-versions")
     public ApiResponse<DeviceModelVersionCommandResponse> createDeviceModelVersion(
             @Valid @RequestBody DeviceModelVersionCreateRequest request
     ) {
-        return ApiResponse.ok(deviceService.createDeviceModelVersion(request));
+        return ApiResponse.ok(deviceModelVersionService.createDeviceModelVersion(request));
     }
 
     @PatchMapping("/model-versions/{modelVersionId}")
@@ -207,14 +201,14 @@ public class DeviceController {
             @PathVariable Integer modelVersionId,
             @Valid @RequestBody DeviceModelVersionUpdateRequest request
     ) {
-        return ApiResponse.ok(deviceService.updateDeviceModelVersion(modelVersionId, request));
+        return ApiResponse.ok(deviceModelVersionService.updateDeviceModelVersion(modelVersionId, request));
     }
 
     @DeleteMapping("/model-versions/{modelVersionId}")
     public ApiResponse<Void> deleteDeviceModelVersion(
             @PathVariable Integer modelVersionId
     ) {
-        deviceService.deleteDeviceModelVersion(modelVersionId);
+        deviceModelVersionService.deleteDeviceModelVersion(modelVersionId);
         return ApiResponse.ok();
     }
 
