@@ -1,6 +1,12 @@
 package com.robot4.rms.asrequest.controller;
 
-import com.robot4.rms.asrequest.dto.*;
+import com.robot4.rms.asrequest.dto.AsHistoryResponse;
+import com.robot4.rms.asrequest.dto.AsRequestCommandResponse;
+import com.robot4.rms.asrequest.dto.AsRequestCreateRequest;
+import com.robot4.rms.asrequest.dto.AsRequestDetailResponse;
+import com.robot4.rms.asrequest.dto.AsRequestListResponse;
+import com.robot4.rms.asrequest.dto.AsRequestSearchCondition;
+import com.robot4.rms.asrequest.dto.AsRequestUpdateRequest;
 import com.robot4.rms.asrequest.service.AsRequestService;
 import com.robot4.rms.global.response.ApiResponse;
 import com.robot4.rms.global.response.PageResponse;
@@ -10,6 +16,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/device/as")
@@ -32,6 +40,13 @@ public class AsRequestController {
             @PathVariable Long asId
     ) {
         return ApiResponse.ok(asRequestService.getAsRequestDetail(asId));
+    }
+
+    @GetMapping("/deviceid/{deviceId}")
+    public ApiResponse<List<AsHistoryResponse>> getAsHistoryByDeviceId(
+            @PathVariable Integer deviceId
+    ) {
+        return ApiResponse.ok(asRequestService.getAsHistoryByDeviceId(deviceId));
     }
 
     @PostMapping

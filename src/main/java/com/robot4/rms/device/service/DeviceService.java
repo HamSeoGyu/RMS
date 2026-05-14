@@ -30,7 +30,6 @@ public class DeviceService {
 
     private final DeviceRepository deviceRepository;
     private final DeviceModelVersionRepository deviceModelVersionRepository;
-    private final AsRequestRepository asRequestRepository;
     private final CenterRepository centerRepository;
 
 
@@ -105,13 +104,6 @@ public class DeviceService {
                 )
                 .stream()
                 .map(this::toDeviceStatusCountResponse)
-                .toList();
-    }
-
-    public List<AsHistoryResponse> getDeviceAsHistory(Integer deviceId) {
-        return asRequestRepository.findAsHistoryByDeviceId(deviceId)
-                .stream()
-                .map(this::toAsHistoryResponse)
                 .toList();
     }
 
@@ -256,28 +248,6 @@ public class DeviceService {
                 safeLong(row.getDeviceCount())
         );
     }
-
-    private AsHistoryResponse toAsHistoryResponse(AsHistoryRow row) {
-        return new AsHistoryResponse(
-                row.getAsId(),
-                row.getDeviceId(),
-                row.getDeviceNo(),
-                row.getUserId(),
-                row.getUserName(),
-                row.getRentalReceivedAt(),
-                row.getRequestStatusCd(),
-                row.getRequestTypeCd(),
-                row.getReceivedAt(),
-                row.getRequestDetail(),
-                row.getCheckManagerNameSnapshot(),
-                row.getCheckedAt(),
-                row.getProcessResultDetail(),
-                row.getRepairManagerNameSnapshot(),
-                row.getCompletedAt(),
-                row.getSymptom()
-        );
-    }
-
 
     private long safeLong(Long value) {
         return value == null ? 0L : value;
