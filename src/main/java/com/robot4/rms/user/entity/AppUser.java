@@ -1,12 +1,17 @@
 package com.robot4.rms.user.entity;
 
 import jakarta.persistence.*;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "app_user")
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class AppUser {
 
     @Id
@@ -55,9 +60,6 @@ public class AppUser {
 
     @Column(name = "active_yn", nullable = false, length = 1)
     private String activeYn;
-
-    protected AppUser() {
-    }
 
     public static AppUser create(
             String userName,
@@ -153,59 +155,4 @@ public class AppUser {
         this.updatedAt = LocalDateTime.now();
     }
 
-    public Integer getUserId() {
-        return userId;
-    }
-
-    public String getUserName() {
-        return userName;
-    }
-
-    public String getUserPhone() {
-        return userPhone;
-    }
-
-    public LocalDate getBirthDate() {
-        return birthDate;
-    }
-
-    public String getGender() {
-        return gender;
-    }
-
-    public String getAddress() {
-        return address;
-    }
-
-    public String getAddressDetail() {
-        return addressDetail;
-    }
-
-    public String getZipCode() {
-        return zipCode;
-    }
-
-    public LocalDateTime getJoinedAt() {
-        return joinedAt;
-    }
-
-    public String getRemark() {
-        return remark;
-    }
-
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
-    }
-
-    public LocalDateTime getUpdatedAt() {
-        return updatedAt;
-    }
-
-    public String getDeletedYn() {
-        return deletedYn;
-    }
-
-    public String getActiveYn() {
-        return activeYn;
-    }
 }

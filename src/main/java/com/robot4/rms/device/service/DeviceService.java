@@ -9,6 +9,7 @@ import com.robot4.rms.device.dto.*;
 import com.robot4.rms.device.entity.Device;
 import com.robot4.rms.device.entity.DeviceModelVersion;
 import com.robot4.rms.device.repository.*;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -22,6 +23,7 @@ import static com.robot4.rms.global.util.TextUtils.requireText;
 
 @Service
 @Transactional(readOnly = true)
+@RequiredArgsConstructor
 public class DeviceService {
 
     private final DeviceRepository deviceRepository;
@@ -29,17 +31,6 @@ public class DeviceService {
     private final AsRequestRepository asRequestRepository;
     private final CenterRepository centerRepository;
 
-    public DeviceService(
-            DeviceRepository deviceRepository,
-            DeviceModelVersionRepository deviceModelVersionRepository,
-            AsRequestRepository asRequestRepository,
-            CenterRepository centerRepository
-    ) {
-        this.deviceRepository = deviceRepository;
-        this.deviceModelVersionRepository = deviceModelVersionRepository;
-        this.asRequestRepository = asRequestRepository;
-        this.centerRepository = centerRepository;
-    }
 
     public List<DeviceCenterCountResponse> getDeviceCountByCenter(String searchKeyword) {
         String keyword = normalize(searchKeyword);

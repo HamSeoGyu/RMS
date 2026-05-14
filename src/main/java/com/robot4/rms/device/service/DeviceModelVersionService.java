@@ -8,28 +8,21 @@ import com.robot4.rms.device.entity.DeviceModel;
 import com.robot4.rms.device.entity.DeviceModelVersion;
 import com.robot4.rms.device.repository.DeviceModelRepository;
 import com.robot4.rms.device.repository.DeviceModelVersionRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import static com.robot4.rms.global.util.TextUtils.normalize;
-import static com.robot4.rms.global.util.TextUtils.normalizeYn;
-import static com.robot4.rms.global.util.TextUtils.normalizeYnNullable;
-import static com.robot4.rms.global.util.TextUtils.requireText;
+
+import static com.robot4.rms.global.util.TextUtils.*;
+
 @Service
 @Transactional(readOnly = true)
+@RequiredArgsConstructor
 public class DeviceModelVersionService {
 
     private final DeviceModelRepository deviceModelRepository;
     private final DeviceModelVersionRepository deviceModelVersionRepository;
-
-    public DeviceModelVersionService(
-            DeviceModelRepository deviceModelRepository,
-            DeviceModelVersionRepository deviceModelVersionRepository
-    ) {
-        this.deviceModelRepository = deviceModelRepository;
-        this.deviceModelVersionRepository = deviceModelVersionRepository;
-    }
 
     public Page<DeviceModelVersionListResponse> searchDeviceModelVersions(
             Integer modelId,

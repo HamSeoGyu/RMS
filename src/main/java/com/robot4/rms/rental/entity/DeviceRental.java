@@ -1,16 +1,16 @@
 package com.robot4.rms.rental.entity;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "device_rental")
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class DeviceRental {
 
     @Id
@@ -77,9 +77,6 @@ public class DeviceRental {
 
     @Column(name = "active_yn", nullable = false, length = 1)
     private String activeYn;
-
-    protected DeviceRental() {
-    }
 
     private DeviceRental(
             Integer deviceId,
@@ -245,35 +242,4 @@ public class DeviceRental {
         this.updatedAt = LocalDateTime.now();
     }
 
-    public Integer getDeviceId() {
-        return deviceId;
-    }
-
-    public Integer getUserId() {
-        return userId;
-    }
-
-    public Integer getCenterId() {
-        return centerId;
-    }
-
-    public String getRentalStatusCd() {
-        return rentalStatusCd;
-    }
-
-    public String getApprovalStatusCd() {
-        return approvalStatusCd;
-    }
-
-    public LocalDateTime getReceivedAt() {
-        return receivedAt;
-    }
-
-    public LocalDateTime getReturnedAt() {
-        return returnedAt;
-    }
-
-    public Long getRentalId() {
-        return rentalId;
-    }
 }

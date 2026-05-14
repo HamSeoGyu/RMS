@@ -6,11 +6,16 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "device_model")
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class DeviceModel {
 
     @Id
@@ -44,17 +49,6 @@ public class DeviceModel {
 
     @Column(name = "active_yn", nullable = false, length = 1)
     private String activeYn;
-
-    protected DeviceModel() {
-    }
-
-    public Integer getModelId() {
-        return modelId;
-    }
-
-    public String getModelName() {
-        return modelName;
-    }
 
     public static DeviceModel create(
             String modelName,

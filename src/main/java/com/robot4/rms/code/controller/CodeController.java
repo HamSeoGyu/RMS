@@ -4,6 +4,7 @@ import com.robot4.rms.code.dto.CodeDetailResponse;
 import com.robot4.rms.code.dto.CodeGroupResponse;
 import com.robot4.rms.code.service.CodeService;
 import com.robot4.rms.global.response.ApiResponse;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -16,13 +17,10 @@ import com.robot4.rms.code.dto.CodeGroupUpdateRequest;
 import jakarta.validation.Valid;
 @RestController
 @RequestMapping("/api/codes")
+@RequiredArgsConstructor
 public class CodeController {
 
     private final CodeService codeService;
-
-    public CodeController(CodeService codeService) {
-        this.codeService = codeService;
-    }
 
     /**
      * 공통코드 그룹 목록 조회

@@ -7,6 +7,7 @@ import com.robot4.rms.code.repository.CodeDetailRepository;
 import com.robot4.rms.code.repository.CodeDetailRow;
 import com.robot4.rms.code.repository.CodeGroupRow;
 import com.robot4.rms.code.repository.CodeRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -15,18 +16,11 @@ import java.util.List;
 import static com.robot4.rms.global.util.TextUtils.*;
 @Service
 @Transactional(readOnly = true)
+@RequiredArgsConstructor
 public class CodeService {
 
     private final CodeRepository codeRepository;
     private final CodeDetailRepository codeDetailRepository;
-
-    public CodeService(
-            CodeRepository codeRepository,
-            CodeDetailRepository codeDetailRepository
-    ) {
-        this.codeRepository = codeRepository;
-        this.codeDetailRepository = codeDetailRepository;
-    }
 
     /**
      * 공통코드 그룹 목록 조회

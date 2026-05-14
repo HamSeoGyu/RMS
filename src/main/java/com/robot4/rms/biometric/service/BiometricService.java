@@ -4,6 +4,7 @@ import com.robot4.rms.biometric.dto.*;
 import com.robot4.rms.biometric.entity.BiometricCurrentStatus;
 import com.robot4.rms.biometric.entity.BiometricLog;
 import com.robot4.rms.biometric.repository.*;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -19,21 +20,12 @@ import static com.robot4.rms.global.util.TextUtils.normalize;
 
 @Service
 @Transactional(readOnly = true)
+@RequiredArgsConstructor
 public class BiometricService {
 
     private final BiometricRepository biometricRepository;
     private final BiometricCurrentStatusRepository biometricCurrentStatusRepository;
     private final ReferenceValidator referenceValidator;
-
-    public BiometricService(
-            BiometricRepository biometricRepository,
-            BiometricCurrentStatusRepository biometricCurrentStatusRepository,
-            ReferenceValidator referenceValidator
-    ) {
-        this.biometricRepository = biometricRepository;
-        this.biometricCurrentStatusRepository = biometricCurrentStatusRepository;
-        this.referenceValidator = referenceValidator;
-    }
 
     /**
      * 디바이스 사용 생체 정보 왼쪽 패널:

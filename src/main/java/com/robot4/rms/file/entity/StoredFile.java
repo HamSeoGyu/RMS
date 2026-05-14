@@ -1,16 +1,16 @@
 package com.robot4.rms.file.entity;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "file")
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class StoredFile {
 
     @Id
@@ -59,61 +59,6 @@ public class StoredFile {
 
     @Column(name = "active_yn", nullable = false, length = 1)
     private String activeYn;
-
-    protected StoredFile() {
-    }
-
-    public Long getFileId() {
-        return fileId;
-    }
-
-    public String getFileCategoryCd() {
-        return fileCategoryCd;
-    }
-
-    public String getOriginalFileName() {
-        return originalFileName;
-    }
-
-    public String getStoredFileName() {
-        return storedFileName;
-    }
-
-    public String getFileUuid() {
-        return fileUuid;
-    }
-
-    public String getFileExtension() {
-        return fileExtension;
-    }
-
-    public String getFilePathKey() {
-        return filePathKey;
-    }
-
-    public String getFileRelativePath() {
-        return fileRelativePath;
-    }
-
-    public Long getFileSizeBytes() {
-        return fileSizeBytes;
-    }
-
-    public String getMimeType() {
-        return mimeType;
-    }
-
-    public String getActiveYn() {
-        return activeYn;
-    }
-
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
-    }
-
-    public LocalDateTime getUpdatedAt() {
-        return updatedAt;
-    }
 
     public static StoredFile createManualFile(
             String originalFileName,

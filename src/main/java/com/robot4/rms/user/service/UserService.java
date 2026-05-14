@@ -3,6 +3,7 @@ package com.robot4.rms.user.service;
 import com.robot4.rms.user.dto.*;
 import com.robot4.rms.user.entity.AppUser;
 import com.robot4.rms.user.repository.AppUserRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -12,13 +13,10 @@ import static com.robot4.rms.global.util.TextUtils.*;
 
 @Service
 @Transactional(readOnly = true)
+@RequiredArgsConstructor
 public class UserService {
 
     private final AppUserRepository appUserRepository;
-
-    public UserService(AppUserRepository appUserRepository) {
-        this.appUserRepository = appUserRepository;
-    }
 
     public Page<UserListResponse> searchUsers(
             String activeYn,

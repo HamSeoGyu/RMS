@@ -1,6 +1,7 @@
 package com.robot4.rms.file.controller;
 
 import com.robot4.rms.file.service.StoredFileService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -30,13 +31,10 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 @RestController
 @RequestMapping("/api/manual-files")
+@RequiredArgsConstructor
 public class ManualFileController {
 
     private final StoredFileService storedFileService;
-
-    public ManualFileController(StoredFileService storedFileService) {
-        this.storedFileService = storedFileService;
-    }
 
     /**
      * 메뉴얼 파일 다운로드

@@ -6,6 +6,7 @@ import com.robot4.rms.file.dto.ManualFileResponse;
 import com.robot4.rms.file.dto.ManualFileUpdateRequest;
 import com.robot4.rms.file.entity.StoredFile;
 import com.robot4.rms.file.repository.StoredFileRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
 import org.springframework.data.domain.Page;
@@ -31,6 +32,7 @@ import static com.robot4.rms.global.util.TextUtils.*;
 
 @Service
 @Transactional(readOnly = true)
+@RequiredArgsConstructor
 public class StoredFileService {
 
     private final StoredFileRepository storedFileRepository;
@@ -86,14 +88,6 @@ public class StoredFileService {
         return MediaType.APPLICATION_OCTET_STREAM_VALUE;
     }
 
-
-    public StoredFileService(
-            StoredFileRepository storedFileRepository,
-            FileStorageProperties fileStorageProperties
-    ) {
-        this.storedFileRepository = storedFileRepository;
-        this.fileStorageProperties = fileStorageProperties;
-    }
 
     public Page<ManualFileResponse> searchManualFiles(
             String activeYn,

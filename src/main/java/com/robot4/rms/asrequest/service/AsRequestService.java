@@ -6,6 +6,7 @@ import com.robot4.rms.asrequest.repository.AsHistoryRow;
 import com.robot4.rms.asrequest.repository.AsRequestRepository;
 import com.robot4.rms.asrequest.repository.AsRequestRow;
 import com.robot4.rms.global.validator.ReferenceValidator;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -17,15 +18,11 @@ import static com.robot4.rms.global.util.TextUtils.normalize;
 
 @Service
 @Transactional(readOnly = true)
+@RequiredArgsConstructor
 public class AsRequestService {
 
     private final AsRequestRepository asRequestRepository;
     private final ReferenceValidator referenceValidator;
-
-    public AsRequestService(AsRequestRepository asRequestRepository, ReferenceValidator referenceValidator) {
-        this.asRequestRepository = asRequestRepository;
-        this.referenceValidator = referenceValidator;
-    }
 
     public Page<AsRequestListResponse> searchAsRequests(
             AsRequestSearchCondition condition,

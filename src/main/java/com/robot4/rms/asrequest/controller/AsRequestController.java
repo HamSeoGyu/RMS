@@ -1,15 +1,11 @@
 package com.robot4.rms.asrequest.controller;
 
-import com.robot4.rms.asrequest.dto.AsRequestCommandResponse;
-import com.robot4.rms.asrequest.dto.AsRequestCreateRequest;
-import com.robot4.rms.asrequest.dto.AsRequestDetailResponse;
-import com.robot4.rms.asrequest.dto.AsRequestListResponse;
-import com.robot4.rms.asrequest.dto.AsRequestSearchCondition;
-import com.robot4.rms.asrequest.dto.AsRequestUpdateRequest;
+import com.robot4.rms.asrequest.dto.*;
 import com.robot4.rms.asrequest.service.AsRequestService;
 import com.robot4.rms.global.response.ApiResponse;
 import com.robot4.rms.global.response.PageResponse;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
@@ -17,13 +13,10 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/device/as")
+@RequiredArgsConstructor
 public class AsRequestController {
 
     private final AsRequestService asRequestService;
-
-    public AsRequestController(AsRequestService asRequestService) {
-        this.asRequestService = asRequestService;
-    }
 
     @GetMapping("/list")
     public ApiResponse<PageResponse<AsRequestListResponse>> searchAsRequests(

@@ -1,43 +1,28 @@
 package com.robot4.rms.device.service;
 
-import com.robot4.rms.device.dto.DeviceModelCommandResponse;
-import com.robot4.rms.device.dto.DeviceModelCreateRequest;
-import com.robot4.rms.device.dto.DeviceModelDetailResponse;
-import com.robot4.rms.device.dto.DeviceModelInfoResponse;
-import com.robot4.rms.device.dto.DeviceModelListResponse;
-import com.robot4.rms.device.dto.DeviceModelUpdateRequest;
-import com.robot4.rms.device.dto.DeviceModelVersionItemResponse;
+import com.robot4.rms.device.dto.*;
 import com.robot4.rms.device.entity.DeviceModel;
 import com.robot4.rms.device.repository.DeviceModelRepository;
 import com.robot4.rms.device.repository.DeviceModelVersionRepository;
 import com.robot4.rms.device.repository.DeviceRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import static com.robot4.rms.global.util.TextUtils.normalize;
-import static com.robot4.rms.global.util.TextUtils.normalizeYn;
-import static com.robot4.rms.global.util.TextUtils.normalizeYnNullable;
-import static com.robot4.rms.global.util.TextUtils.requireText;
+
 import java.util.List;
+
+import static com.robot4.rms.global.util.TextUtils.*;
 
 @Service
 @Transactional(readOnly = true)
+@RequiredArgsConstructor
 public class DeviceModelService {
 
     private final DeviceModelRepository deviceModelRepository;
     private final DeviceModelVersionRepository deviceModelVersionRepository;
     private final DeviceRepository deviceRepository;
-
-    public DeviceModelService(
-            DeviceModelRepository deviceModelRepository,
-            DeviceModelVersionRepository deviceModelVersionRepository,
-            DeviceRepository deviceRepository
-    ) {
-        this.deviceModelRepository = deviceModelRepository;
-        this.deviceModelVersionRepository = deviceModelVersionRepository;
-        this.deviceRepository = deviceRepository;
-    }
 
     public Page<DeviceModelListResponse> searchDeviceModels(
             String searchKeyword,

@@ -1,11 +1,16 @@
 package com.robot4.rms.code.entity;
 
 import jakarta.persistence.*;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "tb_code_dtl")
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class TbCodeDtl {
 
     @Id
@@ -42,13 +47,6 @@ public class TbCodeDtl {
 
     @Column(name = "deleted_at")
     private LocalDateTime deletedAt;
-
-    protected TbCodeDtl() {
-    }
-
-    public Integer getCodeDtlId() {
-        return codeDtlId;
-    }
 
     public static TbCodeDtl create(
             Integer codeId,

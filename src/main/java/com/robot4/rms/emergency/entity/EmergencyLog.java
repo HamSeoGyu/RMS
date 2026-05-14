@@ -1,11 +1,16 @@
 package com.robot4.rms.emergency.entity;
 
 import jakarta.persistence.*;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "emergency_log")
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class EmergencyLog {
 
     @Id
@@ -57,9 +62,6 @@ public class EmergencyLog {
 
     @Column(name = "active_yn", nullable = false, length = 1)
     private String activeYn;
-
-    protected EmergencyLog() {
-    }
 
     private EmergencyLog(
             Integer deviceId,
@@ -178,21 +180,5 @@ public class EmergencyLog {
         this.activeYn = "N";
         this.deletedAt = LocalDateTime.now();
         this.updatedAt = LocalDateTime.now();
-    }
-
-    public Long getEmergencyLogId() {
-        return emergencyLogId;
-    }
-
-    public Integer getDeviceId() {
-        return deviceId;
-    }
-
-    public Long getRentalId() {
-        return rentalId;
-    }
-
-    public Integer getUserId() {
-        return userId;
     }
 }

@@ -8,6 +8,7 @@ import com.robot4.rms.device.service.DeviceService;
 import com.robot4.rms.global.response.ApiResponse;
 import com.robot4.rms.global.response.PageResponse;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
@@ -17,21 +18,12 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/device")
+@RequiredArgsConstructor
 public class DeviceController {
 
     private final DeviceService deviceService;
     private final DeviceModelService deviceModelService;
     private final DeviceModelVersionService deviceModelVersionService;
-
-    public DeviceController(
-            DeviceService deviceService,
-            DeviceModelService deviceModelService,
-            DeviceModelVersionService deviceModelVersionService
-    ) {
-        this.deviceService = deviceService;
-        this.deviceModelService = deviceModelService;
-        this.deviceModelVersionService = deviceModelVersionService;
-    }
 
     @GetMapping("/count")
     public ApiResponse<DeviceCountResponse> getDeviceCount(

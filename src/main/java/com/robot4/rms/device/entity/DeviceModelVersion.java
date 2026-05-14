@@ -1,19 +1,16 @@
 package com.robot4.rms.device.entity;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.FetchType;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "device_model_version")
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class DeviceModelVersion {
 
     @Id
@@ -57,17 +54,6 @@ public class DeviceModelVersion {
 
     @Column(name = "active_yn", nullable = false, length = 1)
     private String activeYn;
-
-    protected DeviceModelVersion() {
-    }
-
-    public Integer getModelVersionId() {
-        return modelVersionId;
-    }
-
-    public DeviceModel getModel() {
-        return model;
-    }
 
     public static DeviceModelVersion create(
             DeviceModel model,
@@ -145,11 +131,4 @@ public class DeviceModelVersion {
         this.updatedAt = LocalDateTime.now();
     }
 
-    public String getModelVersion() {
-        return modelVersion;
-    }
-
-    public String getModelCode() {
-        return modelCode;
-    }
 }

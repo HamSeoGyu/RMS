@@ -3,6 +3,7 @@ package com.robot4.rms.emergency.service;
 import com.robot4.rms.emergency.dto.*;
 import com.robot4.rms.emergency.entity.EmergencyLog;
 import com.robot4.rms.emergency.repository.*;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -14,15 +15,11 @@ import static com.robot4.rms.global.util.TextUtils.normalize;
 import static com.robot4.rms.global.util.TextUtils.requireText;
 @Service
 @Transactional(readOnly = true)
+@RequiredArgsConstructor
 public class EmergencyService {
 
     private final EmergencyLogRepository emergencyLogRepository;
     private final ReferenceValidator referenceValidator;
-
-    public EmergencyService(EmergencyLogRepository emergencyLogRepository, ReferenceValidator referenceValidator) {
-        this.emergencyLogRepository = emergencyLogRepository;
-        this.referenceValidator = referenceValidator;
-    }
 
     public Page<EmergencyListResponse> searchEmergencies(
             EmergencySearchCondition condition,

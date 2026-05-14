@@ -4,12 +4,17 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "biometric_current_status")
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class BiometricCurrentStatus {
 
     @Id
@@ -63,9 +68,6 @@ public class BiometricCurrentStatus {
 
     @Column(name = "active_yn", nullable = false, length = 1)
     private String activeYn;
-
-    protected BiometricCurrentStatus() {
-    }
 
     private BiometricCurrentStatus(
             Integer deviceId,
@@ -192,7 +194,4 @@ public class BiometricCurrentStatus {
         this.activeYn = "Y";
     }
 
-    public Integer getDeviceId() {
-        return deviceId;
-    }
 }

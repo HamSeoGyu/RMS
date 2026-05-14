@@ -5,6 +5,7 @@ import com.robot4.rms.emergency.dto.EmergencySearchCondition;
 import com.robot4.rms.emergency.service.EmergencyService;
 import com.robot4.rms.global.response.ApiResponse;
 import com.robot4.rms.global.response.PageResponse;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
@@ -21,13 +22,10 @@ import com.robot4.rms.emergency.dto.EmergencyLogReceiveResponse;
 import jakarta.validation.Valid;
 @RestController
 @RequestMapping("/api/emergency/logs")
+@RequiredArgsConstructor
 public class EmergencyController {
 
     private final EmergencyService emergencyService;
-
-    public EmergencyController(EmergencyService emergencyService) {
-        this.emergencyService = emergencyService;
-    }
 
     /**
      * 응급정보 목록 조회

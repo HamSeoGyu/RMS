@@ -1,6 +1,9 @@
 package com.robot4.rms.biometric.entity;
 
 import jakarta.persistence.*;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -8,6 +11,8 @@ import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "biometric_log")
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class BiometricLog {
 
     @Id
@@ -53,9 +58,6 @@ public class BiometricLog {
 
     @Column(name = "active_yn", nullable = false, length = 1)
     private String activeYn;
-
-    protected BiometricLog() {
-    }
 
     private BiometricLog(
             Integer deviceId,
@@ -171,21 +173,5 @@ public class BiometricLog {
         this.activeYn = "N";
         this.deletedAt = LocalDateTime.now();
         this.updatedAt = LocalDateTime.now();
-    }
-
-    public Long getLogId() {
-        return logId;
-    }
-
-    public Integer getDeviceId() {
-        return deviceId;
-    }
-
-    public Long getRentalId() {
-        return rentalId;
-    }
-
-    public Integer getUserId() {
-        return userId;
     }
 }

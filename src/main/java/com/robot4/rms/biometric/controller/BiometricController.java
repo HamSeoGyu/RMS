@@ -8,6 +8,7 @@ import com.robot4.rms.biometric.dto.BiometricStatusSearchCondition;
 import com.robot4.rms.biometric.service.BiometricService;
 import com.robot4.rms.global.response.ApiResponse;
 import com.robot4.rms.global.response.PageResponse;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
@@ -27,13 +28,10 @@ import com.robot4.rms.biometric.dto.BiometricStatusReceiveResponse;
 import jakarta.validation.Valid;
 @RestController
 @RequestMapping("/api/biometric")
+@RequiredArgsConstructor
 public class BiometricController {
 
     private final BiometricService biometricService;
-
-    public BiometricController(BiometricService biometricService) {
-        this.biometricService = biometricService;
-    }
 
     /**
      * 생체 현재상태 목록 조회

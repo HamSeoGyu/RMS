@@ -2,14 +2,10 @@ package com.robot4.rms.user.controller;
 
 import com.robot4.rms.global.response.ApiResponse;
 import com.robot4.rms.global.response.PageResponse;
-import com.robot4.rms.user.dto.UserActivationUpdateRequest;
-import com.robot4.rms.user.dto.UserCommandResponse;
-import com.robot4.rms.user.dto.UserCreateRequest;
-import com.robot4.rms.user.dto.UserDetailResponse;
-import com.robot4.rms.user.dto.UserListResponse;
-import com.robot4.rms.user.dto.UserUpdateRequest;
+import com.robot4.rms.user.dto.*;
 import com.robot4.rms.user.service.UserService;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
@@ -17,13 +13,10 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/users")
+@RequiredArgsConstructor
 public class UserController {
 
     private final UserService userService;
-
-    public UserController(UserService userService) {
-        this.userService = userService;
-    }
 
     @GetMapping("/list")
     public ApiResponse<PageResponse<UserListResponse>> searchUsers(

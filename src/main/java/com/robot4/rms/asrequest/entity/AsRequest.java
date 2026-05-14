@@ -6,11 +6,16 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "as_request")
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class AsRequest {
 
     @Id
@@ -89,13 +94,6 @@ public class AsRequest {
 
     @Column(name = "active_yn", nullable = false, length = 1)
     private String activeYn;
-
-    protected AsRequest() {
-    }
-
-    public Long getAsId() {
-        return asId;
-    }
 
     public static AsRequest create(
             Integer deviceId,
