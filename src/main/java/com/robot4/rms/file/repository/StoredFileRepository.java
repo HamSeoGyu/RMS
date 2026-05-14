@@ -23,7 +23,7 @@ public interface StoredFileRepository extends JpaRepository<StoredFile, Long> {
     @Query("""
             select f
             from StoredFile f
-            where f.fileCategoryCd = 'MANUAL'
+            where f.fileCategoryCd = :fileCategoryCd
               and f.deletedYn = 'N'
               and (:activeYn is null or f.activeYn = :activeYn)
               and (
@@ -31,10 +31,12 @@ public interface StoredFileRepository extends JpaRepository<StoredFile, Long> {
                     or f.originalFileName like concat('%', :searchKeyword, '%')
                     or f.storedFileName like concat('%', :searchKeyword, '%')
                     or f.fileExtension like concat('%', :searchKeyword, '%')
+                    or f.mimeType like concat('%', :searchKeyword, '%')
                   )
             order by f.fileId desc
             """)
-    Page<StoredFile> searchManualFiles(
+    Page<StoredFile> searchFiles(
+            @Param("fileCategoryCd") String fileCategoryCd,
             @Param("activeYn") String activeYn,
             @Param("searchKeyword") String searchKeyword,
             Pageable pageable
@@ -43,11 +45,12 @@ public interface StoredFileRepository extends JpaRepository<StoredFile, Long> {
     @Query("""
             select f
             from StoredFile f
-            where f.fileId = :manualFileId
-              and f.fileCategoryCd = 'MANUAL'
+            where f.fileId = :fileId
+              and f.fileCategoryCd = :fileCategoryCd
               and f.deletedYn = 'N'
             """)
-    Optional<StoredFile> findManualFileById(
-            @Param("manualFileId") Long manualFileId
+    Optional<StoredFile> findFileByIdAndCategory(
+            @Param("fileId") Long fileId,
+            @Param("fileCategoryCd") String fileCategoryCd
     );
 }

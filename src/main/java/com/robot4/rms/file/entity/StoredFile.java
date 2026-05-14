@@ -60,7 +60,8 @@ public class StoredFile {
     @Column(name = "active_yn", nullable = false, length = 1)
     private String activeYn;
 
-    public static StoredFile createManualFile(
+    public static StoredFile create(
+            String fileCategoryCd,
             String originalFileName,
             String storedFileName,
             String fileUuid,
@@ -75,7 +76,7 @@ public class StoredFile {
 
         LocalDateTime now = LocalDateTime.now();
 
-        file.fileCategoryCd = "MANUAL";
+        file.fileCategoryCd = fileCategoryCd;
         file.originalFileName = originalFileName;
         file.storedFileName = storedFileName;
         file.fileUuid = fileUuid;
@@ -92,7 +93,7 @@ public class StoredFile {
         return file;
     }
 
-    public void updateManualFile(
+    public void updateMetadata(
             String originalFileName,
             String activeYn
     ) {
