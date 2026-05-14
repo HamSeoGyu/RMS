@@ -337,7 +337,7 @@ public class RentalService {
             return;
         }
 
-        device.applyRentalStatus(rentalStatusCd);
+        device.applyRentalStatus(rentalStatusCd, rental.getReceivedAt());
     }
     private boolean isClosedRentalStatus(String rentalStatusCd) {
         return "RETURNED".equals(rentalStatusCd)

@@ -246,18 +246,26 @@ public class Device {
         this.statusUpdatedAt = LocalDateTime.now();
     }
 
-    public void applyRentalStatus(String rentalStatusCd) {
-        if (rentalStatusCd == null) {
+    public void applyRentalStatus(String rentalStatusCd, LocalDateTime receivedAt) {
+        if (rentalStatusCd == null || rentalStatusCd.isBlank()) {
             return;
         }
 
         switch (rentalStatusCd) {
-            case "REQUESTED", "APPROVED", "RENTAL_APPROVED", "IN_USE" -> {
-                this.rentalAvailabilityCd = "RENTED";
+            case "REQUESTED" -> {
+                this.rentalAvailabilityCd = "UNAVAILABLE";
             }
 
-            case "RETURN_REQUEST", "RETURN_REQUESTED", "RETURNING" -> {
-                this.rentalAvailabilityCd = "RETURNING";
+            case "APPROVED", "RENTAL_APPROVED", "RECEIVED", "IN_USE",
+                 "RETURN_REQUEST", "RETURN_REQUESTED", "RETURNING" -> {
+                this.rentalAvailabilityCd = "RENTED";
+
+                if (receivedAt != null) {
+                    this.lastRentedAt = receivedAt;
+                } else if (("RECEIVED".equals(rentalStatusCd) || "IN_USE".equals(rentalStatusCd))
+                        && this.lastRentedAt == null) {
+                    this.lastRentedAt = LocalDateTime.now();
+                }
             }
 
             default -> {
