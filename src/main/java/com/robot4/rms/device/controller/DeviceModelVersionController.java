@@ -13,7 +13,9 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.access.prepost.PreAuthorize;
 
+import static com.robot4.rms.global.security.RoleExpressions.ADMIN_OR_MANAGEMENT;
 @RestController
 @RequestMapping("/api/device/model-versions")
 @RequiredArgsConstructor
@@ -40,6 +42,7 @@ public class DeviceModelVersionController {
         return ApiResponse.ok(deviceModelVersionService.getDeviceModelVersionDetail(modelVersionId));
     }
 
+    @PreAuthorize(ADMIN_OR_MANAGEMENT)
     @PostMapping
     public ApiResponse<DeviceModelVersionCommandResponse> createDeviceModelVersion(
             @Valid @RequestBody DeviceModelVersionCreateRequest request
@@ -47,6 +50,7 @@ public class DeviceModelVersionController {
         return ApiResponse.ok(deviceModelVersionService.createDeviceModelVersion(request));
     }
 
+    @PreAuthorize(ADMIN_OR_MANAGEMENT)
     @PatchMapping("/{modelVersionId}")
     public ApiResponse<DeviceModelVersionCommandResponse> updateDeviceModelVersion(
             @PathVariable Integer modelVersionId,
@@ -55,6 +59,7 @@ public class DeviceModelVersionController {
         return ApiResponse.ok(deviceModelVersionService.updateDeviceModelVersion(modelVersionId, request));
     }
 
+    @PreAuthorize(ADMIN_OR_MANAGEMENT)
     @DeleteMapping("/{modelVersionId}")
     public ApiResponse<Void> deleteDeviceModelVersion(
             @PathVariable Integer modelVersionId

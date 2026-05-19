@@ -20,7 +20,9 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import org.springframework.security.access.prepost.PreAuthorize;
 
+import static com.robot4.rms.global.security.RoleExpressions.ADMIN_OR_MANAGEMENT;
 @RestController
 @RequestMapping("/api/manual-files")
 @RequiredArgsConstructor
@@ -47,6 +49,7 @@ public class ManualFileController {
         return ApiResponse.ok(storedFileService.getManualFileDetail(manualFileId));
     }
 
+    @PreAuthorize(ADMIN_OR_MANAGEMENT)
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ApiResponse<ManualFileCommandResponse> uploadManualFile(
             @RequestParam("file") MultipartFile file,
@@ -55,6 +58,7 @@ public class ManualFileController {
         return ApiResponse.ok(storedFileService.uploadManualFile(file, activeYn));
     }
 
+    @PreAuthorize(ADMIN_OR_MANAGEMENT)
     @PatchMapping("/{manualFileId}")
     public ApiResponse<ManualFileCommandResponse> updateManualFile(
             @PathVariable Long manualFileId,
@@ -63,6 +67,7 @@ public class ManualFileController {
         return ApiResponse.ok(storedFileService.updateManualFile(manualFileId, request));
     }
 
+    @PreAuthorize(ADMIN_OR_MANAGEMENT)
     @DeleteMapping("/{manualFileId}")
     public ApiResponse<Void> deleteManualFile(
             @PathVariable Long manualFileId

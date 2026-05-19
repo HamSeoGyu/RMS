@@ -18,7 +18,9 @@ import org.springframework.data.web.PageableDefault;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import org.springframework.security.access.prepost.PreAuthorize;
 
+import static com.robot4.rms.global.security.RoleExpressions.ADMIN_OR_MANAGEMENT_OR_CENTER;
 @RestController
 @RequestMapping("/api/device/as")
 @RequiredArgsConstructor
@@ -49,6 +51,7 @@ public class AsRequestController {
         return ApiResponse.ok(asRequestService.getAsHistoryByDeviceId(deviceId));
     }
 
+    @PreAuthorize(ADMIN_OR_MANAGEMENT_OR_CENTER)
     @PostMapping
     public ApiResponse<AsRequestCommandResponse> createAsRequest(
             @Valid @RequestBody AsRequestCreateRequest request
@@ -56,6 +59,7 @@ public class AsRequestController {
         return ApiResponse.ok(asRequestService.createAsRequest(request));
     }
 
+    @PreAuthorize(ADMIN_OR_MANAGEMENT_OR_CENTER)
     @PatchMapping("/{asId}")
     public ApiResponse<AsRequestCommandResponse> updateAsRequest(
             @PathVariable Long asId,
@@ -64,6 +68,7 @@ public class AsRequestController {
         return ApiResponse.ok(asRequestService.updateAsRequest(asId, request));
     }
 
+    @PreAuthorize(ADMIN_OR_MANAGEMENT_OR_CENTER)
     @DeleteMapping("/{asId}")
     public ApiResponse<Void> deleteAsRequest(
             @PathVariable Long asId

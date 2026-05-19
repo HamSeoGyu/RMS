@@ -9,6 +9,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import com.robot4.rms.emergency.dto.EmergencyDetailResponse;
 import com.robot4.rms.emergency.dto.EmergencyUserLogResponse;
@@ -20,6 +21,9 @@ import jakarta.validation.Valid;
 import com.robot4.rms.emergency.dto.EmergencyLogReceiveRequest;
 import com.robot4.rms.emergency.dto.EmergencyLogReceiveResponse;
 import jakarta.validation.Valid;
+
+import static com.robot4.rms.global.security.RoleExpressions.ADMIN_OR_MANAGEMENT;
+
 @RestController
 @RequestMapping("/api/emergency/logs")
 @RequiredArgsConstructor
@@ -154,6 +158,7 @@ public class EmergencyController {
                 )
         );
     }
+    @PreAuthorize(ADMIN_OR_MANAGEMENT)
     @PostMapping
     public ApiResponse<EmergencyLogCommandResponse> createEmergencyLog(
             @Valid @RequestBody EmergencyLogCreateRequest request
@@ -161,6 +166,7 @@ public class EmergencyController {
         return ApiResponse.ok(emergencyService.createEmergencyLog(request));
     }
 
+    @PreAuthorize(ADMIN_OR_MANAGEMENT)
     @PatchMapping("/{emergencyLogId}")
     public ApiResponse<EmergencyLogCommandResponse> updateEmergencyLog(
             @PathVariable Long emergencyLogId,
@@ -169,6 +175,7 @@ public class EmergencyController {
         return ApiResponse.ok(emergencyService.updateEmergencyLog(emergencyLogId, request));
     }
 
+    @PreAuthorize(ADMIN_OR_MANAGEMENT)
     @DeleteMapping("/{emergencyLogId}")
     public ApiResponse<Void> deleteEmergencyLog(
             @PathVariable Long emergencyLogId

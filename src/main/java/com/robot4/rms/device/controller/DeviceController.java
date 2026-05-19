@@ -18,7 +18,9 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.access.prepost.PreAuthorize;
 
+import static com.robot4.rms.global.security.RoleExpressions.ADMIN_OR_MANAGEMENT;
 import java.util.List;
 
 @RestController
@@ -101,6 +103,7 @@ public class DeviceController {
         return ApiResponse.ok(deviceService.getDeviceDetail(deviceId));
     }
 
+    @PreAuthorize(ADMIN_OR_MANAGEMENT)
     @PostMapping
     public ApiResponse<DeviceCommandResponse> createDevice(
             @Valid @RequestBody DeviceCreateRequest request
@@ -108,6 +111,7 @@ public class DeviceController {
         return ApiResponse.ok(deviceService.createDevice(request));
     }
 
+    @PreAuthorize(ADMIN_OR_MANAGEMENT)
     @PatchMapping("/{deviceId}")
     public ApiResponse<DeviceCommandResponse> updateDevice(
             @PathVariable Integer deviceId,
@@ -116,6 +120,7 @@ public class DeviceController {
         return ApiResponse.ok(deviceService.updateDevice(deviceId, request));
     }
 
+    @PreAuthorize(ADMIN_OR_MANAGEMENT)
     @DeleteMapping("/{deviceId}")
     public ApiResponse<Void> deleteDevice(
             @PathVariable Integer deviceId

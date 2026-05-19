@@ -15,6 +15,9 @@ import com.robot4.rms.code.dto.CodeGroupCommandResponse;
 import com.robot4.rms.code.dto.CodeGroupCreateRequest;
 import com.robot4.rms.code.dto.CodeGroupUpdateRequest;
 import jakarta.validation.Valid;
+import org.springframework.security.access.prepost.PreAuthorize;
+
+import static com.robot4.rms.global.security.RoleExpressions.ADMIN;
 @RestController
 @RequestMapping("/api/codes")
 @RequiredArgsConstructor
@@ -59,6 +62,7 @@ public class CodeController {
         return ApiResponse.ok(codeService.getCodeDetails(codeGroupCd));
     }
 
+    @PreAuthorize(ADMIN)
     @PostMapping("/groups")
     public ApiResponse<CodeGroupCommandResponse> createCodeGroup(
             @Valid @RequestBody CodeGroupCreateRequest request
@@ -66,6 +70,7 @@ public class CodeController {
         return ApiResponse.ok(codeService.createCodeGroup(request));
     }
 
+    @PreAuthorize(ADMIN)
     @PatchMapping("/groups/{codeId}")
     public ApiResponse<CodeGroupCommandResponse> updateCodeGroup(
             @PathVariable Integer codeId,
@@ -74,6 +79,7 @@ public class CodeController {
         return ApiResponse.ok(codeService.updateCodeGroup(codeId, request));
     }
 
+    @PreAuthorize(ADMIN)
     @DeleteMapping("/groups/{codeId}")
     public ApiResponse<Void> deleteCodeGroup(
             @PathVariable Integer codeId
@@ -82,6 +88,7 @@ public class CodeController {
         return ApiResponse.ok();
     }
 
+    @PreAuthorize(ADMIN)
     @PostMapping("/details")
     public ApiResponse<CodeDetailCommandResponse> createCodeDetail(
             @Valid @RequestBody CodeDetailCreateRequest request
@@ -89,6 +96,7 @@ public class CodeController {
         return ApiResponse.ok(codeService.createCodeDetail(request));
     }
 
+    @PreAuthorize(ADMIN)
     @PatchMapping("/details/{codeDtlId}")
     public ApiResponse<CodeDetailCommandResponse> updateCodeDetail(
             @PathVariable Integer codeDtlId,
@@ -97,6 +105,7 @@ public class CodeController {
         return ApiResponse.ok(codeService.updateCodeDetail(codeDtlId, request));
     }
 
+    @PreAuthorize(ADMIN)
     @DeleteMapping("/details/{codeDtlId}")
     public ApiResponse<Void> deleteCodeDetail(
             @PathVariable Integer codeDtlId

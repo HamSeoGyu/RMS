@@ -15,6 +15,14 @@ public enum ErrorCode {
     DATA_INTEGRITY_VIOLATION(HttpStatus.BAD_REQUEST, "데이터 제약조건을 위반했습니다."),
     INTERNAL_SERVER_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "서버 내부 오류가 발생했습니다."),
 
+    // 인증
+    INVALID_LOGIN(HttpStatus.UNAUTHORIZED, "아이디 또는 비밀번호가 올바르지 않습니다."),
+    ACCOUNT_LOCKED(HttpStatus.FORBIDDEN, "잠긴 계정입니다."),
+    ACCOUNT_INACTIVE(HttpStatus.FORBIDDEN, "비활성 계정입니다."),
+    UNAUTHORIZED(HttpStatus.UNAUTHORIZED, "인증이 필요합니다."),
+    INVALID_TOKEN(HttpStatus.UNAUTHORIZED, "유효하지 않은 토큰입니다."),
+    ACCESS_DENIED(HttpStatus.FORBIDDEN, "접근 권한이 없습니다."),
+
     // 디바이스
     DEVICE_NOT_FOUND(HttpStatus.NOT_FOUND, "존재하지 않는 디바이스입니다."),
     DEVICE_NO_DUPLICATED(HttpStatus.BAD_REQUEST, "이미 등록된 디바이스 ID입니다."),

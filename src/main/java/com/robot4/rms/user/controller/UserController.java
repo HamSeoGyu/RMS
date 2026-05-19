@@ -10,7 +10,9 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.access.prepost.PreAuthorize;
 
+import static com.robot4.rms.global.security.RoleExpressions.ADMIN_OR_MANAGEMENT_OR_CENTER;
 @RestController
 @RequestMapping("/api/users")
 @RequiredArgsConstructor
@@ -40,6 +42,7 @@ public class UserController {
         return ApiResponse.ok(userService.getUserDetail(userId));
     }
 
+    @PreAuthorize(ADMIN_OR_MANAGEMENT_OR_CENTER)
     @PostMapping
     public ApiResponse<UserCommandResponse> createUser(
             @Valid @RequestBody UserCreateRequest request
@@ -47,6 +50,7 @@ public class UserController {
         return ApiResponse.ok(userService.createUser(request));
     }
 
+    @PreAuthorize(ADMIN_OR_MANAGEMENT_OR_CENTER)
     @PatchMapping("/{userId}")
     public ApiResponse<UserCommandResponse> updateUser(
             @PathVariable Integer userId,
@@ -64,6 +68,7 @@ public class UserController {
         return ApiResponse.ok();
     }
 
+    @PreAuthorize(ADMIN_OR_MANAGEMENT_OR_CENTER)
     @DeleteMapping("/{userId}")
     public ApiResponse<Void> deleteUser(
             @PathVariable Integer userId

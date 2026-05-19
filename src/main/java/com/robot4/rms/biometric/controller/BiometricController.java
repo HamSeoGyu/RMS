@@ -26,6 +26,9 @@ import jakarta.validation.Valid;
 import com.robot4.rms.biometric.dto.BiometricStatusReceiveRequest;
 import com.robot4.rms.biometric.dto.BiometricStatusReceiveResponse;
 import jakarta.validation.Valid;
+import org.springframework.security.access.prepost.PreAuthorize;
+
+import static com.robot4.rms.global.security.RoleExpressions.ADMIN_OR_MANAGEMENT;
 @RestController
 @RequestMapping("/api/biometric")
 @RequiredArgsConstructor
@@ -165,6 +168,7 @@ public class BiometricController {
                 )
         );
     }
+    @PreAuthorize(ADMIN_OR_MANAGEMENT)
     @PostMapping("/logs")
     public ApiResponse<BiometricLogCommandResponse> createBiometricLog(
             @Valid @RequestBody BiometricLogCreateRequest request
@@ -172,6 +176,7 @@ public class BiometricController {
         return ApiResponse.ok(biometricService.createBiometricLog(request));
     }
 
+    @PreAuthorize(ADMIN_OR_MANAGEMENT)
     @PatchMapping("/logs/{logId}")
     public ApiResponse<BiometricLogCommandResponse> updateBiometricLog(
             @PathVariable Long logId,
@@ -180,6 +185,7 @@ public class BiometricController {
         return ApiResponse.ok(biometricService.updateBiometricLog(logId, request));
     }
 
+    @PreAuthorize(ADMIN_OR_MANAGEMENT)
     @DeleteMapping("/logs/{logId}")
     public ApiResponse<Void> deleteBiometricLog(
             @PathVariable Long logId

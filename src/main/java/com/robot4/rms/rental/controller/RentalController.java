@@ -15,7 +15,9 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.access.prepost.PreAuthorize;
 
+import static com.robot4.rms.global.security.RoleExpressions.ADMIN_OR_MANAGEMENT_OR_RENTAL;
 import java.util.List;
 import com.robot4.rms.rental.dto.RentalDetailResponse;
 import com.robot4.rms.rental.dto.UserRentalStatusResponse;
@@ -74,6 +76,7 @@ public class RentalController {
      * 기존: POST /api/rentals
      * 변경: POST /api/device/rentals
      */
+    @PreAuthorize(ADMIN_OR_MANAGEMENT_OR_RENTAL)
     @PostMapping
     public ApiResponse<RentalCommandResponse> createRental(
             @Valid @RequestBody RentalCreateRequest request
@@ -87,6 +90,7 @@ public class RentalController {
      * 기존: PATCH /api/rentals/{rentalId}
      * 변경: PATCH /api/device/rentals/{rentalId}
      */
+    @PreAuthorize(ADMIN_OR_MANAGEMENT_OR_RENTAL)
     @PatchMapping("/{rentalId}")
     public ApiResponse<RentalCommandResponse> updateRental(
             @PathVariable Long rentalId,
@@ -101,12 +105,13 @@ public class RentalController {
      * 기존: DELETE /api/rentals/{rentalId}
      * 변경: DELETE /api/device/rentals/{rentalId}
      */
+    @PreAuthorize(ADMIN_OR_MANAGEMENT_OR_RENTAL)
     @DeleteMapping("/{rentalId}")
     public ApiResponse<Void> deleteRental(
             @PathVariable Long rentalId
     ) {
         rentalService.deleteRental(rentalId);
-        return ApiResponse.ok(null);
+        return ApiResponse.ok();
     }
 
     /**
