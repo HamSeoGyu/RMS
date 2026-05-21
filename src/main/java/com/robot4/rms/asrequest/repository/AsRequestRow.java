@@ -10,6 +10,16 @@ public interface AsRequestRow {
 
     String getDeviceNo();
 
+    LocalDateTime getSentToCenterAt();
+
+    Integer getModelId();
+
+    String getModelName();
+
+    Integer getModelVersionId();
+
+    String getModelVersion();
+
     Integer getUserId();
 
     String getUserName();

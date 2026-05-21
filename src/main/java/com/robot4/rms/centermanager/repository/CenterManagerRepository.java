@@ -1,6 +1,5 @@
 package com.robot4.rms.centermanager.repository;
 
-import com.robot4.rms.centermanager.dto.CenterManagerSearchRequest;
 import com.robot4.rms.centermanager.entity.CenterManager;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -14,10 +13,69 @@ public interface CenterManagerRepository extends JpaRepository<CenterManager, In
 
     Optional<CenterManager> findByManagerIdAndDeletedYn(Integer managerId, String deletedYn);
 
-    @Query("SELECT m FROM CenterManager m WHERE m.deletedYn = 'N' " +
-            "AND (:#{#request.centerId} IS NULL OR m.centerId = :#{#request.centerId}) " +
-            "AND (:#{#request.activeYn} IS NULL OR m.activeYn = :#{#request.activeYn}) " +
-            "AND (:#{#request.searchKeyword} IS NULL OR m.managerName LIKE %:#{#request.searchKeyword}%) " +
-            "ORDER BY m.sortOrder ASC, m.createdAt DESC")
-    Page<CenterManager> findManagersByCondition(@Param("request") CenterManagerSearchRequest request, Pageable pageable);
+    @Query(value = """
+        select
+            m.manager_id        as managerId,
+            m.center_id         as centerId,
+            c.center_name       as centerName,
+            m.manager_name      as managerName,
+            m.manager_role      as managerRole,
+            m.manager_type_cd   as managerTypeCd,
+            m.manager_phone     as managerPhone,
+            m.manager_email     as managerEmail,
+            m.active_yn         as activeYn,
+            m.created_at        as createdAt
+        from center_manager m
+        left join center c on c.center_id = m.center_id
+        where m.deleted_yn = 'N'
+          and (:centerId is null or m.center_id = :centerId)
+          and (:activeYn is null or m.active_yn = :activeYn)
+          and (:managerTypeCd is null or m.manager_type_cd = :managerTypeCd)
+          and (
+                :searchKeyword is null
+                or m.manager_name like concat('%', :searchKeyword, '%')
+                or m.manager_phone like concat('%', :searchKeyword, '%')
+                or m.manager_email like concat('%', :searchKeyword, '%')
+                or c.center_name like concat('%', :searchKeyword, '%')
+              )
+        order by m.sort_order asc, m.created_at desc
+        """,
+            countQuery = """
+        select count(*)
+        from center_manager m
+        left join center c on c.center_id = m.center_id
+        where m.deleted_yn = 'N'
+          and (:centerId is null or m.center_id = :centerId)
+          and (:activeYn is null or m.active_yn = :activeYn)
+          and (:managerTypeCd is null or m.manager_type_cd = :managerTypeCd)
+          and (
+                :searchKeyword is null
+                or m.manager_name like concat('%', :searchKeyword, '%')
+                or m.manager_phone like concat('%', :searchKeyword, '%')
+                or m.manager_email like concat('%', :searchKeyword, '%')
+                or c.center_name like concat('%', :searchKeyword, '%')
+              )
+        """,
+            nativeQuery = true)
+    Page<CenterManagerListRow> searchManagers(
+            @Param("centerId") Integer centerId,
+            @Param("activeYn") String activeYn,
+            @Param("managerTypeCd") String managerTypeCd,
+            @Param("searchKeyword") String searchKeyword,
+            Pageable pageable
+    );
+
+    @Query("""
+        select m
+        from CenterManager m
+        where m.centerId = :centerId
+          and m.managerTypeCd = 'PRIMARY'
+          and m.deletedYn = 'N'
+          and m.activeYn = 'Y'
+          and (:excludeManagerId is null or m.managerId <> :excludeManagerId)
+        """)
+    Optional<CenterManager> findActivePrimaryByCenterId(
+            @Param("centerId") Integer centerId,
+            @Param("excludeManagerId") Integer excludeManagerId
+    );
 }

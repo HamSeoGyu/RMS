@@ -1,5 +1,6 @@
 package com.robot4.rms.asrequest.controller;
 
+import com.robot4.rms.asrequest.dto.AsCountByCenterResponse;
 import com.robot4.rms.asrequest.dto.AsHistoryResponse;
 import com.robot4.rms.asrequest.dto.AsRequestCommandResponse;
 import com.robot4.rms.asrequest.dto.AsRequestCreateRequest;
@@ -35,6 +36,17 @@ public class AsRequestController {
     ) {
         Page<AsRequestListResponse> page = asRequestService.searchAsRequests(condition, pageable);
         return ApiResponse.ok(PageResponse.from(page));
+    }
+
+    /**
+     * PDF 4페이지 좌측 패널: 지점별 (출고/AS총횟수/AS접수/AS진행) 수량.
+     * 첫 행은 centerId=null, centerName="전체" 합계.
+     */
+    @GetMapping("/count/by-center")
+    public ApiResponse<List<AsCountByCenterResponse>> getAsCountByCenter(
+            @RequestParam(required = false) String searchKeyword
+    ) {
+        return ApiResponse.ok(asRequestService.getAsCountByCenter(searchKeyword));
     }
 
     @GetMapping("/detail/{asId}")

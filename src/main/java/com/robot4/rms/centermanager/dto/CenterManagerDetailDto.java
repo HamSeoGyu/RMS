@@ -7,6 +7,7 @@ public record CenterManagerDetailDto(
         Integer centerId,
         String managerName,
         String managerRole,
+        String managerTypeCd,
         String managerPhone,
         String managerEmail,
         Integer sortOrder,

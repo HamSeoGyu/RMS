@@ -36,6 +36,12 @@ public class Center {
     @Column(name = "representative_phone", length = 30)
     private String representativePhone;
 
+    @Column(name = "representative_fax", length = 30)
+    private String representativeFax;
+
+    @Column(name = "center_head_name", length = 50)
+    private String centerHeadName;
+
     @Column(name = "address", length = 200)
     private String address;
 
@@ -69,12 +75,16 @@ public class Center {
 
     // 데이터 수정
     public void updateInfo(String centerName, String centerTypeCd, String headquartersYn,
-                           String representativePhone, String address, String addressDetail,
+                           String representativePhone, String representativeFax,
+                           String centerHeadName,
+                           String address, String addressDetail,
                            String zipCode, String remark) {
         if(centerName != null) this.centerName = centerName;
         if(centerTypeCd != null) this.centerTypeCd = centerTypeCd;
         if(headquartersYn != null) this.headquartersYn = headquartersYn;
         if(representativePhone != null) this.representativePhone = representativePhone;
+        if(representativeFax != null) this.representativeFax = representativeFax;
+        if(centerHeadName != null) this.centerHeadName = centerHeadName;
         if(address != null) this.address = address;
         if(addressDetail != null) this.addressDetail = addressDetail;
         if(zipCode != null) this.zipCode = zipCode;

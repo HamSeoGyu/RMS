@@ -28,6 +28,9 @@ public class CenterManager {
     @Column(name = "manager_role", length = 30)
     private String managerRole;
 
+    @Column(name = "manager_type_cd", length = 30)
+    private String managerTypeCd;
+
     @Column(name = "manager_phone", length = 30)
     private String managerPhone;
 
@@ -56,14 +59,20 @@ public class CenterManager {
     @Builder.Default
     private String activeYn = "Y";
 
-    public void updateInfo(String managerName, String managerRole, String managerPhone,
-                           String managerEmail, Integer sortOrder, String remark) {
+    public void updateInfo(String managerName, String managerRole, String managerTypeCd,
+                           String managerPhone, String managerEmail,
+                           Integer sortOrder, String remark) {
         if (managerName != null) this.managerName = managerName;
         if (managerRole != null) this.managerRole = managerRole;
+        if (managerTypeCd != null) this.managerTypeCd = managerTypeCd;
         if (managerPhone != null) this.managerPhone = managerPhone;
         if (managerEmail != null) this.managerEmail = managerEmail;
         if (sortOrder != null) this.sortOrder = sortOrder;
         if (remark != null) this.remark = remark;
+    }
+
+    public void changeManagerType(String managerTypeCd) {
+        this.managerTypeCd = managerTypeCd;
     }
 
     public void markAsDeleted() {

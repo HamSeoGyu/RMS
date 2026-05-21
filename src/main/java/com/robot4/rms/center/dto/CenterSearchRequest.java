@@ -5,5 +5,6 @@ public record CenterSearchRequest(
         String centerTypeCd,
         String headquartersYn,
         String activeYn,
-        String centerName
+        String centerName,
+        String searchKeyword
 ) {}
