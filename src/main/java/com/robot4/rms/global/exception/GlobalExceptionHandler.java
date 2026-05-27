@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.sql.SQLIntegrityConstraintViolationException;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 @Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -102,6 +103,15 @@ public class GlobalExceptionHandler {
         return ResponseEntity
                 .status(ErrorCode.ACCESS_DENIED.getStatus())
                 .body(ApiResponse.fail(ErrorCode.ACCESS_DENIED.getMessage()));
+    }
+
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    public ResponseEntity<ApiResponse<Void>> handleMissingServletRequestParameterException(
+            MissingServletRequestParameterException e
+    ) {
+        return ResponseEntity
+                .status(ErrorCode.INVALID_REQUEST.getStatus())
+                .body(ApiResponse.fail("필수 요청 파라미터가 누락되었습니다. parameter=" + e.getParameterName()));
     }
 
     @ExceptionHandler(Exception.class)

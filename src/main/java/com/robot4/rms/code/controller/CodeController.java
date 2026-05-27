@@ -44,7 +44,7 @@ public class CodeController {
      */
     @GetMapping("/details/list")
     public ApiResponse<List<CodeDetailResponse>> getCodeDetailsByQueryParam(
-            @RequestParam String codeGroupCd
+            @RequestParam(required = false) String codeGroupCd
     ) {
         return ApiResponse.ok(codeService.getCodeDetails(codeGroupCd));
     }

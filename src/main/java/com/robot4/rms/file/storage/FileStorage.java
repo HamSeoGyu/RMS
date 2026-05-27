@@ -13,4 +13,8 @@ public interface FileStorage {
     FileLoadResult load(
             StoredFile file
     );
+
+    void delete(
+            FileStoreResult storeResult
+    );
 }

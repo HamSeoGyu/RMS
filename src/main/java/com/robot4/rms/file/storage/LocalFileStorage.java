@@ -22,7 +22,8 @@ import java.nio.file.StandardCopyOption;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.UUID;
-
+import lombok.extern.slf4j.Slf4j;
+@Slf4j
 @Component
 @RequiredArgsConstructor
 public class LocalFileStorage implements FileStorage {
@@ -104,6 +105,42 @@ public class LocalFileStorage implements FileStorage {
             );
         } catch (MalformedURLException e) {
             throw new BusinessException(ErrorCode.INVALID_FILE_PATH, "fileId=" + file.getFileId());
+        }
+    }
+
+    @Override
+    public void delete(FileStoreResult storeResult) {
+        if (storeResult == null) {
+            return;
+        }
+
+        try {
+            Path basePath = resolveBasePath(storeResult.filePathKey());
+            String relativePath = cleanRelativePath(storeResult.fileRelativePath());
+            String storedFileName = requireStoredFileName(storeResult.storedFileName());
+
+            Path targetPath = basePath
+                    .resolve(relativePath)
+                    .resolve(storedFileName)
+                    .normalize();
+
+            if (!targetPath.startsWith(basePath)) {
+                log.warn("[파일 정리 실패] basePath 밖의 경로입니다. targetPath={}", targetPath);
+                return;
+            }
+
+            boolean deleted = Files.deleteIfExists(targetPath);
+
+            if (deleted) {
+                log.info("[파일 정리 완료] path={}", targetPath);
+            } else {
+                log.warn("[파일 정리 생략] 실제 파일이 존재하지 않습니다. path={}", targetPath);
+            }
+        } catch (Exception e) {
+            log.warn("[파일 정리 실패] storedFileName={}, message={}",
+                    storeResult.storedFileName(),
+                    e.getMessage()
+            );
         }
     }
 

@@ -19,6 +19,8 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import static com.robot4.rms.global.util.TextUtils.*;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 @Service
 @Transactional(readOnly = true)
@@ -114,6 +116,8 @@ public class StoredFileService {
                 filePathKey
         );
 
+        registerFileCleanupAfterRollback(storeResult);
+
         return storedFileRepository.save(
                 StoredFile.create(
                         fileCategoryCd,
@@ -128,6 +132,21 @@ public class StoredFileService {
                         normalizeYn(activeYn, "Y")
                 )
         );
+    }
+
+    private void registerFileCleanupAfterRollback(FileStoreResult storeResult) {
+        if (!TransactionSynchronizationManager.isSynchronizationActive()) {
+            return;
+        }
+
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCompletion(int status) {
+                if (status == STATUS_ROLLED_BACK) {
+                    fileStorage.delete(storeResult);
+                }
+            }
+        });
     }
 
     private StoredFile findManualFile(Long manualFileId) {

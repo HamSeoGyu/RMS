@@ -35,12 +35,15 @@ public class CodeService {
     }
 
     /**
-     * 특정 공통코드 그룹의 상세 코드 조회
+     * 공통코드 상세 목록 조회
+     *
+     * codeGroupCd가 있으면 해당 그룹만 조회하고,
+     * codeGroupCd가 없으면 전체 상세 코드를 조회합니다.
      */
     public List<CodeDetailResponse> getCodeDetails(String codeGroupCd) {
-        String normalizedCodeGroupCd = requireText(codeGroupCd, "코드 그룹은 필수입니다.");
+        String normalizedCodeGroupCd = normalize(codeGroupCd);
 
-        return codeDetailRepository.findCodeDetailsByCodeGroupCd(normalizedCodeGroupCd)
+        return codeDetailRepository.findCodeDetails(normalizedCodeGroupCd)
                 .stream()
                 .map(this::toCodeDetailResponse)
                 .toList();
