@@ -32,7 +32,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         if (StringUtils.hasText(token)) {
             try {
-                if (jwtTokenProvider.validateToken(token)) {
+                if (jwtTokenProvider.validateAccessToken(token)) {
                     Authentication authentication =
                             jwtTokenProvider.getAuthentication(token);
 
