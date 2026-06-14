@@ -7,6 +7,7 @@ public record DeviceModelVersionItemResponse(
         String modelVersion,
         String modelCode,
         Long manualFileId,
+        String manualFileName,
         LocalDateTime releasedAt,
         String specification,
         String remark

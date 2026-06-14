@@ -2,6 +2,8 @@ plugins {
     id 'java'
     id 'org.springframework.boot' version '4.0.6'
     id 'io.spring.dependency-management' version '1.1.7'
+    // A06: 의존성 취약점 스캔 — ./gradlew dependencyCheckAnalyze 로 실행
+    id 'org.owasp.dependencycheck' version '10.0.4'
 }
 
 group = 'com.robot4'
@@ -49,4 +51,21 @@ dependencies {
 
 tasks.named('test') {
     useJUnitPlatform()
+}
+
+// A06: OWASP Dependency-Check 설정
+// 실행: ./gradlew dependencyCheckAnalyze
+// 결과: build/reports/dependency-check-report.html
+dependencyCheck {
+    failBuildOnCVSS = 7
+    formats = ['HTML', 'JSON']
+    nvd {
+        apiKey = System.getenv('NVD_API_KEY') ?: ''
+    }
+    // OSS Index 비활성화 (인증 없이 실행)
+    analyzers {
+        ossIndex {
+            enabled = false
+        }
+    }
 }

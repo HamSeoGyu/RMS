@@ -22,6 +22,8 @@ import static com.robot4.rms.global.util.TextUtils.*;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
+import java.util.Set;
+
 @Service
 @Transactional(readOnly = true)
 @RequiredArgsConstructor
@@ -29,6 +31,28 @@ public class StoredFileService {
 
     private static final String FILE_CATEGORY_MANUAL = "MANUAL";
     private static final String FILE_PATH_KEY_MANUAL = "MANUAL";
+
+    // A02: 매뉴얼 파일 허용 확장자 화이트리스트
+    private static final Set<String> ALLOWED_MANUAL_EXTENSIONS = Set.of(
+            "pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "txt", "hwp", "hwpx"
+    );
+
+    // A02: 매뉴얼 파일 허용 MIME 타입 화이트리스트
+    private static final Set<String> ALLOWED_MANUAL_MIME_TYPES = Set.of(
+            "application/pdf",
+            "application/msword",
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            "application/vnd.ms-excel",
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            "application/vnd.ms-powerpoint",
+            "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+            "text/plain",
+            "application/haansofthwp",
+            "application/x-hwp"
+    );
+
+    // A02: 매뉴얼 파일 최대 크기 (50MB)
+    private static final long MAX_MANUAL_FILE_SIZE_BYTES = 50L * 1024 * 1024;
 
     private final StoredFileRepository storedFileRepository;
     private final FileStorage fileStorage;
@@ -56,6 +80,9 @@ public class StoredFileService {
             MultipartFile multipartFile,
             String activeYn
     ) {
+        // A02: 파일 확장자 · MIME · 크기 검증
+        validateManualFile(multipartFile);
+
         StoredFile savedFile = storeFile(
                 multipartFile,
                 FILE_CATEGORY_MANUAL,
@@ -154,6 +181,38 @@ public class StoredFileService {
                 manualFileId,
                 FILE_CATEGORY_MANUAL
         ).orElseThrow(() -> new BusinessException(ErrorCode.MANUAL_FILE_NOT_FOUND, "manualFileId=" + manualFileId));
+    }
+
+    // A02: 매뉴얼 파일 업로드 보안 검증
+    private void validateManualFile(MultipartFile file) {
+        if (file == null || file.isEmpty()) {
+            throw new BusinessException(ErrorCode.FILE_REQUIRED);
+        }
+
+        if (file.getSize() > MAX_MANUAL_FILE_SIZE_BYTES) {
+            throw new BusinessException(ErrorCode.INVALID_REQUEST,
+                    "파일 크기는 50MB를 초과할 수 없습니다.");
+        }
+
+        String originalFileName = file.getOriginalFilename();
+        if (originalFileName == null || !originalFileName.contains(".")) {
+            throw new BusinessException(ErrorCode.INVALID_ORIGINAL_FILE_NAME);
+        }
+
+        String extension = originalFileName
+                .substring(originalFileName.lastIndexOf('.') + 1)
+                .toLowerCase();
+
+        if (!ALLOWED_MANUAL_EXTENSIONS.contains(extension)) {
+            throw new BusinessException(ErrorCode.INVALID_REQUEST,
+                    "허용되지 않은 파일 형식입니다. 허용: " + ALLOWED_MANUAL_EXTENSIONS);
+        }
+
+        String contentType = file.getContentType();
+        if (contentType != null && !ALLOWED_MANUAL_MIME_TYPES.contains(contentType)) {
+            throw new BusinessException(ErrorCode.INVALID_REQUEST,
+                    "허용되지 않은 MIME 타입입니다.");
+        }
     }
 
     private ManualFileResponse toManualFileResponse(StoredFile file) {

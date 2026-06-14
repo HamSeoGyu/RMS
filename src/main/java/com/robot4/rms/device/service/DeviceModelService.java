@@ -3,6 +3,7 @@ package com.robot4.rms.device.service;
 import com.robot4.rms.device.dto.*;
 import com.robot4.rms.device.entity.DeviceModel;
 import com.robot4.rms.device.repository.DeviceModelRepository;
+import com.robot4.rms.device.repository.DeviceModelVersionItemRow;
 import com.robot4.rms.device.repository.DeviceModelVersionRepository;
 import com.robot4.rms.device.repository.DeviceRepository;
 import com.robot4.rms.global.exception.BusinessException;
@@ -43,7 +44,19 @@ public class DeviceModelService {
         long totalDeviceCount = deviceRepository.countActiveDevicesByModelId(modelId);
 
         List<DeviceModelVersionItemResponse> versions =
-                deviceModelVersionRepository.findVersionsByModelId(modelId);
+                deviceModelVersionRepository.findVersionsByModelId(modelId)
+                        .stream()
+                        .map(row -> new DeviceModelVersionItemResponse(
+                                row.getModelVersionId(),
+                                row.getModelVersion(),
+                                row.getModelCode(),
+                                row.getManualFileId(),
+                                row.getManualFileName(),
+                                row.getReleasedAt(),
+                                row.getSpecification(),
+                                row.getRemark()
+                        ))
+                        .toList();
 
         return new DeviceModelDetailResponse(
                 modelInfo.modelId(),

@@ -1,6 +1,5 @@
 package com.robot4.rms.device.repository;
 
-import com.robot4.rms.device.dto.DeviceModelVersionItemResponse;
 import com.robot4.rms.device.entity.DeviceModelVersion;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -13,26 +12,27 @@ import java.util.Optional;
 
 public interface DeviceModelVersionRepository extends JpaRepository<DeviceModelVersion, Integer> {
 
-    @Query("""
-            select new com.robot4.rms.device.dto.DeviceModelVersionItemResponse(
-                v.modelVersionId,
-                v.modelVersion,
-                v.modelCode,
-                v.manualFileId,
-                v.releasedAt,
+    @Query(value = """
+            select
+                v.model_version_id,
+                v.model_version,
+                v.model_code,
+                v.manual_file_id,
+                f.original_file_name,
+                v.released_at,
                 v.specification,
                 v.remark
-            )
-            from DeviceModelVersion v
-            join v.model m
-            where m.modelId = :modelId
-              and m.deletedYn = 'N'
-              and m.activeYn = 'Y'
-              and v.deletedYn = 'N'
-              and v.activeYn = 'Y'
-            order by v.releasedAt desc, v.modelVersionId desc
-            """)
-    List<DeviceModelVersionItemResponse> findVersionsByModelId(@Param("modelId") Integer modelId);
+            from device_model_version v
+            join device_model m on m.model_id = v.model_id
+            left join file f on f.file_id = v.manual_file_id and f.deleted_yn = 'N'
+            where m.model_id = :modelId
+              and m.deleted_yn = 'N'
+              and m.active_yn = 'Y'
+              and v.deleted_yn = 'N'
+              and v.active_yn = 'Y'
+            order by v.released_at desc, v.model_version_id desc
+            """, nativeQuery = true)
+    List<DeviceModelVersionItemRow> findVersionsByModelId(@Param("modelId") Integer modelId);
 
     @Query("""
             select v

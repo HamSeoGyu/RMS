@@ -11,6 +11,7 @@ import com.robot4.rms.auth.repository.RefreshTokenRepository;
 import com.robot4.rms.global.exception.BusinessException;
 import com.robot4.rms.global.exception.ErrorCode;
 import com.robot4.rms.global.security.JwtTokenProvider;
+import com.robot4.rms.global.security.SecurityEventLogger;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -30,6 +31,8 @@ public class AuthService {
     private final RefreshTokenRepository refreshTokenRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtTokenProvider jwtTokenProvider;
+    private final SecurityEventLogger securityEventLogger;
+    private final LoginFailureService loginFailureService;
 
     @Transactional
     public LoginResponse login(
@@ -38,20 +41,35 @@ public class AuthService {
     ) {
         String loginId = requireText(request.loginId(), "로그인 아이디는 필수입니다.");
         String password = requireText(request.password(), "비밀번호는 필수입니다.");
+        String clientIp = getClientIp(httpServletRequest);
 
         AccountUser accountUser = accountUserRepository
                 .findByLoginIdAndDeletedYnAndActiveYn(loginId, "N", "Y")
                 .orElseThrow(() -> new BusinessException(ErrorCode.INVALID_LOGIN));
 
         if (!"N".equals(accountUser.getLockedYn())) {
+            securityEventLogger.accountLocked(loginId, clientIp);
             throw new BusinessException(ErrorCode.ACCOUNT_LOCKED);
         }
 
         if (!passwordEncoder.matches(password, accountUser.getPasswordHash())) {
+            // A01: REQUIRES_NEW 별도 트랜잭션으로 저장 — login() 롤백과 무관하게 커밋됨
+            loginFailureService.recordFailure(accountUser.getAccountId());
+            securityEventLogger.loginFailed(loginId, clientIp, accountUser.getFailedLoginCount() + 1);
+
+            // 잠금 여부는 DB 기준으로 다시 확인
+            AccountUser fresh = accountUserRepository
+                    .findByLoginIdAndDeletedYnAndActiveYn(loginId, "N", "Y")
+                    .orElse(accountUser);
+            if (!"N".equals(fresh.getLockedYn())) {
+                securityEventLogger.accountLocked(loginId, clientIp);
+            }
+
             throw new BusinessException(ErrorCode.INVALID_LOGIN);
         }
 
         accountUser.updateLastLoginAt();
+        securityEventLogger.loginSuccess(loginId, clientIp);
 
         refreshTokenRepository.revokeActiveTokensByAccountId(
                 accountUser.getAccountId(),
@@ -101,6 +119,11 @@ public class AuthService {
                 .orElseThrow(() -> new BusinessException(ErrorCode.INVALID_TOKEN));
 
         if (savedRefreshToken.isRevoked() || savedRefreshToken.isExpired()) {
+            // A09: Refresh Token 재사용 시도 — 토큰 탈취 가능성 경고
+            securityEventLogger.refreshTokenReused(
+                    jwtTokenProvider.getAccountId(refreshTokenValue),
+                    getClientIp(httpServletRequest)
+            );
             throw new BusinessException(ErrorCode.INVALID_TOKEN);
         }
 
