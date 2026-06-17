@@ -1,5 +1,7 @@
 package com.robot4.rms.asrequest.entity;
 
+import com.robot4.rms.asrequest.dto.AsRequestCreateRequest;
+import com.robot4.rms.global.entity.BaseEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -16,7 +18,7 @@ import java.time.LocalDateTime;
 @Table(name = "as_request")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class AsRequest {
+public class AsRequest extends BaseEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -80,12 +82,6 @@ public class AsRequest {
     @Column(name = "remark", columnDefinition = "TEXT")
     private String remark;
 
-    @Column(name = "created_at", nullable = false)
-    private LocalDateTime createdAt;
-
-    @Column(name = "updated_at", nullable = false)
-    private LocalDateTime updatedAt;
-
     @Column(name = "deleted_yn", nullable = false, length = 1)
     private String deletedYn;
 
@@ -95,22 +91,12 @@ public class AsRequest {
     @Column(name = "active_yn", nullable = false, length = 1)
     private String activeYn;
 
-    public static AsRequest create(
-            Integer deviceId,
-            Integer userId,
-            Integer centerId,
-            Integer checkManagerId,
-            String checkManagerNameSnapshot,
-            Integer repairManagerId,
-            String repairManagerNameSnapshot,
+    public static AsRequest of(
+            AsRequestCreateRequest request,
             String requestTypeCd,
             String requestStatusCd,
-            LocalDateTime receivedAt,
-            LocalDateTime checkedAt,
-            LocalDateTime pickedUpAt,
-            LocalDateTime completedAt,
-            LocalDateTime sentToManagementCompanyAt,
-            LocalDateTime reshippedAt,
+            String checkManagerNameSnapshot,
+            String repairManagerNameSnapshot,
             String symptom,
             String requestDetail,
             String processResultDetail,
@@ -118,29 +104,25 @@ public class AsRequest {
     ) {
         AsRequest asRequest = new AsRequest();
 
-        LocalDateTime now = LocalDateTime.now();
-
-        asRequest.deviceId = deviceId;
-        asRequest.userId = userId;
-        asRequest.centerId = centerId;
-        asRequest.checkManagerId = checkManagerId;
+        asRequest.deviceId = request.deviceId();
+        asRequest.userId = request.userId();
+        asRequest.centerId = request.centerId();
+        asRequest.checkManagerId = request.checkManagerId();
         asRequest.checkManagerNameSnapshot = checkManagerNameSnapshot;
-        asRequest.repairManagerId = repairManagerId;
+        asRequest.repairManagerId = request.repairManagerId();
         asRequest.repairManagerNameSnapshot = repairManagerNameSnapshot;
         asRequest.requestTypeCd = requestTypeCd;
         asRequest.requestStatusCd = requestStatusCd == null ? "REQUESTED" : requestStatusCd;
-        asRequest.receivedAt = receivedAt == null ? now : receivedAt;
-        asRequest.checkedAt = checkedAt;
-        asRequest.pickedUpAt = pickedUpAt;
-        asRequest.completedAt = completedAt;
-        asRequest.sentToManagementCompanyAt = sentToManagementCompanyAt;
-        asRequest.reshippedAt = reshippedAt;
+        asRequest.receivedAt = request.receivedAt() == null ? LocalDateTime.now() : request.receivedAt();
+        asRequest.checkedAt = request.checkedAt();
+        asRequest.pickedUpAt = request.pickedUpAt();
+        asRequest.completedAt = request.completedAt();
+        asRequest.sentToManagementCompanyAt = request.sentToManagementCompanyAt();
+        asRequest.reshippedAt = request.reshippedAt();
         asRequest.symptom = symptom;
         asRequest.requestDetail = requestDetail;
         asRequest.processResultDetail = processResultDetail;
         asRequest.remark = remark;
-        asRequest.createdAt = now;
-        asRequest.updatedAt = now;
         asRequest.deletedYn = "N";
         asRequest.activeYn = "Y";
 
@@ -168,89 +150,31 @@ public class AsRequest {
             String processResultDetail,
             String remark
     ) {
-        if (deviceId != null) {
-            this.deviceId = deviceId;
-        }
-
-        if (userId != null) {
-            this.userId = userId;
-        }
-
-        if (centerId != null) {
-            this.centerId = centerId;
-        }
-
-        if (checkManagerId != null) {
-            this.checkManagerId = checkManagerId;
-        }
-
-        if (checkManagerNameSnapshot != null) {
-            this.checkManagerNameSnapshot = checkManagerNameSnapshot;
-        }
-
-        if (repairManagerId != null) {
-            this.repairManagerId = repairManagerId;
-        }
-
-        if (repairManagerNameSnapshot != null) {
-            this.repairManagerNameSnapshot = repairManagerNameSnapshot;
-        }
-
-        if (requestTypeCd != null) {
-            this.requestTypeCd = requestTypeCd;
-        }
-
-        if (requestStatusCd != null) {
-            this.requestStatusCd = requestStatusCd;
-        }
-
-        if (receivedAt != null) {
-            this.receivedAt = receivedAt;
-        }
-
-        if (checkedAt != null) {
-            this.checkedAt = checkedAt;
-        }
-
-        if (pickedUpAt != null) {
-            this.pickedUpAt = pickedUpAt;
-        }
-
-        if (completedAt != null) {
-            this.completedAt = completedAt;
-        }
-
-        if (sentToManagementCompanyAt != null) {
-            this.sentToManagementCompanyAt = sentToManagementCompanyAt;
-        }
-
-        if (reshippedAt != null) {
-            this.reshippedAt = reshippedAt;
-        }
-
-        if (symptom != null) {
-            this.symptom = symptom;
-        }
-
-        if (requestDetail != null) {
-            this.requestDetail = requestDetail;
-        }
-
-        if (processResultDetail != null) {
-            this.processResultDetail = processResultDetail;
-        }
-
-        if (remark != null) {
-            this.remark = remark;
-        }
-
-        this.updatedAt = LocalDateTime.now();
+        if (deviceId != null) { this.deviceId = deviceId; }
+        if (userId != null) { this.userId = userId; }
+        if (centerId != null) { this.centerId = centerId; }
+        if (checkManagerId != null) { this.checkManagerId = checkManagerId; }
+        if (checkManagerNameSnapshot != null) { this.checkManagerNameSnapshot = checkManagerNameSnapshot; }
+        if (repairManagerId != null) { this.repairManagerId = repairManagerId; }
+        if (repairManagerNameSnapshot != null) { this.repairManagerNameSnapshot = repairManagerNameSnapshot; }
+        if (requestTypeCd != null) { this.requestTypeCd = requestTypeCd; }
+        if (requestStatusCd != null) { this.requestStatusCd = requestStatusCd; }
+        if (receivedAt != null) { this.receivedAt = receivedAt; }
+        if (checkedAt != null) { this.checkedAt = checkedAt; }
+        if (pickedUpAt != null) { this.pickedUpAt = pickedUpAt; }
+        if (completedAt != null) { this.completedAt = completedAt; }
+        if (sentToManagementCompanyAt != null) { this.sentToManagementCompanyAt = sentToManagementCompanyAt; }
+        if (reshippedAt != null) { this.reshippedAt = reshippedAt; }
+        if (symptom != null) { this.symptom = symptom; }
+        if (requestDetail != null) { this.requestDetail = requestDetail; }
+        if (processResultDetail != null) { this.processResultDetail = processResultDetail; }
+        if (remark != null) { this.remark = remark; }
     }
 
     public void delete() {
+        LocalDateTime now = LocalDateTime.now();
         this.deletedYn = "Y";
         this.activeYn = "N";
-        this.deletedAt = LocalDateTime.now();
-        this.updatedAt = LocalDateTime.now();
+        this.deletedAt = now;
     }
 }

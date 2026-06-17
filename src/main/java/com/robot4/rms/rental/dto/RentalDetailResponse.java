@@ -1,5 +1,6 @@
 package com.robot4.rms.rental.dto;
 
+import com.robot4.rms.rental.repository.RentalDetailRow;
 import java.time.LocalDateTime;
 
 public record RentalDetailResponse(
@@ -48,4 +49,38 @@ public record RentalDetailResponse(
         LocalDateTime createdAt,
         LocalDateTime updatedAt
 ) {
+    public static RentalDetailResponse from(RentalDetailRow row) {
+        return new RentalDetailResponse(
+                row.getRentalId(),
+                row.getRentalStatusCd(),
+                row.getRentalStatusName(),
+                row.getApprovalStatusCd(),
+                row.getApprovalStatusName(),
+                row.getCenterId(),
+                row.getCenterName(),
+                row.getUserId(),
+                row.getUserName(),
+                row.getUserPhone(),
+                row.getDeviceId(),
+                row.getDeviceNo(),
+                row.getModelId(),
+                row.getModelName(),
+                row.getModelVersionId(),
+                row.getModelVersion(),
+                row.getBatteryLevel(),
+                row.getRequestedAt(),
+                row.getPlannedStartAt(),
+                row.getReturnDueAt(),
+                row.getReceivedAt(),
+                row.getReturnedAt(),
+                row.getWearingYn(),
+                row.getRequestManagerId(),
+                row.getRequestManagerNameSnapshot(),
+                row.getApprovalManagerId(),
+                row.getApprovalManagerNameSnapshot(),
+                row.getRemark(),
+                row.getCreatedAt(),
+                row.getUpdatedAt()
+        );
+    }
 }

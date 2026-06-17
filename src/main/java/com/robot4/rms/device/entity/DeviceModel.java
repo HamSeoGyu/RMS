@@ -1,5 +1,6 @@
 package com.robot4.rms.device.entity;
 
+import com.robot4.rms.global.entity.BaseEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -16,14 +17,14 @@ import java.time.LocalDateTime;
 @Table(name = "device_model")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class DeviceModel {
+public class DeviceModel extends BaseEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "model_id")
     private Integer modelId;
 
-    @Column(name = "model_name", nullable = false, length = 100)
+    @Column(name = "model_name", nullable = false, length = 100, unique = true)
     private String modelName;
 
     @Column(name = "manufacturer_name", length = 100)
@@ -34,12 +35,6 @@ public class DeviceModel {
 
     @Column(name = "remark", columnDefinition = "TEXT")
     private String remark;
-
-    @Column(name = "created_at", nullable = false)
-    private LocalDateTime createdAt;
-
-    @Column(name = "updated_at", nullable = false)
-    private LocalDateTime updatedAt;
 
     @Column(name = "deleted_yn", nullable = false, length = 1)
     private String deletedYn;
@@ -59,15 +54,11 @@ public class DeviceModel {
     ) {
         DeviceModel model = new DeviceModel();
 
-        LocalDateTime now = LocalDateTime.now();
-
         model.modelName = modelName;
         model.manufacturerName = manufacturerName;
         model.deviceTypeCd = deviceTypeCd;
         model.activeYn = activeYn == null ? "Y" : activeYn;
         model.remark = remark;
-        model.createdAt = now;
-        model.updatedAt = now;
         model.deletedYn = "N";
 
         return model;
@@ -99,14 +90,12 @@ public class DeviceModel {
         if (remark != null) {
             this.remark = remark;
         }
-
-        this.updatedAt = LocalDateTime.now();
     }
 
     public void delete() {
+        LocalDateTime now = LocalDateTime.now();
         this.deletedYn = "Y";
         this.activeYn = "N";
-        this.deletedAt = LocalDateTime.now();
-        this.updatedAt = LocalDateTime.now();
+        this.deletedAt = now;
     }
 }

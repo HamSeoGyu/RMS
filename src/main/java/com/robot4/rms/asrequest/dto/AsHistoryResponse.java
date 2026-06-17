@@ -1,5 +1,6 @@
 package com.robot4.rms.asrequest.dto;
 
+import com.robot4.rms.asrequest.repository.AsHistoryRow;
 import java.time.LocalDateTime;
 
 public record AsHistoryResponse(
@@ -20,4 +21,24 @@ public record AsHistoryResponse(
         LocalDateTime completedAt,
         String symptom
 ) {
+    public static AsHistoryResponse from(AsHistoryRow row) {
+        return new AsHistoryResponse(
+                row.getAsId(),
+                row.getDeviceId(),
+                row.getDeviceNo(),
+                row.getUserId(),
+                row.getUserName(),
+                row.getRentalReceivedAt(),
+                row.getRequestStatusCd(),
+                row.getRequestTypeCd(),
+                row.getReceivedAt(),
+                row.getRequestDetail(),
+                row.getCheckManagerNameSnapshot(),
+                row.getCheckedAt(),
+                row.getProcessResultDetail(),
+                row.getRepairManagerNameSnapshot(),
+                row.getCompletedAt(),
+                row.getSymptom()
+        );
+    }
 }

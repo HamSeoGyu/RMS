@@ -1,5 +1,8 @@
 package com.robot4.rms.emergency.entity;
 
+import com.robot4.rms.emergency.dto.EmergencyLogCreateRequest;
+import com.robot4.rms.emergency.dto.EmergencyLogReceiveRequest;
+import com.robot4.rms.global.entity.BaseEntity;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -11,7 +14,7 @@ import java.time.LocalDateTime;
 @Table(name = "emergency_log")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class EmergencyLog {
+public class EmergencyLog extends BaseEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -48,12 +51,6 @@ public class EmergencyLog {
     @Column(name = "remark", columnDefinition = "TEXT")
     private String remark;
 
-    @Column(name = "created_at", nullable = false)
-    private LocalDateTime createdAt;
-
-    @Column(name = "updated_at", nullable = false)
-    private LocalDateTime updatedAt;
-
     @Column(name = "deleted_yn", nullable = false, length = 1)
     private String deletedYn;
 
@@ -63,61 +60,57 @@ public class EmergencyLog {
     @Column(name = "active_yn", nullable = false, length = 1)
     private String activeYn;
 
-    private EmergencyLog(
-            Integer deviceId,
-            Long rentalId,
-            Integer userId,
-            LocalDateTime occurredAt,
+    public static EmergencyLog of(
+            EmergencyLogCreateRequest request,
             String emergencyTypeCd,
             String severityCd,
             String actionStatusCd,
-            Integer respRateAtEvent,
             String actionContent,
             String remark
     ) {
-        LocalDateTime now = LocalDateTime.now();
+        EmergencyLog log = new EmergencyLog();
 
-        this.deviceId = deviceId;
-        this.rentalId = rentalId;
-        this.userId = userId;
-        this.occurredAt = occurredAt;
-        this.emergencyTypeCd = emergencyTypeCd;
-        this.severityCd = severityCd;
-        this.actionStatusCd = actionStatusCd;
-        this.respRateAtEvent = respRateAtEvent;
-        this.actionContent = actionContent;
-        this.remark = remark;
+        log.deviceId = request.deviceId();
+        log.rentalId = request.rentalId();
+        log.userId = request.userId();
+        log.occurredAt = request.occurredAt();
+        log.emergencyTypeCd = emergencyTypeCd;
+        log.severityCd = severityCd;
+        log.actionStatusCd = actionStatusCd;
+        log.respRateAtEvent = request.respRateAtEvent();
+        log.actionContent = actionContent;
+        log.remark = remark;
+        log.deletedYn = "N";
+        log.activeYn = "Y";
 
-        this.createdAt = now;
-        this.updatedAt = now;
-        this.deletedYn = "N";
-        this.activeYn = "Y";
+        return log;
     }
 
-    public static EmergencyLog create(
-            Integer deviceId,
-            Long rentalId,
-            Integer userId,
+    public static EmergencyLog ofReceive(
+            EmergencyLogReceiveRequest request,
             LocalDateTime occurredAt,
             String emergencyTypeCd,
-            String severityCd,
             String actionStatusCd,
-            Integer respRateAtEvent,
+            String severityCd,
             String actionContent,
             String remark
     ) {
-        return new EmergencyLog(
-                deviceId,
-                rentalId,
-                userId,
-                occurredAt,
-                emergencyTypeCd,
-                severityCd,
-                actionStatusCd,
-                respRateAtEvent,
-                actionContent,
-                remark
-        );
+        EmergencyLog log = new EmergencyLog();
+
+        log.deviceId = request.deviceId();
+        log.rentalId = request.rentalId();
+        log.userId = request.userId();
+        log.occurredAt = occurredAt;
+        log.emergencyTypeCd = emergencyTypeCd;
+        log.severityCd = severityCd;
+        log.actionStatusCd = actionStatusCd;
+        log.respRateAtEvent = request.respRateAtEvent();
+        log.actionContent = actionContent;
+        log.remark = remark;
+        log.deletedYn = "N";
+        log.activeYn = "Y";
+
+        return log;
     }
 
     public void update(
@@ -132,53 +125,22 @@ public class EmergencyLog {
             String actionContent,
             String remark
     ) {
-        if (deviceId != null) {
-            this.deviceId = deviceId;
-        }
-
-        if (rentalId != null) {
-            this.rentalId = rentalId;
-        }
-
-        if (userId != null) {
-            this.userId = userId;
-        }
-
-        if (occurredAt != null) {
-            this.occurredAt = occurredAt;
-        }
-
-        if (emergencyTypeCd != null) {
-            this.emergencyTypeCd = emergencyTypeCd;
-        }
-
-        if (severityCd != null) {
-            this.severityCd = severityCd;
-        }
-
-        if (actionStatusCd != null) {
-            this.actionStatusCd = actionStatusCd;
-        }
-
-        if (respRateAtEvent != null) {
-            this.respRateAtEvent = respRateAtEvent;
-        }
-
-        if (actionContent != null) {
-            this.actionContent = actionContent;
-        }
-
-        if (remark != null) {
-            this.remark = remark;
-        }
-
-        this.updatedAt = LocalDateTime.now();
+        if (deviceId != null) { this.deviceId = deviceId; }
+        if (rentalId != null) { this.rentalId = rentalId; }
+        if (userId != null) { this.userId = userId; }
+        if (occurredAt != null) { this.occurredAt = occurredAt; }
+        if (emergencyTypeCd != null) { this.emergencyTypeCd = emergencyTypeCd; }
+        if (severityCd != null) { this.severityCd = severityCd; }
+        if (actionStatusCd != null) { this.actionStatusCd = actionStatusCd; }
+        if (respRateAtEvent != null) { this.respRateAtEvent = respRateAtEvent; }
+        if (actionContent != null) { this.actionContent = actionContent; }
+        if (remark != null) { this.remark = remark; }
     }
 
     public void delete() {
+        LocalDateTime now = LocalDateTime.now();
         this.deletedYn = "Y";
         this.activeYn = "N";
-        this.deletedAt = LocalDateTime.now();
-        this.updatedAt = LocalDateTime.now();
+        this.deletedAt = now;
     }
 }

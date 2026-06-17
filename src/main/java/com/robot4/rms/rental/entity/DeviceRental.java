@@ -1,5 +1,7 @@
 package com.robot4.rms.rental.entity;
 
+import com.robot4.rms.global.entity.BaseEntity;
+import com.robot4.rms.rental.dto.RentalCreateRequest;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -11,7 +13,7 @@ import java.time.LocalDateTime;
 @Table(name = "device_rental")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class DeviceRental {
+public class DeviceRental extends BaseEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -63,12 +65,6 @@ public class DeviceRental {
     @Column(name = "remark", columnDefinition = "TEXT")
     private String remark;
 
-    @Column(name = "created_at", nullable = false)
-    private LocalDateTime createdAt;
-
-    @Column(name = "updated_at", nullable = false)
-    private LocalDateTime updatedAt;
-
     @Column(name = "deleted_yn", nullable = false, length = 1)
     private String deletedYn;
 
@@ -78,81 +74,32 @@ public class DeviceRental {
     @Column(name = "active_yn", nullable = false, length = 1)
     private String activeYn;
 
-    private DeviceRental(
-            Integer deviceId,
-            Integer userId,
-            Integer centerId,
-            Integer requestManagerId,
-            String requestManagerNameSnapshot,
-            Integer approvalManagerId,
-            String approvalManagerNameSnapshot,
-            LocalDateTime plannedStartAt,
-            LocalDateTime returnDueAt,
-            LocalDateTime receivedAt,
-            LocalDateTime returnedAt,
+    public static DeviceRental of(
+            RentalCreateRequest request,
             String wearingYn,
-            String rentalStatusCd,
-            String approvalStatusCd,
-            String remark
+            String rentalStatusCd
     ) {
-        LocalDateTime now = LocalDateTime.now();
+        DeviceRental rental = new DeviceRental();
 
-        this.deviceId = deviceId;
-        this.userId = userId;
-        this.centerId = centerId;
-        this.requestManagerId = requestManagerId;
-        this.requestManagerNameSnapshot = requestManagerNameSnapshot;
-        this.approvalManagerId = approvalManagerId;
-        this.approvalManagerNameSnapshot = approvalManagerNameSnapshot;
-        this.plannedStartAt = plannedStartAt;
-        this.returnDueAt = returnDueAt;
-        this.receivedAt = receivedAt;
-        this.returnedAt = returnedAt;
-        this.wearingYn = wearingYn;
-        this.rentalStatusCd = rentalStatusCd;
-        this.approvalStatusCd = approvalStatusCd;
-        this.remark = remark;
+        rental.deviceId = request.deviceId();
+        rental.userId = request.userId();
+        rental.centerId = request.centerId();
+        rental.requestManagerId = request.requestManagerId();
+        rental.requestManagerNameSnapshot = request.requestManagerNameSnapshot();
+        rental.approvalManagerId = request.approvalManagerId();
+        rental.approvalManagerNameSnapshot = request.approvalManagerNameSnapshot();
+        rental.plannedStartAt = request.plannedStartAt();
+        rental.returnDueAt = request.returnDueAt();
+        rental.receivedAt = request.receivedAt();
+        rental.returnedAt = request.returnedAt();
+        rental.wearingYn = wearingYn;
+        rental.rentalStatusCd = rentalStatusCd;
+        rental.approvalStatusCd = request.approvalStatusCd();
+        rental.remark = request.remark();
+        rental.deletedYn = "N";
+        rental.activeYn = "Y";
 
-        this.createdAt = now;
-        this.updatedAt = now;
-        this.deletedYn = "N";
-        this.activeYn = "Y";
-    }
-
-    public static DeviceRental create(
-            Integer deviceId,
-            Integer userId,
-            Integer centerId,
-            Integer requestManagerId,
-            String requestManagerNameSnapshot,
-            Integer approvalManagerId,
-            String approvalManagerNameSnapshot,
-            LocalDateTime plannedStartAt,
-            LocalDateTime returnDueAt,
-            LocalDateTime receivedAt,
-            LocalDateTime returnedAt,
-            String wearingYn,
-            String rentalStatusCd,
-            String approvalStatusCd,
-            String remark
-    ) {
-        return new DeviceRental(
-                deviceId,
-                userId,
-                centerId,
-                requestManagerId,
-                requestManagerNameSnapshot,
-                approvalManagerId,
-                approvalManagerNameSnapshot,
-                plannedStartAt,
-                returnDueAt,
-                receivedAt,
-                returnedAt,
-                wearingYn,
-                rentalStatusCd,
-                approvalStatusCd,
-                remark
-        );
+        return rental;
     }
 
     public void update(
@@ -172,74 +119,27 @@ public class DeviceRental {
             String approvalStatusCd,
             String remark
     ) {
-        if (deviceId != null) {
-            this.deviceId = deviceId;
-        }
-
-        if (userId != null) {
-            this.userId = userId;
-        }
-
-        if (centerId != null) {
-            this.centerId = centerId;
-        }
-
-        if (requestManagerId != null) {
-            this.requestManagerId = requestManagerId;
-        }
-
-        if (requestManagerNameSnapshot != null) {
-            this.requestManagerNameSnapshot = requestManagerNameSnapshot;
-        }
-
-        if (approvalManagerId != null) {
-            this.approvalManagerId = approvalManagerId;
-        }
-
-        if (approvalManagerNameSnapshot != null) {
-            this.approvalManagerNameSnapshot = approvalManagerNameSnapshot;
-        }
-
-        if (plannedStartAt != null) {
-            this.plannedStartAt = plannedStartAt;
-        }
-
-        if (returnDueAt != null) {
-            this.returnDueAt = returnDueAt;
-        }
-
-        if (receivedAt != null) {
-            this.receivedAt = receivedAt;
-        }
-
-        if (returnedAt != null) {
-            this.returnedAt = returnedAt;
-        }
-
-        if (wearingYn != null) {
-            this.wearingYn = wearingYn;
-        }
-
-        if (rentalStatusCd != null) {
-            this.rentalStatusCd = rentalStatusCd;
-        }
-
-        if (approvalStatusCd != null) {
-            this.approvalStatusCd = approvalStatusCd;
-        }
-
-        if (remark != null) {
-            this.remark = remark;
-        }
-
-        this.updatedAt = LocalDateTime.now();
+        if (deviceId != null) { this.deviceId = deviceId; }
+        if (userId != null) { this.userId = userId; }
+        if (centerId != null) { this.centerId = centerId; }
+        if (requestManagerId != null) { this.requestManagerId = requestManagerId; }
+        if (requestManagerNameSnapshot != null) { this.requestManagerNameSnapshot = requestManagerNameSnapshot; }
+        if (approvalManagerId != null) { this.approvalManagerId = approvalManagerId; }
+        if (approvalManagerNameSnapshot != null) { this.approvalManagerNameSnapshot = approvalManagerNameSnapshot; }
+        if (plannedStartAt != null) { this.plannedStartAt = plannedStartAt; }
+        if (returnDueAt != null) { this.returnDueAt = returnDueAt; }
+        if (receivedAt != null) { this.receivedAt = receivedAt; }
+        if (returnedAt != null) { this.returnedAt = returnedAt; }
+        if (wearingYn != null) { this.wearingYn = wearingYn; }
+        if (rentalStatusCd != null) { this.rentalStatusCd = rentalStatusCd; }
+        if (approvalStatusCd != null) { this.approvalStatusCd = approvalStatusCd; }
+        if (remark != null) { this.remark = remark; }
     }
 
     public void delete() {
+        LocalDateTime now = LocalDateTime.now();
         this.deletedYn = "Y";
         this.activeYn = "N";
-        this.deletedAt = LocalDateTime.now();
-        this.updatedAt = LocalDateTime.now();
+        this.deletedAt = now;
     }
-
 }

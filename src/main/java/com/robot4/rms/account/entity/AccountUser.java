@@ -1,5 +1,6 @@
 package com.robot4.rms.account.entity;
 
+import com.robot4.rms.global.entity.BaseEntity;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -11,7 +12,7 @@ import java.time.LocalDateTime;
 @Table(name = "account_user")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class AccountUser {
+public class AccountUser extends BaseEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -57,12 +58,6 @@ public class AccountUser {
     @Column(name = "remark")
     private String remark;
 
-    @Column(name = "created_at", nullable = false)
-    private LocalDateTime createdAt;
-
-    @Column(name = "updated_at", nullable = false)
-    private LocalDateTime updatedAt;
-
     @Column(name = "deleted_yn", nullable = false, length = 1)
     private String deletedYn;
 
@@ -72,22 +67,18 @@ public class AccountUser {
     @Column(name = "active_yn", nullable = false, length = 1)
     private String activeYn;
 
-    /** 최대 연속 로그인 실패 허용 횟수 */
     public static final int MAX_FAILED_LOGIN_COUNT = 5;
 
     public void updateLastLoginAt() {
         this.lastLoginAt = LocalDateTime.now();
         this.failedLoginCount = 0;
-        this.updatedAt = LocalDateTime.now();
     }
 
-    /** 로그인 실패 시 호출 — 5회 도달 시 계정 자동 잠금 */
     public void incrementFailedLoginCount() {
         this.failedLoginCount = (this.failedLoginCount == null ? 0 : this.failedLoginCount) + 1;
         if (this.failedLoginCount >= MAX_FAILED_LOGIN_COUNT) {
             this.lockedYn = "Y";
         }
-        this.updatedAt = LocalDateTime.now();
     }
 
     public boolean isUsableAccount() {

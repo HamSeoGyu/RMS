@@ -101,22 +101,10 @@ public class RentalService {
         validateCenterExists(request.centerId());
         validateUserExists(request.userId());
 
-        DeviceRental rental = DeviceRental.create(
-                request.deviceId(),
-                request.userId(),
-                request.centerId(),
-                request.requestManagerId(),
-                normalize(request.requestManagerNameSnapshot()),
-                request.approvalManagerId(),
-                normalize(request.approvalManagerNameSnapshot()),
-                request.plannedStartAt(),
-                request.returnDueAt(),
-                request.receivedAt(),
-                request.returnedAt(),
+        DeviceRental rental = DeviceRental.of(
+                request,
                 requireText(request.wearingYn(), "착용 여부는 필수입니다."),
-                requireText(request.rentalStatusCd(), "임대 상태 코드는 필수입니다."),
-                normalize(request.approvalStatusCd()),
-                normalize(request.remark())
+                requireText(request.rentalStatusCd(), "임대 상태 코드는 필수입니다.")
         );
 
         DeviceRental savedRental = deviceRentalRepository.save(rental);

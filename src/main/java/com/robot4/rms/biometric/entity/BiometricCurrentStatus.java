@@ -1,5 +1,7 @@
 package com.robot4.rms.biometric.entity;
 
+import com.robot4.rms.biometric.dto.BiometricStatusReceiveRequest;
+import com.robot4.rms.global.entity.BaseEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
@@ -15,7 +17,7 @@ import java.time.LocalDateTime;
 @Table(name = "biometric_current_status")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class BiometricCurrentStatus {
+public class BiometricCurrentStatus extends BaseEntity {
 
     @Id
     @Column(name = "device_id")
@@ -54,12 +56,6 @@ public class BiometricCurrentStatus {
     @Column(name = "last_received_at", nullable = false)
     private LocalDateTime lastReceivedAt;
 
-    @Column(name = "created_at", nullable = false)
-    private LocalDateTime createdAt;
-
-    @Column(name = "updated_at", nullable = false)
-    private LocalDateTime updatedAt;
-
     @Column(name = "deleted_yn", nullable = false, length = 1)
     private String deletedYn;
 
@@ -69,69 +65,31 @@ public class BiometricCurrentStatus {
     @Column(name = "active_yn", nullable = false, length = 1)
     private String activeYn;
 
-    private BiometricCurrentStatus(
-            Integer deviceId,
-            Long rentalId,
-            Integer userId,
-            Integer batteryLevel,
+    public static BiometricCurrentStatus of(
+            BiometricStatusReceiveRequest request,
             String wearingYn,
-            BigDecimal respRate,
-            Integer heartRate,
-            Integer stepCount,
-            BigDecimal latitude,
-            BigDecimal longitude,
-            String locationAddress,
-            LocalDateTime lastReceivedAt
+            String locationAddress
     ) {
-        LocalDateTime now = LocalDateTime.now();
+        BiometricCurrentStatus status = new BiometricCurrentStatus();
 
-        this.deviceId = deviceId;
-        this.rentalId = rentalId;
-        this.userId = userId;
-        this.batteryLevel = batteryLevel;
-        this.wearingYn = wearingYn;
-        this.respRate = respRate;
-        this.heartRate = heartRate;
-        this.stepCount = stepCount;
-        this.latitude = latitude;
-        this.longitude = longitude;
-        this.locationAddress = locationAddress;
-        this.lastReceivedAt = lastReceivedAt == null ? now : lastReceivedAt;
+        status.deviceId = request.deviceId();
+        status.rentalId = request.rentalId();
+        status.userId = request.userId();
+        status.batteryLevel = request.batteryLevel();
+        status.wearingYn = wearingYn;
+        status.respRate = request.respRate();
+        status.heartRate = request.heartRate();
+        status.stepCount = request.stepCount();
+        status.latitude = request.latitude();
+        status.longitude = request.longitude();
+        status.locationAddress = locationAddress;
+        status.lastReceivedAt = request.lastReceivedAt() == null
+                ? LocalDateTime.now()
+                : request.lastReceivedAt();
+        status.deletedYn = "N";
+        status.activeYn = "Y";
 
-        this.createdAt = now;
-        this.updatedAt = now;
-        this.deletedYn = "N";
-        this.activeYn = "Y";
-    }
-
-    public static BiometricCurrentStatus create(
-            Integer deviceId,
-            Long rentalId,
-            Integer userId,
-            Integer batteryLevel,
-            String wearingYn,
-            BigDecimal respRate,
-            Integer heartRate,
-            Integer stepCount,
-            BigDecimal latitude,
-            BigDecimal longitude,
-            String locationAddress,
-            LocalDateTime lastReceivedAt
-    ) {
-        return new BiometricCurrentStatus(
-                deviceId,
-                rentalId,
-                userId,
-                batteryLevel,
-                wearingYn,
-                respRate,
-                heartRate,
-                stepCount,
-                latitude,
-                longitude,
-                locationAddress,
-                lastReceivedAt
-        );
+        return status;
     }
 
     public void receive(
@@ -147,51 +105,19 @@ public class BiometricCurrentStatus {
             String locationAddress,
             LocalDateTime lastReceivedAt
     ) {
-        if (rentalId != null) {
-            this.rentalId = rentalId;
-        }
-
-        if (userId != null) {
-            this.userId = userId;
-        }
-
-        if (batteryLevel != null) {
-            this.batteryLevel = batteryLevel;
-        }
-
-        if (wearingYn != null) {
-            this.wearingYn = wearingYn;
-        }
-
-        if (respRate != null) {
-            this.respRate = respRate;
-        }
-
-        if (heartRate != null) {
-            this.heartRate = heartRate;
-        }
-
-        if (stepCount != null) {
-            this.stepCount = stepCount;
-        }
-
-        if (latitude != null) {
-            this.latitude = latitude;
-        }
-
-        if (longitude != null) {
-            this.longitude = longitude;
-        }
-
-        if (locationAddress != null) {
-            this.locationAddress = locationAddress;
-        }
-
+        if (rentalId != null) { this.rentalId = rentalId; }
+        if (userId != null) { this.userId = userId; }
+        if (batteryLevel != null) { this.batteryLevel = batteryLevel; }
+        if (wearingYn != null) { this.wearingYn = wearingYn; }
+        if (respRate != null) { this.respRate = respRate; }
+        if (heartRate != null) { this.heartRate = heartRate; }
+        if (stepCount != null) { this.stepCount = stepCount; }
+        if (latitude != null) { this.latitude = latitude; }
+        if (longitude != null) { this.longitude = longitude; }
+        if (locationAddress != null) { this.locationAddress = locationAddress; }
         this.lastReceivedAt = lastReceivedAt == null ? LocalDateTime.now() : lastReceivedAt;
-        this.updatedAt = LocalDateTime.now();
         this.deletedYn = "N";
         this.deletedAt = null;
         this.activeYn = "Y";
     }
-
 }

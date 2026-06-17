@@ -1,5 +1,6 @@
 package com.robot4.rms.asrequest.dto;
 
+import com.robot4.rms.asrequest.repository.AsRequestRow;
 import java.time.LocalDateTime;
 
 public record AsRequestDetailResponse(
@@ -30,4 +31,34 @@ public record AsRequestDetailResponse(
         LocalDateTime createdAt,
         LocalDateTime updatedAt
 ) {
+    public static AsRequestDetailResponse from(AsRequestRow row) {
+        return new AsRequestDetailResponse(
+                row.getAsId(),
+                row.getDeviceId(),
+                row.getDeviceNo(),
+                row.getUserId(),
+                row.getUserName(),
+                row.getCenterId(),
+                row.getCenterName(),
+                row.getCheckManagerId(),
+                row.getCheckManagerNameSnapshot(),
+                row.getRepairManagerId(),
+                row.getRepairManagerNameSnapshot(),
+                row.getRequestTypeCd(),
+                row.getRequestStatusCd(),
+                row.getReceivedAt(),
+                row.getCheckedAt(),
+                row.getPickedUpAt(),
+                row.getCompletedAt(),
+                row.getSentToManagementCompanyAt(),
+                row.getReshippedAt(),
+                row.getSymptom(),
+                row.getRequestDetail(),
+                row.getProcessResultDetail(),
+                row.getRemark(),
+                row.getActiveYn(),
+                row.getCreatedAt(),
+                row.getUpdatedAt()
+        );
+    }
 }

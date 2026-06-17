@@ -1,5 +1,6 @@
 package com.robot4.rms.emergency.dto;
 
+import com.robot4.rms.emergency.repository.EmergencyDetailRow;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
@@ -49,4 +50,37 @@ public record EmergencyDetailResponse(
         LocalDateTime createdAt,
         LocalDateTime updatedAt
 ) {
+    public static EmergencyDetailResponse from(EmergencyDetailRow row) {
+        return new EmergencyDetailResponse(
+                row.getEmergencyLogId(),
+                row.getDeviceId(),
+                row.getDeviceNo(),
+                row.getRentalId(),
+                row.getCenterId(),
+                row.getCenterName(),
+                row.getModelId(),
+                row.getModelName(),
+                row.getModelVersionId(),
+                row.getModelVersion(),
+                row.getUserId(),
+                row.getUserName(),
+                row.getUserPhone(),
+                row.getEmergencyTypeCd(),
+                row.getEmergencyTypeName(),
+                row.getSeverityCd(),
+                row.getSeverityName(),
+                row.getActionStatusCd(),
+                row.getActionStatusName(),
+                row.getRespRateAtEvent(),
+                row.getActionContent(),
+                row.getOccurredAt(),
+                row.getRecentLocationAddress(),
+                row.getRecentLatitude(),
+                row.getRecentLongitude(),
+                row.getLocationUpdatedAt(),
+                row.getRemark(),
+                row.getCreatedAt(),
+                row.getUpdatedAt()
+        );
+    }
 }

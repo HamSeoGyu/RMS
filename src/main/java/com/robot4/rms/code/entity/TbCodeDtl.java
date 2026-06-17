@@ -1,5 +1,6 @@
 package com.robot4.rms.code.entity;
 
+import com.robot4.rms.global.entity.BaseEntity;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -8,10 +9,16 @@ import lombok.NoArgsConstructor;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "tb_code_dtl")
+@Table(
+        name = "tb_code_dtl",
+        uniqueConstraints = @UniqueConstraint(
+                name = "uq_tb_code_dtl",
+                columnNames = {"code_id", "code_value_cd"}
+        )
+)
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class TbCodeDtl {
+public class TbCodeDtl extends BaseEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -36,12 +43,6 @@ public class TbCodeDtl {
     @Column(name = "remark", columnDefinition = "TEXT")
     private String remark;
 
-    @Column(name = "created_at", nullable = false)
-    private LocalDateTime createdAt;
-
-    @Column(name = "updated_at", nullable = false)
-    private LocalDateTime updatedAt;
-
     @Column(name = "deleted_yn", nullable = false, length = 1)
     private String deletedYn;
 
@@ -58,16 +59,12 @@ public class TbCodeDtl {
     ) {
         TbCodeDtl detail = new TbCodeDtl();
 
-        LocalDateTime now = LocalDateTime.now();
-
         detail.codeId = codeId;
         detail.codeValueCd = codeValueCd;
         detail.codeName = codeName;
         detail.sortOrder = sortOrder;
         detail.activeYn = activeYn == null ? "Y" : activeYn;
         detail.remark = remark;
-        detail.createdAt = now;
-        detail.updatedAt = now;
         detail.deletedYn = "N";
 
         return detail;
@@ -94,14 +91,12 @@ public class TbCodeDtl {
         if (remark != null) {
             this.remark = remark;
         }
-
-        this.updatedAt = LocalDateTime.now();
     }
 
     public void delete() {
+        LocalDateTime now = LocalDateTime.now();
         this.deletedYn = "Y";
         this.activeYn = "N";
-        this.deletedAt = LocalDateTime.now();
-        this.updatedAt = LocalDateTime.now();
+        this.deletedAt = now;
     }
 }

@@ -1,5 +1,6 @@
 package com.robot4.rms.auth.entity;
 
+import com.robot4.rms.global.entity.BaseEntity;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -11,7 +12,7 @@ import java.time.LocalDateTime;
 @Table(name = "refresh_token")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class RefreshToken {
+public class RefreshToken extends BaseEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -21,7 +22,7 @@ public class RefreshToken {
     @Column(name = "account_id", nullable = false)
     private Long accountId;
 
-    @Column(name = "refresh_token_value", nullable = false, length = 500)
+    @Column(name = "refresh_token_value", nullable = false, length = 500, unique = true)
     private String refreshTokenValue;
 
     @Column(name = "expires_at", nullable = false)
@@ -42,12 +43,6 @@ public class RefreshToken {
     @Column(name = "user_agent", length = 255)
     private String userAgent;
 
-    @Column(name = "created_at", nullable = false)
-    private LocalDateTime createdAt;
-
-    @Column(name = "updated_at", nullable = false)
-    private LocalDateTime updatedAt;
-
     @Column(name = "deleted_yn", nullable = false, length = 1)
     private String deletedYn;
 
@@ -64,9 +59,8 @@ public class RefreshToken {
             String ipAddress,
             String userAgent
     ) {
-        LocalDateTime now = LocalDateTime.now();
-
         RefreshToken refreshToken = new RefreshToken();
+
         refreshToken.accountId = accountId;
         refreshToken.refreshTokenValue = refreshTokenValue;
         refreshToken.expiresAt = expiresAt;
@@ -75,8 +69,6 @@ public class RefreshToken {
         refreshToken.lastUsedAt = null;
         refreshToken.ipAddress = ipAddress;
         refreshToken.userAgent = userAgent;
-        refreshToken.createdAt = now;
-        refreshToken.updatedAt = now;
         refreshToken.deletedYn = "N";
         refreshToken.deletedAt = null;
         refreshToken.activeYn = "Y";
@@ -86,13 +78,12 @@ public class RefreshToken {
 
     public void markUsed() {
         this.lastUsedAt = LocalDateTime.now();
-        this.updatedAt = LocalDateTime.now();
     }
 
     public void revoke() {
+        LocalDateTime now = LocalDateTime.now();
         this.revokedYn = "Y";
-        this.revokedAt = LocalDateTime.now();
-        this.updatedAt = LocalDateTime.now();
+        this.revokedAt = now;
     }
 
     public boolean isRevoked() {

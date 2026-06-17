@@ -67,13 +67,14 @@ public class StoredFileService {
                 normalizeYnNullable(activeYn),
                 normalize(searchKeyword),
                 pageable
-        ).map(this::toManualFileResponse);
+        ).map(ManualFileResponse::from);
     }
 
     public ManualFileResponse getManualFileDetail(Long manualFileId) {
         StoredFile file = findManualFile(manualFileId);
-        return toManualFileResponse(file);
+        return ManualFileResponse.from(file);
     }
+
 
     @Transactional
     public ManualFileCommandResponse uploadManualFile(
@@ -213,24 +214,6 @@ public class StoredFileService {
             throw new BusinessException(ErrorCode.INVALID_REQUEST,
                     "허용되지 않은 MIME 타입입니다.");
         }
-    }
-
-    private ManualFileResponse toManualFileResponse(StoredFile file) {
-        return new ManualFileResponse(
-                file.getFileId(),
-                file.getFileCategoryCd(),
-                file.getOriginalFileName(),
-                file.getStoredFileName(),
-                file.getFileUuid(),
-                file.getFileExtension(),
-                file.getFilePathKey(),
-                file.getFileRelativePath(),
-                file.getFileSizeBytes(),
-                file.getMimeType(),
-                file.getActiveYn(),
-                file.getCreatedAt(),
-                file.getUpdatedAt()
-        );
     }
 
     public record DownloadFile(

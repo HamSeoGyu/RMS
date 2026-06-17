@@ -1,5 +1,7 @@
 package com.robot4.rms.user.entity;
 
+import com.robot4.rms.global.entity.BaseEntity;
+import com.robot4.rms.user.dto.UserCreateRequest;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -12,7 +14,7 @@ import java.time.LocalDateTime;
 @Table(name = "app_user")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class AppUser {
+public class AppUser extends BaseEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -46,12 +48,6 @@ public class AppUser {
     @Column(name = "remark", columnDefinition = "TEXT")
     private String remark;
 
-    @Column(name = "created_at", nullable = false)
-    private LocalDateTime createdAt;
-
-    @Column(name = "updated_at", nullable = false)
-    private LocalDateTime updatedAt;
-
     @Column(name = "deleted_yn", nullable = false, length = 1)
     private String deletedYn;
 
@@ -61,32 +57,23 @@ public class AppUser {
     @Column(name = "active_yn", nullable = false, length = 1)
     private String activeYn;
 
-    public static AppUser create(
+    public static AppUser of(
+            UserCreateRequest request,
             String userName,
             String userPhone,
-            LocalDate birthDate,
-            String gender,
-            String address,
-            String addressDetail,
-            String zipCode,
-            LocalDateTime joinedAt,
             String remark
     ) {
         AppUser user = new AppUser();
 
-        LocalDateTime now = LocalDateTime.now();
-
         user.userName = userName;
         user.userPhone = userPhone;
-        user.birthDate = birthDate;
-        user.gender = gender;
-        user.address = address;
-        user.addressDetail = addressDetail;
-        user.zipCode = zipCode;
-        user.joinedAt = joinedAt == null ? now : joinedAt;
+        user.birthDate = request.birthDate();
+        user.gender = request.gender();
+        user.address = request.address();
+        user.addressDetail = request.addressDetail();
+        user.zipCode = request.zipCode();
+        user.joinedAt = request.joinedAt() == null ? LocalDateTime.now() : request.joinedAt();
         user.remark = remark;
-        user.createdAt = now;
-        user.updatedAt = now;
         user.deletedYn = "N";
         user.activeYn = "Y";
 
@@ -104,55 +91,25 @@ public class AppUser {
             LocalDateTime joinedAt,
             String remark
     ) {
-        if (userName != null) {
-            this.userName = userName;
-        }
-
-        if (userPhone != null) {
-            this.userPhone = userPhone;
-        }
-
-        if (birthDate != null) {
-            this.birthDate = birthDate;
-        }
-
-        if (gender != null) {
-            this.gender = gender;
-        }
-
-        if (address != null) {
-            this.address = address;
-        }
-
-        if (addressDetail != null) {
-            this.addressDetail = addressDetail;
-        }
-
-        if (zipCode != null) {
-            this.zipCode = zipCode;
-        }
-
-        if (joinedAt != null) {
-            this.joinedAt = joinedAt;
-        }
-
-        if (remark != null) {
-            this.remark = remark;
-        }
-
-        this.updatedAt = LocalDateTime.now();
+        if (userName != null) { this.userName = userName; }
+        if (userPhone != null) { this.userPhone = userPhone; }
+        if (birthDate != null) { this.birthDate = birthDate; }
+        if (gender != null) { this.gender = gender; }
+        if (address != null) { this.address = address; }
+        if (addressDetail != null) { this.addressDetail = addressDetail; }
+        if (zipCode != null) { this.zipCode = zipCode; }
+        if (joinedAt != null) { this.joinedAt = joinedAt; }
+        if (remark != null) { this.remark = remark; }
     }
 
     public void updateActivation(String activeYn) {
         this.activeYn = activeYn;
-        this.updatedAt = LocalDateTime.now();
     }
 
     public void delete() {
+        LocalDateTime now = LocalDateTime.now();
         this.deletedYn = "Y";
         this.activeYn = "N";
-        this.deletedAt = LocalDateTime.now();
-        this.updatedAt = LocalDateTime.now();
+        this.deletedAt = now;
     }
-
 }

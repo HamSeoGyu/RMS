@@ -65,22 +65,12 @@ public class AsRequestService {
         referenceValidator.validateUserExists(request.userId());
         referenceValidator.validateCenterExists(request.centerId());
 
-        AsRequest asRequest = AsRequest.create(
-                request.deviceId(),
-                request.userId(),
-                request.centerId(),
-                request.checkManagerId(),
-                normalize(request.checkManagerNameSnapshot()),
-                request.repairManagerId(),
-                normalize(request.repairManagerNameSnapshot()),
+        AsRequest asRequest = AsRequest.of(
+                request,
                 normalize(request.requestTypeCd()),
                 normalize(request.requestStatusCd()),
-                request.receivedAt(),
-                request.checkedAt(),
-                request.pickedUpAt(),
-                request.completedAt(),
-                request.sentToManagementCompanyAt(),
-                request.reshippedAt(),
+                normalize(request.checkManagerNameSnapshot()),
+                normalize(request.repairManagerNameSnapshot()),
                 normalize(request.symptom()),
                 normalize(request.requestDetail()),
                 normalize(request.processResultDetail()),

@@ -188,16 +188,7 @@ public class BiometricService {
             );
         }
 
-        BiometricLog biometricLog = BiometricLog.create(
-                request.deviceId(),
-                request.rentalId(),
-                request.userId(),
-                request.logDate(),
-                request.dailyUsageMins(),
-                request.avgRespRate(),
-                request.dailySteps(),
-                normalize(request.remark())
-        );
+        BiometricLog biometricLog = BiometricLog.of(request, normalize(request.remark()));
 
         BiometricLog savedLog = biometricRepository.save(biometricLog);
 
@@ -311,19 +302,10 @@ public class BiometricService {
                     request.lastReceivedAt()
             );
         } else {
-            currentStatus = BiometricCurrentStatus.create(
-                    request.deviceId(),
-                    request.rentalId(),
-                    request.userId(),
-                    request.batteryLevel(),
+            currentStatus = BiometricCurrentStatus.of(
+                    request,
                     finalWearingYn,
-                    request.respRate(),
-                    request.heartRate(),
-                    request.stepCount(),
-                    request.latitude(),
-                    request.longitude(),
-                    normalize(request.locationAddress()),
-                    request.lastReceivedAt()
+                    normalize(request.locationAddress())
             );
         }
 
@@ -341,15 +323,13 @@ public class BiometricService {
                 request.deviceId(),
                 request.userId(),
                 logDate
-        ).orElseGet(() -> BiometricLog.create(
+        ).orElseGet(() -> BiometricLog.ofAuto(
                 request.deviceId(),
                 request.rentalId(),
                 request.userId(),
                 logDate,
-                0,
                 request.respRate(),
-                request.stepCount() == null ? 0 : request.stepCount(),
-                "생체 현재상태 수신으로 자동 생성"
+                request.stepCount()
         ));
 
         biometricLog.applyReceivedStatus(

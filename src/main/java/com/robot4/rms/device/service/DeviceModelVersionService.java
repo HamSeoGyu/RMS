@@ -11,6 +11,7 @@ import com.robot4.rms.device.repository.DeviceModelVersionRepository;
 import com.robot4.rms.global.exception.BusinessException;
 import com.robot4.rms.global.exception.ErrorCode;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -74,9 +75,13 @@ public class DeviceModelVersionService {
                 normalize(request.remark())
         );
 
-        DeviceModelVersion savedVersion = deviceModelVersionRepository.save(version);
-
-        return new DeviceModelVersionCommandResponse(savedVersion.getModelVersionId());
+        try {
+            DeviceModelVersion savedVersion = deviceModelVersionRepository.save(version);
+            return new DeviceModelVersionCommandResponse(savedVersion.getModelVersionId());
+        } catch (DataIntegrityViolationException e) {
+            throw new BusinessException(ErrorCode.DEVICE_MODEL_VERSION_DUPLICATED,
+                    "동시 요청으로 인한 중복입니다. modelId=" + request.modelId() + ", modelVersion=" + modelVersion);
+        }
     }
 
     @Transactional
@@ -131,5 +136,4 @@ public class DeviceModelVersionService {
 
         version.delete();
     }
-
 }

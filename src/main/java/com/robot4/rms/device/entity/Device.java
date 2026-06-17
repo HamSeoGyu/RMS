@@ -1,6 +1,8 @@
 package com.robot4.rms.device.entity;
 
 import com.robot4.rms.center.entity.Center;
+import com.robot4.rms.device.dto.DeviceCreateRequest;
+import com.robot4.rms.global.entity.BaseEntity;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -13,7 +15,7 @@ import java.util.Objects;
 @Table(name = "device")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class Device {
+public class Device extends BaseEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -34,7 +36,7 @@ public class Device {
     @Column(name = "shipment_status_cd", length = 30)
     private String shipmentStatusCd;
 
-    @Column(name = "device_no", nullable = false, length = 100)
+    @Column(name = "device_no", nullable = false, length = 100, unique = true)
     private String deviceNo;
 
     @Column(name = "device_status_cd", nullable = false, length = 30)
@@ -76,12 +78,6 @@ public class Device {
     @Column(name = "remark", columnDefinition = "TEXT")
     private String remark;
 
-    @Column(name = "created_at", nullable = false)
-    private LocalDateTime createdAt;
-
-    @Column(name = "updated_at", nullable = false)
-    private LocalDateTime updatedAt;
-
     @Column(name = "deleted_yn", nullable = false, length = 1)
     private String deletedYn;
 
@@ -91,71 +87,33 @@ public class Device {
     @Column(name = "active_yn", nullable = false, length = 1)
     private String activeYn;
 
-    private Device(
+    public static Device of(
+            DeviceCreateRequest request,
             DeviceModelVersion modelVersion,
             Center center,
             String deviceNo,
             String deviceStatusCd,
-            String rentalAvailabilityCd,
-            Integer batteryLevel,
-            LocalDateTime warehousedAt,
-            String remark,
-            LocalDateTime sentToCenterAt,
-            String shipmentStatusCd,
-            LocalDateTime replacedAt,
-            String replacementReason
+            String rentalAvailabilityCd
     ) {
-        LocalDateTime now = LocalDateTime.now();
+        Device device = new Device();
 
-        this.modelVersion = modelVersion;
-        this.center = center;
-        this.deviceNo = deviceNo;
-        this.deviceStatusCd = deviceStatusCd;
-        this.rentalAvailabilityCd = rentalAvailabilityCd;
-        this.batteryLevel = batteryLevel;
-        this.warehousedAt = warehousedAt;
-        this.remark = remark;
+        device.modelVersion = modelVersion;
+        device.center = center;
+        device.deviceNo = deviceNo;
+        device.deviceStatusCd = deviceStatusCd;
+        device.rentalAvailabilityCd = rentalAvailabilityCd;
+        device.batteryLevel = request.batteryLevel();
+        device.warehousedAt = request.warehousedAt();
+        device.remark = request.remark();
+        device.sentToCenterAt = request.sentToCenterAt();
+        device.shipmentStatusCd = request.shipmentStatusCd();
+        device.replacedAt = request.replacedAt();
+        device.replacementReason = request.replacementReason();
+        device.statusUpdatedAt = LocalDateTime.now();
+        device.deletedYn = "N";
+        device.activeYn = "Y";
 
-        this.sentToCenterAt = sentToCenterAt;
-        this.shipmentStatusCd = shipmentStatusCd;
-        this.replacedAt = replacedAt;
-        this.replacementReason = replacementReason;
-
-        this.statusUpdatedAt = now;
-        this.createdAt = now;
-        this.updatedAt = now;
-        this.deletedYn = "N";
-        this.activeYn = "Y";
-    }
-
-    public static Device create(
-            DeviceModelVersion modelVersion,
-            Center center,
-            String deviceNo,
-            String deviceStatusCd,
-            String rentalAvailabilityCd,
-            Integer batteryLevel,
-            LocalDateTime warehousedAt,
-            String remark,
-            LocalDateTime sentToCenterAt,
-            String shipmentStatusCd,
-            LocalDateTime replacedAt,
-            String replacementReason
-    ) {
-        return new Device(
-                modelVersion,
-                center,
-                deviceNo,
-                deviceStatusCd,
-                rentalAvailabilityCd,
-                batteryLevel,
-                warehousedAt,
-                remark,
-                sentToCenterAt,
-                shipmentStatusCd,
-                replacedAt,
-                replacementReason
-        );
+        return device;
     }
 
     public void update(
@@ -234,16 +192,14 @@ public class Device {
         if (statusChanged) {
             this.statusUpdatedAt = LocalDateTime.now();
         }
-
-        this.updatedAt = LocalDateTime.now();
     }
 
     public void delete() {
+        LocalDateTime now = LocalDateTime.now();
         this.deletedYn = "Y";
         this.activeYn = "N";
-        this.deletedAt = LocalDateTime.now();
-        this.updatedAt = LocalDateTime.now();
-        this.statusUpdatedAt = LocalDateTime.now();
+        this.deletedAt = now;
+        this.statusUpdatedAt = now;
     }
 
     public void applyRentalStatus(String rentalStatusCd, LocalDateTime receivedAt) {
@@ -274,7 +230,6 @@ public class Device {
         }
 
         this.statusUpdatedAt = LocalDateTime.now();
-        this.updatedAt = LocalDateTime.now();
     }
 
     public void markRentalAvailable() {
@@ -286,7 +241,5 @@ public class Device {
             this.rentalAvailabilityCd = newRentalAvailabilityCd;
             this.statusUpdatedAt = LocalDateTime.now();
         }
-
-        this.updatedAt = LocalDateTime.now();
     }
 }

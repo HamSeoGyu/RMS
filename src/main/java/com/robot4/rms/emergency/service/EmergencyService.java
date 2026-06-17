@@ -270,15 +270,11 @@ public class EmergencyService {
                 request.userId()
         );
 
-        EmergencyLog emergencyLog = EmergencyLog.create(
-                request.deviceId(),
-                request.rentalId(),
-                request.userId(),
-                request.occurredAt(),
+        EmergencyLog emergencyLog = EmergencyLog.of(
+                request,
                 requireText(request.emergencyTypeCd(), "응급 유형 코드는 필수입니다."),
                 normalize(request.severityCd()),
                 normalize(request.actionStatusCd()),
-                request.respRateAtEvent(),
                 normalize(request.actionContent()),
                 normalize(request.remark())
         );
@@ -374,15 +370,12 @@ public class EmergencyService {
             actionStatusCd = "RECEIVED";
         }
 
-        EmergencyLog emergencyLog = EmergencyLog.create(
-                request.deviceId(),
-                request.rentalId(),
-                request.userId(),
+        EmergencyLog emergencyLog = EmergencyLog.ofReceive(
+                request,
                 occurredAt,
                 requireText(request.emergencyTypeCd(), "응급 유형 코드는 필수입니다."),
-                normalize(request.severityCd()),
                 actionStatusCd,
-                request.respRateAtEvent(),
+                normalize(request.severityCd()),
                 normalize(request.actionContent()),
                 normalize(request.remark())
         );

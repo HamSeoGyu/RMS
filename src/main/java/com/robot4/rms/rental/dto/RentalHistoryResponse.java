@@ -1,5 +1,6 @@
 package com.robot4.rms.rental.dto;
 
+import com.robot4.rms.rental.repository.RentalHistoryRow;
 import java.time.LocalDateTime;
 
 public record RentalHistoryResponse(
@@ -21,4 +22,25 @@ public record RentalHistoryResponse(
         Integer batteryLevel,
         LocalDateTime returnedAt
 ) {
+    public static RentalHistoryResponse from(RentalHistoryRow row) {
+        return new RentalHistoryResponse(
+                row.getRentalId(),
+                row.getRentalStatusCd(),
+                row.getApprovalStatusCd(),
+                row.getCenterId(),
+                row.getCenterName(),
+                row.getUserId(),
+                row.getUserName(),
+                row.getPlannedStartAt(),
+                row.getReturnDueAt(),
+                row.getReceivedAt(),
+                row.getWearingYn(),
+                row.getDeviceId(),
+                row.getDeviceNo(),
+                row.getModelId(),
+                row.getModelName(),
+                row.getBatteryLevel(),
+                row.getReturnedAt()
+        );
+    }
 }

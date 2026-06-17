@@ -41,15 +41,10 @@ public class UserService {
 
     @Transactional
     public UserCommandResponse createUser(UserCreateRequest request) {
-        AppUser user = AppUser.create(
+        AppUser user = AppUser.of(
+                request,
                 requireText(request.userName(), "사용자명은 필수입니다."),
                 requireText(request.userPhone(), "사용자 연락처는 필수입니다."),
-                request.birthDate(),
-                normalize(request.gender()),
-                normalize(request.address()),
-                normalize(request.addressDetail()),
-                normalize(request.zipCode()),
-                request.joinedAt(),
                 normalize(request.remark())
         );
 

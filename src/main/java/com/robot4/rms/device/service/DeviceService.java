@@ -7,6 +7,7 @@ import com.robot4.rms.center.entity.Center;
 import com.robot4.rms.center.repository.CenterRepository;
 import com.robot4.rms.device.dto.*;
 import com.robot4.rms.device.entity.Device;
+import com.robot4.rms.device.dto.DeviceCreateRequest;
 import com.robot4.rms.device.entity.DeviceModelVersion;
 import com.robot4.rms.device.repository.*;
 import com.robot4.rms.global.exception.BusinessException;
@@ -19,6 +20,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
+
+import org.springframework.dao.DataIntegrityViolationException;
 
 import static com.robot4.rms.global.util.TextUtils.normalize;
 import static com.robot4.rms.global.util.TextUtils.requireText;
@@ -121,24 +124,21 @@ public class DeviceService {
         DeviceModelVersion modelVersion = deviceModelVersionRepository.findActiveById(request.modelVersionId())
                 .orElseThrow(() -> new BusinessException(ErrorCode.DEVICE_MODEL_VERSION_NOT_FOUND, "modelVersionId=" + request.modelVersionId()));
 
-        Device device = Device.create(
+        Device device = Device.of(
+                request,
                 modelVersion,
                 center,
                 deviceNo,
                 requireText(request.deviceStatusCd(), "디바이스 상태 코드는 필수입니다."),
-                requireText(request.rentalAvailabilityCd(), "임대 가능 상태 코드는 필수입니다."),
-                request.batteryLevel(),
-                request.warehousedAt(),
-                normalize(request.remark()),
-                request.sentToCenterAt(),
-                normalize(request.shipmentStatusCd()),
-                request.replacedAt(),
-                normalize(request.replacementReason())
+                requireText(request.rentalAvailabilityCd(), "임대 가능 상태 코드는 필수입니다.")
         );
 
-        Device savedDevice = deviceRepository.save(device);
-
-        return new DeviceCommandResponse(savedDevice.getDeviceId());
+        try {
+            Device savedDevice = deviceRepository.save(device);
+            return new DeviceCommandResponse(savedDevice.getDeviceId());
+        } catch (DataIntegrityViolationException e) {
+            throw new BusinessException(ErrorCode.DEVICE_NO_DUPLICATED, "동시 요청으로 인한 중복입니다. deviceNo=" + deviceNo);
+        }
     }
 
     @Transactional

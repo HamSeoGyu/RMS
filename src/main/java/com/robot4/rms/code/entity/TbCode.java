@@ -1,5 +1,6 @@
 package com.robot4.rms.code.entity;
 
+import com.robot4.rms.global.entity.BaseEntity;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -11,14 +12,14 @@ import java.time.LocalDateTime;
 @Table(name = "tb_code")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class TbCode {
+public class TbCode extends BaseEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "code_id")
     private Integer codeId;
 
-    @Column(name = "code_group_cd", nullable = false, length = 50)
+    @Column(name = "code_group_cd", nullable = false, length = 50, unique = true)
     private String codeGroupCd;
 
     @Column(name = "code_group_name", nullable = false, length = 100)
@@ -29,12 +30,6 @@ public class TbCode {
 
     @Column(name = "remark", columnDefinition = "TEXT")
     private String remark;
-
-    @Column(name = "created_at", nullable = false)
-    private LocalDateTime createdAt;
-
-    @Column(name = "updated_at", nullable = false)
-    private LocalDateTime updatedAt;
 
     @Column(name = "deleted_yn", nullable = false, length = 1)
     private String deletedYn;
@@ -50,14 +45,10 @@ public class TbCode {
     ) {
         TbCode code = new TbCode();
 
-        LocalDateTime now = LocalDateTime.now();
-
         code.codeGroupCd = codeGroupCd;
         code.codeGroupName = codeGroupName;
         code.activeYn = activeYn == null ? "Y" : activeYn;
         code.remark = remark;
-        code.createdAt = now;
-        code.updatedAt = now;
         code.deletedYn = "N";
 
         return code;
@@ -79,14 +70,12 @@ public class TbCode {
         if (remark != null) {
             this.remark = remark;
         }
-
-        this.updatedAt = LocalDateTime.now();
     }
 
     public void delete() {
+        LocalDateTime now = LocalDateTime.now();
         this.deletedYn = "Y";
         this.activeYn = "N";
-        this.deletedAt = LocalDateTime.now();
-        this.updatedAt = LocalDateTime.now();
+        this.deletedAt = now;
     }
 }

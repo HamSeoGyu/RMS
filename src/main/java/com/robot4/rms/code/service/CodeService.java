@@ -30,7 +30,7 @@ public class CodeService {
     public List<CodeGroupResponse> getCodeGroups() {
         return codeRepository.findCodeGroups()
                 .stream()
-                .map(this::toCodeGroupResponse)
+                .map(CodeGroupResponse::from)
                 .toList();
     }
 
@@ -45,7 +45,7 @@ public class CodeService {
 
         return codeDetailRepository.findCodeDetails(normalizedCodeGroupCd)
                 .stream()
-                .map(this::toCodeDetailResponse)
+                .map(CodeDetailResponse::from)
                 .toList();
     }
 
@@ -158,28 +158,6 @@ public class CodeService {
                 .orElseThrow(() -> new BusinessException(ErrorCode.CODE_DETAIL_NOT_FOUND, "codeDtlId=" + codeDtlId));
 
         codeDetail.delete();
-    }
-
-    private CodeGroupResponse toCodeGroupResponse(CodeGroupRow row) {
-        return new CodeGroupResponse(
-                row.getCodeId(),
-                row.getCodeGroupCd(),
-                row.getCodeGroupName(),
-                row.getRemark()
-        );
-    }
-
-    private CodeDetailResponse toCodeDetailResponse(CodeDetailRow row) {
-        return new CodeDetailResponse(
-                row.getCodeDtlId(),
-                row.getCodeId(),
-                row.getCodeGroupCd(),
-                row.getCodeGroupName(),
-                row.getCodeValueCd(),
-                row.getCodeName(),
-                row.getSortOrder(),
-                row.getRemark()
-        );
     }
 
 }

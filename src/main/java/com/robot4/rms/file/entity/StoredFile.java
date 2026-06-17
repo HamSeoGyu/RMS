@@ -1,5 +1,6 @@
 package com.robot4.rms.file.entity;
 
+import com.robot4.rms.global.entity.BaseEntity;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -11,7 +12,7 @@ import java.time.LocalDateTime;
 @Table(name = "file")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class StoredFile {
+public class StoredFile extends BaseEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -45,12 +46,6 @@ public class StoredFile {
     @Column(name = "mime_type", length = 100)
     private String mimeType;
 
-    @Column(name = "created_at", nullable = false)
-    private LocalDateTime createdAt;
-
-    @Column(name = "updated_at", nullable = false)
-    private LocalDateTime updatedAt;
-
     @Column(name = "deleted_yn", nullable = false, length = 1)
     private String deletedYn;
 
@@ -74,8 +69,6 @@ public class StoredFile {
     ) {
         StoredFile file = new StoredFile();
 
-        LocalDateTime now = LocalDateTime.now();
-
         file.fileCategoryCd = fileCategoryCd;
         file.originalFileName = originalFileName;
         file.storedFileName = storedFileName;
@@ -85,8 +78,6 @@ public class StoredFile {
         file.fileRelativePath = fileRelativePath;
         file.fileSizeBytes = fileSizeBytes;
         file.mimeType = mimeType;
-        file.createdAt = now;
-        file.updatedAt = now;
         file.deletedYn = "N";
         file.activeYn = activeYn == null ? "Y" : activeYn;
 
@@ -104,14 +95,12 @@ public class StoredFile {
         if (activeYn != null) {
             this.activeYn = activeYn;
         }
-
-        this.updatedAt = LocalDateTime.now();
     }
 
     public void delete() {
+        LocalDateTime now = LocalDateTime.now();
         this.deletedYn = "Y";
         this.activeYn = "N";
-        this.deletedAt = LocalDateTime.now();
-        this.updatedAt = LocalDateTime.now();
+        this.deletedAt = now;
     }
 }
