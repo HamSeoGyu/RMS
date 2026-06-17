@@ -7,5 +7,6 @@ public record ManagementCompanyManagerCreateRequest(
         String managerPhone,
         String managerEmail,
         Integer sortOrder,
+        String activeYn,
         String remark
 ) {}

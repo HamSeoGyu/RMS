@@ -8,5 +8,6 @@ public record RentalCompanyCreateRequest(
         String address,
         String addressDetail,
         String zipCode,
+        String activeYn,
         String remark
 ) {}

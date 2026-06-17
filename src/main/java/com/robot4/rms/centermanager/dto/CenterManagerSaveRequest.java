@@ -1,11 +1,12 @@
 package com.robot4.rms.centermanager.dto;
 
-public record CenterManagerCreateRequest(
+public record CenterManagerSaveRequest(
         Integer centerId,
         String managerName,
         String managerRole,
         String managerPhone,
         String managerEmail,
         Integer sortOrder,
+        String activeYn,
         String remark
 ) {}

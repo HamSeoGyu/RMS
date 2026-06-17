@@ -9,6 +9,7 @@ import java.time.LocalDateTime;
 @Entity
 @Table(name = "center_manager")
 @Getter
+@Setter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor
 @Builder
@@ -20,7 +21,7 @@ public class CenterManager {
     private Integer managerId;
 
     @Column(name = "center_id", nullable = false)
-    private Integer centerId; // 외래키: 특정 센터에 소속됨
+    private Integer centerId;
 
     @Column(name = "manager_name", length = 50, nullable = false)
     private String managerName;
@@ -52,26 +53,10 @@ public class CenterManager {
     @Builder.Default
     private String deletedYn = "N";
 
+    @Column(name = "deleted_at")
+    private LocalDateTime deletedAt;
+
     @Column(name = "active_yn", length = 1)
     @Builder.Default
     private String activeYn = "Y";
-
-    public void updateInfo(String managerName, String managerRole, String managerPhone,
-                           String managerEmail, Integer sortOrder, String remark) {
-        if (managerName != null) this.managerName = managerName;
-        if (managerRole != null) this.managerRole = managerRole;
-        if (managerPhone != null) this.managerPhone = managerPhone;
-        if (managerEmail != null) this.managerEmail = managerEmail;
-        if (sortOrder != null) this.sortOrder = sortOrder;
-        if (remark != null) this.remark = remark;
-    }
-
-    public void markAsDeleted() {
-        this.deletedYn = "Y";
-        this.activeYn = "N";
-    }
-
-    public void updateActivation(String activeYn) {
-        this.activeYn = activeYn;
-    }
 }

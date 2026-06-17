@@ -4,12 +4,12 @@ import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
-
 import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "management_company")
 @Getter
+@Setter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor
 @Builder
@@ -59,28 +59,4 @@ public class ManagementCompany {
     @Column(name = "active_yn", length = 1)
     @Builder.Default
     private String activeYn = "Y";
-
-    // 정보 수정 로직
-    public void updateInfo(String companyName, String businessRegistrationNo, String representativePhone,
-                           String address, String addressDetail, String zipCode, String remark) {
-        if (companyName != null) this.companyName = companyName;
-        if (businessRegistrationNo != null) this.businessRegistrationNo = businessRegistrationNo;
-        if (representativePhone != null) this.representativePhone = representativePhone;
-        if (address != null) this.address = address;
-        if (addressDetail != null) this.addressDetail = addressDetail;
-        if (zipCode != null) this.zipCode = zipCode;
-        if (remark != null) this.remark = remark;
-    }
-
-    // 논리 삭제 로직
-    public void markAsDeleted() {
-        this.deletedYn = "Y";
-        this.activeYn = "N";
-        this.deletedAt = LocalDateTime.now();
-    }
-
-    // 활성 상태 변경 로직 (아까 에러 났던 부분 방지!)
-    public void updateActivation(String activeYn) {
-        this.activeYn = activeYn;
-    }
 }

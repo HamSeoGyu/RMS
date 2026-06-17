@@ -4,12 +4,12 @@ import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
-
 import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "rental_company")
 @Getter
+@Setter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor
 @Builder
@@ -21,7 +21,7 @@ public class RentalCompany {
     private Integer rentalCompanyId;
 
     @Column(name = "management_company_id", nullable = false)
-    private Integer managementCompanyId; // 관리업체 ID (외래키 역할)
+    private Integer managementCompanyId;
 
     @Column(name = "company_name", length = 100, nullable = false)
     private String companyName;
@@ -62,28 +62,4 @@ public class RentalCompany {
     @Column(name = "active_yn", length = 1)
     @Builder.Default
     private String activeYn = "Y";
-
-    // 정보 수정 로직
-    public void updateInfo(String companyName, String businessRegistrationNo, String representativePhone,
-                           String address, String addressDetail, String zipCode, String remark) {
-        if (companyName != null) this.companyName = companyName;
-        if (businessRegistrationNo != null) this.businessRegistrationNo = businessRegistrationNo;
-        if (representativePhone != null) this.representativePhone = representativePhone;
-        if (address != null) this.address = address;
-        if (addressDetail != null) this.addressDetail = addressDetail;
-        if (zipCode != null) this.zipCode = zipCode;
-        if (remark != null) this.remark = remark;
-    }
-
-    // 논리 삭제 로직
-    public void markAsDeleted() {
-        this.deletedYn = "Y";
-        this.activeYn = "N";
-        this.deletedAt = LocalDateTime.now();
-    }
-
-    // 활성 상태 변경 로직
-    public void updateActivation(String activeYn) {
-        this.activeYn = activeYn;
-    }
 }

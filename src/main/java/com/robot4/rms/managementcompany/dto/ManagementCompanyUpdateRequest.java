@@ -7,5 +7,6 @@ public record ManagementCompanyUpdateRequest(
         String address,
         String addressDetail,
         String zipCode,
+        String activeYn,
         String remark
 ) {}

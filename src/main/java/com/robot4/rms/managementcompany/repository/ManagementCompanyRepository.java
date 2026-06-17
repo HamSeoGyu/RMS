@@ -14,9 +14,9 @@ public interface ManagementCompanyRepository extends JpaRepository<ManagementCom
 
     Optional<ManagementCompany> findByManagementCompanyIdAndDeletedYn(Integer id, String deletedYn);
 
-    @Query("SELECT c FROM ManagementCompany c WHERE c.deletedYn = 'N' " +
-            "AND (:#{#request.activeYn} IS NULL OR c.activeYn = :#{#request.activeYn}) " +
-            "AND (:#{#request.searchKeyword} IS NULL OR c.companyName LIKE %:#{#request.searchKeyword}%) " +
-            "ORDER BY c.createdAt DESC")
+    @Query("SELECT m FROM ManagementCompany m WHERE m.deletedYn = 'N' " +
+            "AND (:#{#request.activeYn} IS NULL OR m.activeYn = :#{#request.activeYn}) " +
+            "AND (:#{#request.searchKeyword} IS NULL OR m.companyName LIKE %:#{#request.searchKeyword}%) " +
+            "ORDER BY m.createdAt DESC")
     Page<ManagementCompany> search(@Param("request") ManagementCompanySearchRequest request, Pageable pageable);
 }

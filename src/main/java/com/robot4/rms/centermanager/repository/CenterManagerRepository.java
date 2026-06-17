@@ -12,12 +12,12 @@ import java.util.Optional;
 
 public interface CenterManagerRepository extends JpaRepository<CenterManager, Integer> {
 
-    Optional<CenterManager> findByManagerIdAndDeletedYn(Integer managerId, String deletedYn);
+    Optional<CenterManager> findByManagerIdAndDeletedYn(Integer id, String deletedYn);
 
     @Query("SELECT m FROM CenterManager m WHERE m.deletedYn = 'N' " +
             "AND (:#{#request.centerId} IS NULL OR m.centerId = :#{#request.centerId}) " +
             "AND (:#{#request.activeYn} IS NULL OR m.activeYn = :#{#request.activeYn}) " +
             "AND (:#{#request.searchKeyword} IS NULL OR m.managerName LIKE %:#{#request.searchKeyword}%) " +
             "ORDER BY m.sortOrder ASC, m.createdAt DESC")
-    Page<CenterManager> findManagersByCondition(@Param("request") CenterManagerSearchRequest request, Pageable pageable);
+    Page<CenterManager> search(@Param("request") CenterManagerSearchRequest request, Pageable pageable);
 }
