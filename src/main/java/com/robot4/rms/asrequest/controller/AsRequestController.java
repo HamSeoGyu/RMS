@@ -21,6 +21,8 @@ import java.util.List;
 import org.springframework.security.access.prepost.PreAuthorize;
 
 import static com.robot4.rms.global.security.RoleExpressions.ADMIN_OR_MANAGEMENT_OR_CENTER;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 @RestController
 @RequestMapping("/api/device/as")
 @RequiredArgsConstructor
@@ -53,10 +55,11 @@ public class AsRequestController {
 
     @PreAuthorize(ADMIN_OR_MANAGEMENT_OR_CENTER)
     @PostMapping
-    public ApiResponse<AsRequestCommandResponse> createAsRequest(
+    public ResponseEntity<ApiResponse<AsRequestCommandResponse>> createAsRequest(
             @Valid @RequestBody AsRequestCreateRequest request
     ) {
-        return ApiResponse.ok(asRequestService.createAsRequest(request));
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(ApiResponse.ok(asRequestService.createAsRequest(request)));
     }
 
     @PreAuthorize(ADMIN_OR_MANAGEMENT_OR_CENTER)

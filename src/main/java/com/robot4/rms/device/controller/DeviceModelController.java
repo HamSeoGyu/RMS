@@ -17,7 +17,8 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.security.access.prepost.PreAuthorize;
 
 import static com.robot4.rms.global.security.RoleExpressions.ADMIN_OR_MANAGEMENT;
-
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 @RestController
 @RequestMapping("/api/device/models")
 @RequiredArgsConstructor
@@ -45,10 +46,11 @@ public class DeviceModelController {
 
     @PreAuthorize(ADMIN_OR_MANAGEMENT)
     @PostMapping
-    public ApiResponse<DeviceModelCommandResponse> createDeviceModel(
+    public ResponseEntity<ApiResponse<DeviceModelCommandResponse>> createDeviceModel(
             @Valid @RequestBody DeviceModelCreateRequest request
     ) {
-        return ApiResponse.ok(deviceModelService.createDeviceModel(request));
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(ApiResponse.ok(deviceModelService.createDeviceModel(request)));
     }
 
     @PreAuthorize(ADMIN_OR_MANAGEMENT)

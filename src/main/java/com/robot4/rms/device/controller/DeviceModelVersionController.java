@@ -16,6 +16,8 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.security.access.prepost.PreAuthorize;
 
 import static com.robot4.rms.global.security.RoleExpressions.ADMIN_OR_MANAGEMENT;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 @RestController
 @RequestMapping("/api/device/model-versions")
 @RequiredArgsConstructor
@@ -44,10 +46,11 @@ public class DeviceModelVersionController {
 
     @PreAuthorize(ADMIN_OR_MANAGEMENT)
     @PostMapping
-    public ApiResponse<DeviceModelVersionCommandResponse> createDeviceModelVersion(
+    public ResponseEntity<ApiResponse<DeviceModelVersionCommandResponse>> createDeviceModelVersion(
             @Valid @RequestBody DeviceModelVersionCreateRequest request
     ) {
-        return ApiResponse.ok(deviceModelVersionService.createDeviceModelVersion(request));
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(ApiResponse.ok(deviceModelVersionService.createDeviceModelVersion(request)));
     }
 
     @PreAuthorize(ADMIN_OR_MANAGEMENT)

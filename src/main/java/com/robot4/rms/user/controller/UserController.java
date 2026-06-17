@@ -13,6 +13,8 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.security.access.prepost.PreAuthorize;
 
 import static com.robot4.rms.global.security.RoleExpressions.ADMIN_OR_MANAGEMENT_OR_CENTER;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 @RestController
 @RequestMapping("/api/users")
 @RequiredArgsConstructor
@@ -44,12 +46,12 @@ public class UserController {
 
     @PreAuthorize(ADMIN_OR_MANAGEMENT_OR_CENTER)
     @PostMapping
-    public ApiResponse<UserCommandResponse> createUser(
+    public ResponseEntity<ApiResponse<UserCommandResponse>> createUser(
             @Valid @RequestBody UserCreateRequest request
     ) {
-        return ApiResponse.ok(userService.createUser(request));
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(ApiResponse.ok(userService.createUser(request)));
     }
-
     @PreAuthorize(ADMIN_OR_MANAGEMENT_OR_CENTER)
     @PatchMapping("/{userId}")
     public ApiResponse<UserCommandResponse> updateUser(

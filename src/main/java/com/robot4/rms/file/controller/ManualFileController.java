@@ -23,6 +23,7 @@ import java.nio.charset.StandardCharsets;
 import org.springframework.security.access.prepost.PreAuthorize;
 
 import static com.robot4.rms.global.security.RoleExpressions.ADMIN_OR_MANAGEMENT;
+import org.springframework.http.HttpStatus;
 @RestController
 @RequestMapping("/api/manual-files")
 @RequiredArgsConstructor
@@ -51,11 +52,12 @@ public class ManualFileController {
 
     @PreAuthorize(ADMIN_OR_MANAGEMENT)
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ApiResponse<ManualFileCommandResponse> uploadManualFile(
+    public ResponseEntity<ApiResponse<ManualFileCommandResponse>> uploadManualFile(
             @RequestParam("file") MultipartFile file,
             @RequestParam(required = false) String activeYn
     ) {
-        return ApiResponse.ok(storedFileService.uploadManualFile(file, activeYn));
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(ApiResponse.ok(storedFileService.uploadManualFile(file, activeYn)));
     }
 
     @PreAuthorize(ADMIN_OR_MANAGEMENT)

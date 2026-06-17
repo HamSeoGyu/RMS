@@ -29,6 +29,8 @@ import jakarta.validation.Valid;
 import org.springframework.security.access.prepost.PreAuthorize;
 
 import static com.robot4.rms.global.security.RoleExpressions.ADMIN_OR_MANAGEMENT;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 @RestController
 @RequestMapping("/api/biometric")
 @RequiredArgsConstructor
@@ -170,10 +172,11 @@ public class BiometricController {
     }
     @PreAuthorize(ADMIN_OR_MANAGEMENT)
     @PostMapping("/logs")
-    public ApiResponse<BiometricLogCommandResponse> createBiometricLog(
+    public ResponseEntity<ApiResponse<BiometricLogCommandResponse>> createBiometricLog(
             @Valid @RequestBody BiometricLogCreateRequest request
     ) {
-        return ApiResponse.ok(biometricService.createBiometricLog(request));
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(ApiResponse.ok(biometricService.createBiometricLog(request)));
     }
 
     @PreAuthorize(ADMIN_OR_MANAGEMENT)
@@ -200,9 +203,10 @@ public class BiometricController {
      * POST /api/biometric/status
      */
     @PostMapping("/status")
-    public ApiResponse<BiometricStatusReceiveResponse> receiveCurrentStatus(
+    public ResponseEntity<ApiResponse<BiometricStatusReceiveResponse>> receiveCurrentStatus(
             @Valid @RequestBody BiometricStatusReceiveRequest request
     ) {
-        return ApiResponse.ok(biometricService.receiveCurrentStatus(request));
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(ApiResponse.ok(biometricService.receiveCurrentStatus(request)));
     }
 }

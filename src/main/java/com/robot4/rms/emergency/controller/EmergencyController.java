@@ -23,7 +23,8 @@ import com.robot4.rms.emergency.dto.EmergencyLogReceiveResponse;
 import jakarta.validation.Valid;
 
 import static com.robot4.rms.global.security.RoleExpressions.ADMIN_OR_MANAGEMENT;
-
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 @RestController
 @RequestMapping("/api/emergency/logs")
 @RequiredArgsConstructor
@@ -160,10 +161,11 @@ public class EmergencyController {
     }
     @PreAuthorize(ADMIN_OR_MANAGEMENT)
     @PostMapping
-    public ApiResponse<EmergencyLogCommandResponse> createEmergencyLog(
+    public ResponseEntity<ApiResponse<EmergencyLogCommandResponse>> createEmergencyLog(
             @Valid @RequestBody EmergencyLogCreateRequest request
     ) {
-        return ApiResponse.ok(emergencyService.createEmergencyLog(request));
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(ApiResponse.ok(emergencyService.createEmergencyLog(request)));
     }
 
     @PreAuthorize(ADMIN_OR_MANAGEMENT)
@@ -190,9 +192,10 @@ public class EmergencyController {
      * POST /api/emergency/logs/receive
      */
     @PostMapping("/receive")
-    public ApiResponse<EmergencyLogReceiveResponse> receiveEmergencyLog(
+    public ResponseEntity<ApiResponse<EmergencyLogReceiveResponse>> receiveEmergencyLog(
             @Valid @RequestBody EmergencyLogReceiveRequest request
     ) {
-        return ApiResponse.ok(emergencyService.receiveEmergencyLog(request));
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(ApiResponse.ok(emergencyService.receiveEmergencyLog(request)));
     }
 }

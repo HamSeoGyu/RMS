@@ -18,6 +18,8 @@ import jakarta.validation.Valid;
 import org.springframework.security.access.prepost.PreAuthorize;
 
 import static com.robot4.rms.global.security.RoleExpressions.ADMIN;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 @RestController
 @RequestMapping("/api/codes")
 @RequiredArgsConstructor
@@ -64,10 +66,11 @@ public class CodeController {
 
     @PreAuthorize(ADMIN)
     @PostMapping("/groups")
-    public ApiResponse<CodeGroupCommandResponse> createCodeGroup(
+    public ResponseEntity<ApiResponse<CodeGroupCommandResponse>> createCodeGroup(
             @Valid @RequestBody CodeGroupCreateRequest request
     ) {
-        return ApiResponse.ok(codeService.createCodeGroup(request));
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(ApiResponse.ok(codeService.createCodeGroup(request)));
     }
 
     @PreAuthorize(ADMIN)
@@ -90,10 +93,11 @@ public class CodeController {
 
     @PreAuthorize(ADMIN)
     @PostMapping("/details")
-    public ApiResponse<CodeDetailCommandResponse> createCodeDetail(
+    public ResponseEntity<ApiResponse<CodeDetailCommandResponse>> createCodeDetail(
             @Valid @RequestBody CodeDetailCreateRequest request
     ) {
-        return ApiResponse.ok(codeService.createCodeDetail(request));
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(ApiResponse.ok(codeService.createCodeDetail(request)));
     }
 
     @PreAuthorize(ADMIN)

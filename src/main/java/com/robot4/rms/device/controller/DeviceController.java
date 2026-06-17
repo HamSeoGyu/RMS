@@ -19,10 +19,12 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.security.access.prepost.PreAuthorize;
-
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import static com.robot4.rms.global.security.RoleExpressions.ADMIN_OR_MANAGEMENT;
 import java.util.List;
-
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 @RestController
 @RequestMapping("/api/device")
 @RequiredArgsConstructor
@@ -105,10 +107,11 @@ public class DeviceController {
 
     @PreAuthorize(ADMIN_OR_MANAGEMENT)
     @PostMapping
-    public ApiResponse<DeviceCommandResponse> createDevice(
+    public ResponseEntity<ApiResponse<DeviceCommandResponse>> createDevice(
             @Valid @RequestBody DeviceCreateRequest request
     ) {
-        return ApiResponse.ok(deviceService.createDevice(request));
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(ApiResponse.ok(deviceService.createDevice(request)));
     }
 
     @PreAuthorize(ADMIN_OR_MANAGEMENT)

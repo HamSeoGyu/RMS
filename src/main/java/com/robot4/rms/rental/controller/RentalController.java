@@ -21,6 +21,8 @@ import static com.robot4.rms.global.security.RoleExpressions.ADMIN_OR_MANAGEMENT
 import java.util.List;
 import com.robot4.rms.rental.dto.RentalDetailResponse;
 import com.robot4.rms.rental.dto.UserRentalStatusResponse;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 @RestController
 @RequestMapping("/api/device/rentals")
 public class RentalController {
@@ -78,10 +80,11 @@ public class RentalController {
      */
     @PreAuthorize(ADMIN_OR_MANAGEMENT_OR_RENTAL)
     @PostMapping
-    public ApiResponse<RentalCommandResponse> createRental(
+    public ResponseEntity<ApiResponse<RentalCommandResponse>> createRental(
             @Valid @RequestBody RentalCreateRequest request
     ) {
-        return ApiResponse.ok(rentalService.createRental(request));
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(ApiResponse.ok(rentalService.createRental(request)));
     }
 
     /**
