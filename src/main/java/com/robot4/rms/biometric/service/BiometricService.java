@@ -11,6 +11,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
@@ -40,18 +41,18 @@ public class BiometricService {
         List<BiometricModelCountRow> rows = biometricRepository.countByModel(keyword);
 
         long totalDeviceCount = rows.stream()
-                .mapToLong(row -> safeLong(row.getTotalDeviceCount()))
+                .mapToLong(row -> row.getTotalDeviceCount() == null ? 0L : row.getTotalDeviceCount())
                 .sum();
 
         long usingDeviceCount = rows.stream()
-                .mapToLong(row -> safeLong(row.getUsingDeviceCount()))
+                .mapToLong(row -> row.getUsingDeviceCount() == null ? 0L : row.getUsingDeviceCount())
                 .sum();
 
         List<BiometricModelCountResponse> result = new ArrayList<>();
         result.add(new BiometricModelCountResponse(null, "전체", totalDeviceCount, usingDeviceCount));
 
         rows.stream()
-                .map(this::toModelCountResponse)
+                .map(BiometricModelCountResponse::from)
                 .forEach(result::add);
 
         return result;
@@ -70,7 +71,7 @@ public class BiometricService {
                 normalize(condition.wearingYn()),
                 normalize(condition.searchKeyword()),
                 pageable
-        ).map(this::toBiometricDashboardResponse);
+        ).map(BiometricDashboardResponse::from);
     }
 
     /**
@@ -88,7 +89,7 @@ public class BiometricService {
                 normalize(condition.wearingYn()),
                 normalize(condition.searchKeyword()),
                 pageable
-        ).map(this::toBiometricCurrentStatusResponse);
+        ).map(BiometricCurrentStatusResponse::from);
     }
 
     /**
@@ -108,7 +109,7 @@ public class BiometricService {
                 userId,
                 normalize(searchKeyword),
                 pageable
-        ).map(this::toBiometricUserLogResponse);
+        ).map(BiometricUserLogResponse::from);
     }
 
     /**
@@ -123,7 +124,7 @@ public class BiometricService {
         BiometricLogDetailRow row = biometricRepository.findBiometricLogDetailById(logId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.BIOMETRIC_LOG_NOT_FOUND, "logId=" + logId));
 
-        return toBiometricLogDetailResponse(row);
+        return BiometricLogDetailResponse.from(row);
     }
 
     /**
@@ -149,15 +150,7 @@ public class BiometricService {
                 normalize(searchKeyword)
         );
 
-        return new BiometricLogCountResponse(
-                safeLong(row.getTotalLogCount()),
-                safeLong(row.getTodayLogCount()),
-                safeLong(row.getUserCount()),
-                safeLong(row.getDeviceCount()),
-                safeLong(row.getTotalUsageMins()),
-                safeBigDecimal(row.getAvgRespRate()),
-                safeLong(row.getTotalSteps())
-        );
+        return BiometricLogCountResponse.from(row);
     }
 
     /**
@@ -190,9 +183,15 @@ public class BiometricService {
 
         BiometricLog biometricLog = BiometricLog.of(request, normalize(request.remark()));
 
-        BiometricLog savedLog = biometricRepository.save(biometricLog);
-
-        return new BiometricLogCommandResponse(savedLog.getLogId());
+        try {
+            BiometricLog savedLog = biometricRepository.save(biometricLog);
+            return new BiometricLogCommandResponse(savedLog.getLogId());
+        } catch (DataIntegrityViolationException e) {
+            throw new BusinessException(ErrorCode.BIOMETRIC_LOG_DUPLICATED,
+                    "동시 요청으로 인한 중복입니다. deviceId=" + request.deviceId()
+                            + ", userId=" + request.userId()
+                            + ", logDate=" + request.logDate());
+        }
     }
 
     /**
@@ -346,169 +345,6 @@ public class BiometricService {
         }
 
         return lastReceivedAt.toLocalDate();
-    }
-
-    private BiometricModelCountResponse toModelCountResponse(BiometricModelCountRow row) {
-        return new BiometricModelCountResponse(
-                row.getModelId(),
-                row.getModelName(),
-                safeLong(row.getTotalDeviceCount()),
-                safeLong(row.getUsingDeviceCount())
-        );
-    }
-
-    private BiometricDashboardResponse toBiometricDashboardResponse(BiometricDashboardRow row) {
-        return new BiometricDashboardResponse(
-                row.getCenterId(),
-                row.getCenterName(),
-
-                row.getDeviceId(),
-                row.getDeviceNo(),
-
-                row.getModelId(),
-                row.getModelName(),
-
-                row.getModelVersionId(),
-                row.getModelVersion(),
-
-                row.getBatteryLevel(),
-
-                row.getUserId(),
-                row.getUserName(),
-
-                row.getRecentUseDate(),
-                row.getRecentUseTime(),
-
-                row.getDailyUsageMins(),
-                row.getAvgRespRate(),
-                row.getDailySteps(),
-
-                safeLong(row.getTotalUsageMins()),
-                safeLong(row.getTotalSteps()),
-
-                row.getEmergencyTypeCd(),
-                row.getEmergencyTypeName(),
-                row.getEmergencyOccurredAt(),
-
-                row.getLastReceivedAt(),
-
-                row.getLocationAddress(),
-                row.getLatitude(),
-                row.getLongitude()
-        );
-    }
-
-    private BiometricCurrentStatusResponse toBiometricCurrentStatusResponse(BiometricCurrentStatusRow row) {
-        return new BiometricCurrentStatusResponse(
-                row.getCenterId(),
-                row.getCenterName(),
-
-                row.getDeviceId(),
-                row.getDeviceNo(),
-
-                row.getModelId(),
-                row.getModelName(),
-
-                row.getModelVersionId(),
-                row.getModelVersion(),
-
-                row.getRentalId(),
-
-                row.getUserId(),
-                row.getUserName(),
-
-                row.getBatteryLevel(),
-                row.getWearingYn(),
-
-                row.getRespRate(),
-                row.getHeartRate(),
-                row.getStepCount(),
-
-                row.getLatitude(),
-                row.getLongitude(),
-                row.getLocationAddress(),
-
-                row.getLastReceivedAt(),
-                row.getCreatedAt(),
-                row.getUpdatedAt()
-        );
-    }
-
-    private BiometricUserLogResponse toBiometricUserLogResponse(BiometricUserLogRow row) {
-        return new BiometricUserLogResponse(
-                row.getLogId(),
-
-                row.getUserId(),
-                row.getUserName(),
-
-                row.getDeviceId(),
-                row.getDeviceNo(),
-
-                row.getRentalId(),
-
-                row.getCenterId(),
-                row.getCenterName(),
-
-                row.getModelId(),
-                row.getModelName(),
-
-                row.getModelVersionId(),
-                row.getModelVersion(),
-
-                row.getLogDate(),
-
-                row.getDailyUsageMins(),
-                row.getAvgRespRate(),
-                row.getDailySteps(),
-
-                row.getRemark(),
-
-                row.getCreatedAt(),
-                row.getUpdatedAt()
-        );
-    }
-
-    private BiometricLogDetailResponse toBiometricLogDetailResponse(BiometricLogDetailRow row) {
-        return new BiometricLogDetailResponse(
-                row.getLogId(),
-
-                row.getDeviceId(),
-                row.getDeviceNo(),
-
-                row.getRentalId(),
-
-                row.getCenterId(),
-                row.getCenterName(),
-
-                row.getModelId(),
-                row.getModelName(),
-
-                row.getModelVersionId(),
-                row.getModelVersion(),
-
-                row.getUserId(),
-                row.getUserName(),
-                row.getUserPhone(),
-
-                row.getLogDate(),
-
-                row.getDailyUsageMins(),
-                row.getAvgRespRate(),
-                row.getDailySteps(),
-
-                row.getRemark(),
-
-                row.getCreatedAt(),
-                row.getUpdatedAt()
-        );
-    }
-
-    private long safeLong(Long value) {
-        return value == null ? 0L : value;
-    }
-
-    private BigDecimal safeBigDecimal(BigDecimal value) {
-        return value == null ? BigDecimal.ZERO : value;
     }
 
 }

@@ -36,7 +36,7 @@ public class UserService {
         AppUser user = appUserRepository.findByUserIdAndDeletedYnN(userId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND, "userId=" + userId));
 
-        return toDetailResponse(user);
+        return UserDetailResponse.from(user);
     }
 
     @Transactional
@@ -93,24 +93,6 @@ public class UserService {
                 .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND, "userId=" + userId));
 
         user.delete();
-    }
-
-    private UserDetailResponse toDetailResponse(AppUser user) {
-        return new UserDetailResponse(
-                user.getUserId(),
-                user.getUserName(),
-                user.getUserPhone(),
-                user.getBirthDate(),
-                user.getGender(),
-                user.getAddress(),
-                user.getAddressDetail(),
-                user.getZipCode(),
-                user.getJoinedAt(),
-                user.getRemark(),
-                user.getActiveYn(),
-                user.getCreatedAt(),
-                user.getUpdatedAt()
-        );
     }
 
 }

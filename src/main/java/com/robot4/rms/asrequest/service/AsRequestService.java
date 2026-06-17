@@ -40,14 +40,14 @@ public class AsRequestService {
                 condition.receivedFrom(),
                 condition.receivedTo(),
                 pageable
-        ).map(this::toListResponse);
+        ).map(AsRequestListResponse::from);
     }
 
     public AsRequestDetailResponse getAsRequestDetail(Long asId) {
         AsRequestRow row = asRequestRepository.findAsRequestDetailById(asId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.AS_REQUEST_NOT_FOUND, "asId=" + asId));
 
-        return toDetailResponse(row);
+        return AsRequestDetailResponse.from(row);
     }
 
     public List<AsHistoryResponse> getAsHistoryByDeviceId(Integer deviceId) {
@@ -55,7 +55,7 @@ public class AsRequestService {
 
         return asRequestRepository.findAsHistoryByDeviceId(deviceId)
                 .stream()
-                .map(this::toHistoryResponse)
+                .map(AsHistoryResponse::from)
                 .toList();
     }
 
@@ -133,80 +133,6 @@ public class AsRequestService {
                 .orElseThrow(() -> new BusinessException(ErrorCode.AS_REQUEST_NOT_FOUND, "asId=" + asId));
 
         asRequest.delete();
-    }
-
-
-    private AsRequestListResponse toListResponse(AsRequestRow row) {
-        return new AsRequestListResponse(
-                row.getAsId(),
-                row.getDeviceId(),
-                row.getDeviceNo(),
-                row.getUserId(),
-                row.getUserName(),
-                row.getCenterId(),
-                row.getCenterName(),
-                row.getRequestTypeCd(),
-                row.getRequestStatusCd(),
-                row.getReceivedAt(),
-                row.getCheckedAt(),
-                row.getCompletedAt(),
-                row.getSymptom(),
-                row.getActiveYn(),
-                row.getCreatedAt(),
-                row.getUpdatedAt()
-        );
-    }
-
-    private AsRequestDetailResponse toDetailResponse(AsRequestRow row) {
-        return new AsRequestDetailResponse(
-                row.getAsId(),
-                row.getDeviceId(),
-                row.getDeviceNo(),
-                row.getUserId(),
-                row.getUserName(),
-                row.getCenterId(),
-                row.getCenterName(),
-                row.getCheckManagerId(),
-                row.getCheckManagerNameSnapshot(),
-                row.getRepairManagerId(),
-                row.getRepairManagerNameSnapshot(),
-                row.getRequestTypeCd(),
-                row.getRequestStatusCd(),
-                row.getReceivedAt(),
-                row.getCheckedAt(),
-                row.getPickedUpAt(),
-                row.getCompletedAt(),
-                row.getSentToManagementCompanyAt(),
-                row.getReshippedAt(),
-                row.getSymptom(),
-                row.getRequestDetail(),
-                row.getProcessResultDetail(),
-                row.getRemark(),
-                row.getActiveYn(),
-                row.getCreatedAt(),
-                row.getUpdatedAt()
-        );
-    }
-
-    private AsHistoryResponse toHistoryResponse(AsHistoryRow row) {
-        return new AsHistoryResponse(
-                row.getAsId(),
-                row.getDeviceId(),
-                row.getDeviceNo(),
-                row.getUserId(),
-                row.getUserName(),
-                row.getRentalReceivedAt(),
-                row.getRequestStatusCd(),
-                row.getRequestTypeCd(),
-                row.getReceivedAt(),
-                row.getRequestDetail(),
-                row.getCheckManagerNameSnapshot(),
-                row.getCheckedAt(),
-                row.getProcessResultDetail(),
-                row.getRepairManagerNameSnapshot(),
-                row.getCompletedAt(),
-                row.getSymptom()
-        );
     }
 
 }

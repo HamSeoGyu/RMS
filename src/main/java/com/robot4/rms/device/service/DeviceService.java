@@ -72,7 +72,7 @@ public class DeviceService {
         DeviceDetailRow row = deviceRepository.findDeviceDetailById(deviceId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.DEVICE_NOT_FOUND, "deviceId=" + deviceId));
 
-        return toDeviceDetailResponse(row);
+        return DeviceDetailResponse.from(row);
     }
 
     public DeviceCountResponse getDeviceCount(DeviceSearchCondition condition) {
@@ -84,18 +84,7 @@ public class DeviceService {
                 normalize(condition.searchKeyword())
         );
 
-        return new DeviceCountResponse(
-                safeLong(row.getTotalCount()),
-                safeLong(row.getUnshippedCount()),
-                safeLong(row.getShippedCount()),
-                safeLong(row.getReplacedCount()),
-                safeLong(row.getDisposedCount()),
-                safeLong(row.getRentedCount()),
-                safeLong(row.getRentalWaitingCount()),
-                safeLong(row.getAsReceivedCount()),
-                safeLong(row.getAsInProgressCount()),
-                safeLong(row.getReturnedCount())
-        );
+        return DeviceCountResponse.from(row);
     }
 
     public List<DeviceStatusCountResponse> getDeviceCountByStatus(DeviceSearchCondition condition) {
@@ -106,7 +95,7 @@ public class DeviceService {
                         normalize(condition.searchKeyword())
                 )
                 .stream()
-                .map(this::toDeviceStatusCountResponse)
+                .map(DeviceStatusCountResponse::from)
                 .toList();
     }
 
@@ -193,64 +182,6 @@ public class DeviceService {
                 .orElseThrow(() -> new BusinessException(ErrorCode.DEVICE_NOT_FOUND, "deviceId=" + deviceId));
 
         device.delete();
-    }
-
-    private DeviceDetailResponse toDeviceDetailResponse(DeviceDetailRow row) {
-        return new DeviceDetailResponse(
-                row.getDeviceId(),
-                row.getDeviceNo(),
-
-                row.getCenterId(),
-                row.getCenterName(),
-
-                row.getModelId(),
-                row.getModelName(),
-
-                row.getModelVersionId(),
-                row.getModelVersion(),
-
-                row.getDeviceStatusCd(),
-                row.getDeviceStatusName(),
-
-                row.getRentalAvailabilityCd(),
-                row.getRentalAvailabilityName(),
-
-                row.getShipmentStatusCd(),
-                row.getShipmentStatusName(),
-
-                row.getBatteryLevel(),
-
-                row.getWarehousedAt(),
-                row.getSentToCenterAt(),
-                row.getLastRentedAt(),
-                row.getLastAsAt(),
-
-                row.getReplacedAt(),
-                row.getReplacementReason(),
-
-                row.getDisposedAt(),
-                row.getDisposalReasonCd(),
-                row.getDisposalReasonDetail(),
-
-                row.getStatusUpdatedAt(),
-
-                row.getRemark(),
-
-                row.getCreatedAt(),
-                row.getUpdatedAt()
-        );
-    }
-
-    private DeviceStatusCountResponse toDeviceStatusCountResponse(DeviceStatusCountRow row) {
-        return new DeviceStatusCountResponse(
-                row.getDeviceStatusCd(),
-                row.getDeviceStatusName(),
-                safeLong(row.getDeviceCount())
-        );
-    }
-
-    private long safeLong(Long value) {
-        return value == null ? 0L : value;
     }
 
 }

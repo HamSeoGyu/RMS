@@ -38,7 +38,7 @@ public class EmergencyService {
                 normalize(condition.searchKeyword()),
                 condition.fromAt(),
                 pageable
-        ).map(this::toEmergencyListResponse);
+        ).map(EmergencyListResponse::from);
     }
 
     public Page<EmergencyListResponse> searchRealtimeEmergencies(
@@ -74,86 +74,11 @@ public class EmergencyService {
         return searchEmergencies(condition, pageable);
     }
 
-    private EmergencyListResponse toEmergencyListResponse(EmergencyListRow row) {
-        return new EmergencyListResponse(
-                row.getEmergencyLogId(),
-                row.getDeviceId(),
-                row.getDeviceNo(),
-                row.getRentalId(),
-                row.getCenterId(),
-                row.getCenterName(),
-                row.getModelId(),
-                row.getModelName(),
-                row.getUserId(),
-                row.getUserName(),
-                row.getEmergencyTypeCd(),
-                row.getSeverityCd(),
-                row.getActionStatusCd(),
-                row.getRespRateAtEvent(),
-                row.getActionContent(),
-                row.getOccurredAt(),
-                row.getRecentLocationAddress(),
-                row.getRecentLatitude(),
-                row.getRecentLongitude(),
-                row.getLocationUpdatedAt(),
-                row.getRemark()
-        );
-    }
-
     public EmergencyDetailResponse getEmergencyDetail(Long emergencyLogId) {
         EmergencyDetailRow row = emergencyLogRepository.findEmergencyDetailById(emergencyLogId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.EMERGENCY_LOG_NOT_FOUND, "emergencyLogId=" + emergencyLogId));
 
-        return toEmergencyDetailResponse(row);
-    }
-
-    private EmergencyDetailResponse toEmergencyDetailResponse(EmergencyDetailRow row) {
-        return new EmergencyDetailResponse(
-                row.getEmergencyLogId(),
-
-                row.getDeviceId(),
-                row.getDeviceNo(),
-
-                row.getRentalId(),
-
-                row.getCenterId(),
-                row.getCenterName(),
-
-                row.getModelId(),
-                row.getModelName(),
-
-                row.getModelVersionId(),
-                row.getModelVersion(),
-
-                row.getUserId(),
-                row.getUserName(),
-                row.getUserPhone(),
-
-                row.getEmergencyTypeCd(),
-                row.getEmergencyTypeName(),
-
-                row.getSeverityCd(),
-                row.getSeverityName(),
-
-                row.getActionStatusCd(),
-                row.getActionStatusName(),
-
-                row.getRespRateAtEvent(),
-
-                row.getActionContent(),
-
-                row.getOccurredAt(),
-
-                row.getRecentLocationAddress(),
-                row.getRecentLatitude(),
-                row.getRecentLongitude(),
-                row.getLocationUpdatedAt(),
-
-                row.getRemark(),
-
-                row.getCreatedAt(),
-                row.getUpdatedAt()
-        );
+        return EmergencyDetailResponse.from(row);
     }
     public Page<EmergencyUserLogResponse> getEmergencyLogsByUserId(
             Integer userId,
@@ -168,55 +93,7 @@ public class EmergencyService {
                 userId,
                 normalize(searchKeyword),
                 pageable
-        ).map(this::toEmergencyUserLogResponse);
-    }
-
-    private EmergencyUserLogResponse toEmergencyUserLogResponse(EmergencyUserLogRow row) {
-        return new EmergencyUserLogResponse(
-                row.getEmergencyLogId(),
-
-                row.getUserId(),
-                row.getUserName(),
-                row.getUserPhone(),
-
-                row.getDeviceId(),
-                row.getDeviceNo(),
-
-                row.getRentalId(),
-
-                row.getCenterId(),
-                row.getCenterName(),
-
-                row.getModelId(),
-                row.getModelName(),
-
-                row.getModelVersionId(),
-                row.getModelVersion(),
-
-                row.getEmergencyTypeCd(),
-                row.getEmergencyTypeName(),
-
-                row.getSeverityCd(),
-                row.getSeverityName(),
-
-                row.getActionStatusCd(),
-                row.getActionStatusName(),
-
-                row.getRespRateAtEvent(),
-                row.getActionContent(),
-
-                row.getOccurredAt(),
-
-                row.getRecentLocationAddress(),
-                row.getRecentLatitude(),
-                row.getRecentLongitude(),
-                row.getLocationUpdatedAt(),
-
-                row.getRemark(),
-
-                row.getCreatedAt(),
-                row.getUpdatedAt()
-        );
+        ).map(EmergencyUserLogResponse::from);
     }
     public EmergencyCountResponse getEmergencyCount(
             Integer centerId,
@@ -247,17 +124,7 @@ public class EmergencyService {
                 recentFromAt
         );
 
-        return new EmergencyCountResponse(
-                safeLong(row.getTotalCount()),
-                safeLong(row.getTodayCount()),
-                safeLong(row.getRecentCount()),
-                safeLong(row.getHighSeverityCount()),
-                safeLong(row.getPendingActionCount()),
-                safeLong(row.getCompletedActionCount())
-        );
-    }
-    private long safeLong(Long value) {
-        return value == null ? 0L : value;
+        return EmergencyCountResponse.from(row);
     }
     @Transactional
     public EmergencyLogCommandResponse createEmergencyLog(EmergencyLogCreateRequest request) {

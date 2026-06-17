@@ -52,18 +52,18 @@ public class RentalService {
         List<RentalCenterCountRow> rows = deviceRentalRepository.countByCenter(keyword);
 
         long totalDeviceCount = rows.stream()
-                .mapToLong(row -> safeLong(row.getTotalDeviceCount()))
+                .mapToLong(row -> row.getTotalDeviceCount() == null ? 0L : row.getTotalDeviceCount())
                 .sum();
 
         long rentedDeviceCount = rows.stream()
-                .mapToLong(row -> safeLong(row.getRentedDeviceCount()))
+                .mapToLong(row -> row.getRentedDeviceCount() == null ? 0L : row.getRentedDeviceCount())
                 .sum();
 
         List<RentalCenterCountResponse> result = new ArrayList<>();
         result.add(new RentalCenterCountResponse(null, "전체", totalDeviceCount, rentedDeviceCount));
 
         rows.stream()
-                .map(this::toCenterCountResponse)
+                .map(RentalCenterCountResponse::from)
                 .forEach(result::add);
 
         return result;
@@ -79,7 +79,7 @@ public class RentalService {
                 normalize(condition.approvalStatusCd()),
                 normalize(condition.searchKeyword()),
                 pageable
-        ).map(this::toRentalListResponse);
+        ).map(RentalListResponse::from);
     }
 
     /**
@@ -88,7 +88,7 @@ public class RentalService {
     public List<RentalHistoryResponse> getUserRentalHistory(Integer userId) {
         return deviceRentalRepository.findUserRentalHistory(userId)
                 .stream()
-                .map(this::toRentalHistoryResponse)
+                .map(RentalHistoryResponse::from)
                 .toList();
     }
 
@@ -187,121 +187,11 @@ public class RentalService {
                 .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND, "userId=" + userId));
     }
 
-    private RentalCenterCountResponse toCenterCountResponse(RentalCenterCountRow row) {
-        return new RentalCenterCountResponse(
-                row.getCenterId(),
-                row.getCenterName(),
-                safeLong(row.getTotalDeviceCount()),
-                safeLong(row.getRentedDeviceCount())
-        );
-    }
-
-    private RentalListResponse toRentalListResponse(RentalListRow row) {
-        return new RentalListResponse(
-                row.getRentalId(),
-                row.getRentalStatusCd(),
-                row.getApprovalStatusCd(),
-                row.getCenterId(),
-                row.getCenterName(),
-                row.getUserId(),
-                row.getUserName(),
-                row.getRequestedAt(),
-                row.getPlannedStartAt(),
-                row.getReturnDueAt(),
-                row.getReceivedAt(),
-                row.getWearingYn(),
-                row.getDeviceId(),
-                row.getDeviceNo(),
-                row.getModelId(),
-                row.getModelName(),
-                row.getModelVersionId(),
-                row.getModelVersion(),
-                row.getBatteryLevel(),
-                row.getReturnedAt()
-        );
-    }
-
-    private RentalHistoryResponse toRentalHistoryResponse(RentalHistoryRow row) {
-        return new RentalHistoryResponse(
-                row.getRentalId(),
-                row.getRentalStatusCd(),
-                row.getApprovalStatusCd(),
-                row.getCenterId(),
-                row.getCenterName(),
-                row.getUserId(),
-                row.getUserName(),
-                row.getPlannedStartAt(),
-                row.getReturnDueAt(),
-                row.getReceivedAt(),
-                row.getWearingYn(),
-                row.getDeviceId(),
-                row.getDeviceNo(),
-                row.getModelId(),
-                row.getModelName(),
-                row.getBatteryLevel(),
-                row.getReturnedAt()
-        );
-    }
-
-
-    private long safeLong(Long value) {
-        return value == null ? 0L : value;
-    }
-
     public RentalDetailResponse getRentalDetail(Long rentalId) {
         RentalDetailRow row = deviceRentalRepository.findRentalDetailById(rentalId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.RENTAL_NOT_FOUND, "rentalId=" + rentalId));
 
-        return toRentalDetailResponse(row);
-    }
-
-    private RentalDetailResponse toRentalDetailResponse(RentalDetailRow row) {
-        return new RentalDetailResponse(
-                row.getRentalId(),
-
-                row.getRentalStatusCd(),
-                row.getRentalStatusName(),
-
-                row.getApprovalStatusCd(),
-                row.getApprovalStatusName(),
-
-                row.getCenterId(),
-                row.getCenterName(),
-
-                row.getUserId(),
-                row.getUserName(),
-                row.getUserPhone(),
-
-                row.getDeviceId(),
-                row.getDeviceNo(),
-
-                row.getModelId(),
-                row.getModelName(),
-
-                row.getModelVersionId(),
-                row.getModelVersion(),
-
-                row.getBatteryLevel(),
-
-                row.getRequestedAt(),
-                row.getPlannedStartAt(),
-                row.getReturnDueAt(),
-                row.getReceivedAt(),
-                row.getReturnedAt(),
-
-                row.getWearingYn(),
-
-                row.getRequestManagerId(),
-                row.getRequestManagerNameSnapshot(),
-
-                row.getApprovalManagerId(),
-                row.getApprovalManagerNameSnapshot(),
-
-                row.getRemark(),
-
-                row.getCreatedAt(),
-                row.getUpdatedAt()
-        );
+        return RentalDetailResponse.from(row);
     }
     private void syncDeviceByRentalStatus(DeviceRental rental) {
         Device device = deviceRepository.findActiveById(rental.getDeviceId())
@@ -363,54 +253,6 @@ public class RentalService {
                 userId,
                 normalize(searchKeyword),
                 pageable
-        ).map(this::toUserRentalStatusResponse);
-    }
-
-    private UserRentalStatusResponse toUserRentalStatusResponse(UserRentalStatusRow row) {
-        return new UserRentalStatusResponse(
-                row.getRentalId(),
-
-                row.getUserId(),
-                row.getUserName(),
-                row.getUserPhone(),
-
-                row.getDeviceId(),
-                row.getDeviceNo(),
-
-                row.getCenterId(),
-                row.getCenterName(),
-
-                row.getModelId(),
-                row.getModelName(),
-
-                row.getModelVersionId(),
-                row.getModelVersion(),
-
-                row.getRentalStatusCd(),
-                row.getRentalStatusName(),
-
-                row.getApprovalStatusCd(),
-                row.getApprovalStatusName(),
-
-                row.getRequestedAt(),
-                row.getPlannedStartAt(),
-                row.getReturnDueAt(),
-                row.getReceivedAt(),
-                row.getReturnedAt(),
-
-                row.getRentalWearingYn(),
-
-                row.getBatteryLevel(),
-                row.getCurrentWearingYn(),
-
-                row.getRespRate(),
-                row.getHeartRate(),
-                row.getStepCount(),
-
-                row.getLatitude(),
-                row.getLongitude(),
-                row.getLocationAddress(),
-                row.getLastReceivedAt()
-        );
+        ).map(UserRentalStatusResponse::from);
     }
 }
