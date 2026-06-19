@@ -101,25 +101,25 @@ public class DeviceService {
 
     @Transactional
     public DeviceCommandResponse createDevice(DeviceCreateRequest request) {
-        String deviceNo = requireText(request.deviceNo(), "디바이스 ID는 필수입니다.");
+        String deviceNo = requireText(request.getDeviceNo(), "디바이스 ID는 필수입니다.");
 
         if (deviceRepository.existsActiveDeviceNo(deviceNo, null)) {
             throw new BusinessException(ErrorCode.DEVICE_NO_DUPLICATED, "deviceNo=" + deviceNo);
         }
 
-        Center center = centerRepository.findActiveById(request.centerId())
-                .orElseThrow(() -> new BusinessException(ErrorCode.CENTER_NOT_FOUND, "centerId=" + request.centerId()));
+        Center center = centerRepository.findActiveById(request.getCenterId())
+                .orElseThrow(() -> new BusinessException(ErrorCode.CENTER_NOT_FOUND, "centerId=" + request.getCenterId()));
 
-        DeviceModelVersion modelVersion = deviceModelVersionRepository.findActiveById(request.modelVersionId())
-                .orElseThrow(() -> new BusinessException(ErrorCode.DEVICE_MODEL_VERSION_NOT_FOUND, "modelVersionId=" + request.modelVersionId()));
+        DeviceModelVersion modelVersion = deviceModelVersionRepository.findActiveById(request.getModelVersionId())
+                .orElseThrow(() -> new BusinessException(ErrorCode.DEVICE_MODEL_VERSION_NOT_FOUND, "modelVersionId=" + request.getModelVersionId()));
 
         Device device = Device.of(
                 request,
                 modelVersion,
                 center,
                 deviceNo,
-                requireText(request.deviceStatusCd(), "디바이스 상태 코드는 필수입니다."),
-                requireText(request.rentalAvailabilityCd(), "임대 가능 상태 코드는 필수입니다.")
+                requireText(request.getDeviceStatusCd(), "디바이스 상태 코드는 필수입니다."),
+                requireText(request.getRentalAvailabilityCd(), "임대 가능 상태 코드는 필수입니다.")
         );
 
         try {
@@ -138,7 +138,7 @@ public class DeviceService {
         Device device = deviceRepository.findActiveById(deviceId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.DEVICE_NOT_FOUND, "deviceId=" + deviceId));
 
-        String deviceNo = normalize(request.deviceNo());
+        String deviceNo = normalize(request.getDeviceNo());
 
         if (deviceNo != null && !deviceNo.equals(device.getDeviceNo())) {
             if (deviceRepository.existsActiveDeviceNo(deviceNo, deviceId)) {
@@ -147,30 +147,30 @@ public class DeviceService {
         }
 
         Center center = null;
-        if (request.centerId() != null) {
-            center = centerRepository.findActiveById(request.centerId())
-                    .orElseThrow(() -> new BusinessException(ErrorCode.CENTER_NOT_FOUND, "centerId=" + request.centerId()));
+        if (request.getCenterId() != null) {
+            center = centerRepository.findActiveById(request.getCenterId())
+                    .orElseThrow(() -> new BusinessException(ErrorCode.CENTER_NOT_FOUND, "centerId=" + request.getCenterId()));
         }
 
         DeviceModelVersion modelVersion = null;
-        if (request.modelVersionId() != null) {
-            modelVersion = deviceModelVersionRepository.findActiveById(request.modelVersionId())
-                    .orElseThrow(() -> new BusinessException(ErrorCode.DEVICE_MODEL_VERSION_NOT_FOUND, "modelVersionId=" + request.modelVersionId()));
+        if (request.getModelVersionId() != null) {
+            modelVersion = deviceModelVersionRepository.findActiveById(request.getModelVersionId())
+                    .orElseThrow(() -> new BusinessException(ErrorCode.DEVICE_MODEL_VERSION_NOT_FOUND, "modelVersionId=" + request.getModelVersionId()));
         }
 
         device.update(
                 modelVersion,
                 center,
                 deviceNo,
-                normalize(request.deviceStatusCd()),
-                normalize(request.rentalAvailabilityCd()),
-                request.batteryLevel(),
-                request.warehousedAt(),
-                normalize(request.remark()),
-                request.sentToCenterAt(),
-                normalize(request.shipmentStatusCd()),
-                request.replacedAt(),
-                normalize(request.replacementReason())
+                normalize(request.getDeviceStatusCd()),
+                normalize(request.getRentalAvailabilityCd()),
+                request.getBatteryLevel(),
+                request.getWarehousedAt(),
+                normalize(request.getRemark()),
+                request.getSentToCenterAt(),
+                normalize(request.getShipmentStatusCd()),
+                request.getReplacedAt(),
+                normalize(request.getReplacementReason())
         );
 
         return new DeviceCommandResponse(device.getDeviceId());

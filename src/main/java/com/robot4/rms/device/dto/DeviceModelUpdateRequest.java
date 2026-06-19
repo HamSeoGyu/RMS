@@ -1,21 +1,28 @@
 package com.robot4.rms.device.dto;
 
 import jakarta.validation.constraints.Size;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.NoArgsConstructor;
+import lombok.Getter;
 
-public record DeviceModelUpdateRequest(
+@Getter
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class DeviceModelUpdateRequest {
 
         @Size(max = 100, message = "모델명은 100자 이하이어야 합니다.")
-        String modelName,
+        private String modelName;
 
         @Size(max = 100, message = "제조사명은 100자 이하이어야 합니다.")
-        String manufacturerName,
+        private String manufacturerName;
 
         @Size(max = 30, message = "디바이스 유형 코드는 30자 이하이어야 합니다.")
-        String deviceTypeCd,
+        private String deviceTypeCd;
 
         @Size(max = 1, message = "activeYn은 Y 또는 N이어야 합니다.")
-        String activeYn,
+        private String activeYn;
 
-        String remark
-) {
+        private String remark;
 }

@@ -43,9 +43,9 @@ public class UserService {
     public UserCommandResponse createUser(UserCreateRequest request) {
         AppUser user = AppUser.of(
                 request,
-                requireText(request.userName(), "사용자명은 필수입니다."),
-                requireText(request.userPhone(), "사용자 연락처는 필수입니다."),
-                normalize(request.remark())
+                requireText(request.getUserName(), "사용자명은 필수입니다."),
+                requireText(request.getUserPhone(), "사용자 연락처는 필수입니다."),
+                normalize(request.getRemark())
         );
 
         AppUser savedUser = appUserRepository.save(user);
@@ -62,15 +62,15 @@ public class UserService {
                 .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND, "userId=" + userId));
 
         user.update(
-                normalize(request.userName()),
-                normalize(request.userPhone()),
-                request.birthDate(),
-                normalize(request.gender()),
-                normalize(request.address()),
-                normalize(request.addressDetail()),
-                normalize(request.zipCode()),
-                request.joinedAt(),
-                normalize(request.remark())
+                normalize(request.getUserName()),
+                normalize(request.getUserPhone()),
+                request.getBirthDate(),
+                normalize(request.getGender()),
+                normalize(request.getAddress()),
+                normalize(request.getAddressDetail()),
+                normalize(request.getZipCode()),
+                request.getJoinedAt(),
+                normalize(request.getRemark())
         );
 
         return new UserCommandResponse(user.getUserId());
@@ -84,7 +84,7 @@ public class UserService {
         AppUser user = appUserRepository.findByUserIdAndDeletedYnN(userId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND, "userId=" + userId));
 
-        user.updateActivation(normalizeYn(request.activeYn(), "Y"));
+        user.updateActivation(normalizeYn(request.getActiveYn(), "Y"));
     }
 
     @Transactional

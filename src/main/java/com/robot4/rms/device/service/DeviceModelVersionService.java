@@ -48,31 +48,31 @@ public class DeviceModelVersionService {
     public DeviceModelVersionCommandResponse createDeviceModelVersion(
             DeviceModelVersionCreateRequest request
     ) {
-        DeviceModel model = deviceModelRepository.findActiveModelById(request.modelId())
-                .orElseThrow(() -> new BusinessException(ErrorCode.DEVICE_MODEL_NOT_FOUND, "modelId=" + request.modelId()));
+        DeviceModel model = deviceModelRepository.findActiveModelById(request.getModelId())
+                .orElseThrow(() -> new BusinessException(ErrorCode.DEVICE_MODEL_NOT_FOUND, "modelId=" + request.getModelId()));
 
-        String modelVersion = requireText(request.modelVersion(), "모델 버전은 필수입니다.");
+        String modelVersion = requireText(request.getModelVersion(), "모델 버전은 필수입니다.");
 
         if (deviceModelVersionRepository.countActiveModelVersion(
-                request.modelId(),
+                request.getModelId(),
                 modelVersion,
                 null
         ) > 0) {
             throw new BusinessException(
                     ErrorCode.DEVICE_MODEL_VERSION_DUPLICATED,
-                    "modelId=" + request.modelId() + ", modelVersion=" + modelVersion
+                    "modelId=" + request.getModelId() + ", modelVersion=" + modelVersion
             );
         }
 
         DeviceModelVersion version = DeviceModelVersion.create(
                 model,
-                request.manualFileId(),
+                request.getManualFileId(),
                 modelVersion,
-                normalize(request.modelCode()),
-                normalize(request.specification()),
-                request.releasedAt(),
-                normalizeYn(request.activeYn(), "Y"),
-                normalize(request.remark())
+                normalize(request.getModelCode()),
+                normalize(request.getSpecification()),
+                request.getReleasedAt(),
+                normalizeYn(request.getActiveYn(), "Y"),
+                normalize(request.getRemark())
         );
 
         try {
@@ -80,7 +80,7 @@ public class DeviceModelVersionService {
             return new DeviceModelVersionCommandResponse(savedVersion.getModelVersionId());
         } catch (DataIntegrityViolationException e) {
             throw new BusinessException(ErrorCode.DEVICE_MODEL_VERSION_DUPLICATED,
-                    "동시 요청으로 인한 중복입니다. modelId=" + request.modelId() + ", modelVersion=" + modelVersion);
+                    "동시 요청으로 인한 중복입니다. modelId=" + request.getModelId() + ", modelVersion=" + modelVersion);
         }
     }
 
@@ -92,7 +92,7 @@ public class DeviceModelVersionService {
         DeviceModelVersion version = deviceModelVersionRepository.findActiveVersionById(modelVersionId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.DEVICE_MODEL_VERSION_NOT_FOUND, "modelVersionId=" + modelVersionId));
 
-        String modelVersion = normalize(request.modelVersion());
+        String modelVersion = normalize(request.getModelVersion());
 
         if (modelVersion != null && !modelVersion.equals(version.getModelVersion())) {
             Integer modelId = version.getModel().getModelId();
@@ -110,13 +110,13 @@ public class DeviceModelVersionService {
         }
 
         version.update(
-                request.manualFileId(),
+                request.getManualFileId(),
                 modelVersion,
-                normalize(request.modelCode()),
-                normalize(request.specification()),
-                request.releasedAt(),
-                normalizeYnNullable(request.activeYn()),
-                normalize(request.remark())
+                normalize(request.getModelCode()),
+                normalize(request.getSpecification()),
+                request.getReleasedAt(),
+                normalizeYnNullable(request.getActiveYn()),
+                normalize(request.getRemark())
         );
 
         return new DeviceModelVersionCommandResponse(version.getModelVersionId());

@@ -1,44 +1,45 @@
 package com.robot4.rms.rental.dto;
 
 import jakarta.validation.constraints.Size;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 
-public record RentalUpdateRequest(
+@Getter
+@Builder
+@NoArgsConstructor  // 추가
+@AllArgsConstructor // 추가
+public class RentalUpdateRequest {
 
-        Integer deviceId,
-
-        Integer userId,
-
-        Integer centerId,
-
-        Integer requestManagerId,
-
-        @Size(max = 50)
-        String requestManagerNameSnapshot,
-
-        Integer approvalManagerId,
+        private Integer deviceId;
+        private Integer userId;
+        private Integer centerId;
+        private Integer requestManagerId;
 
         @Size(max = 50)
-        String approvalManagerNameSnapshot,
+        private String requestManagerNameSnapshot;
 
-        LocalDateTime plannedStartAt,
+        private Integer approvalManagerId;
 
-        LocalDateTime returnDueAt,
+        @Size(max = 50)
+        private String approvalManagerNameSnapshot;
 
-        LocalDateTime receivedAt,
-
-        LocalDateTime returnedAt,
+        private LocalDateTime plannedStartAt;
+        private LocalDateTime returnDueAt;
+        private LocalDateTime receivedAt;
+        private LocalDateTime returnedAt;
 
         @Size(max = 1)
-        String wearingYn,
+        private String wearingYn;
 
         @Size(max = 30)
-        String rentalStatusCd,
+        private String rentalStatusCd;
 
         @Size(max = 30)
-        String approvalStatusCd,
+        private String approvalStatusCd;
 
-        String remark
-) {
+        private String remark;
 }

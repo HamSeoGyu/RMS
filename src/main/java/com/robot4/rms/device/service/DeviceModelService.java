@@ -71,7 +71,7 @@ public class DeviceModelService {
 
     @Transactional
     public DeviceModelCommandResponse createDeviceModel(DeviceModelCreateRequest request) {
-        String modelName = requireText(request.modelName(), "모델명은 필수입니다.");
+        String modelName = requireText(request.getModelName(), "모델명은 필수입니다.");
 
         if (deviceModelRepository.countActiveModelName(modelName, null) > 0) {
             throw new BusinessException(ErrorCode.DEVICE_MODEL_DUPLICATED, "modelName=" + modelName);
@@ -79,10 +79,10 @@ public class DeviceModelService {
 
         DeviceModel model = DeviceModel.create(
                 modelName,
-                normalize(request.manufacturerName()),
-                normalize(request.deviceTypeCd()),
-                normalizeYn(request.activeYn(), "Y"),
-                normalize(request.remark())
+                normalize(request.getManufacturerName()),
+                normalize(request.getDeviceTypeCd()),
+                normalizeYn(request.getActiveYn(), "Y"),
+                normalize(request.getRemark())
         );
 
         try {
@@ -102,7 +102,7 @@ public class DeviceModelService {
         DeviceModel model = deviceModelRepository.findActiveModelById(modelId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.DEVICE_MODEL_NOT_FOUND, "modelId=" + modelId));
 
-        String modelName = normalize(request.modelName());
+        String modelName = normalize(request.getModelName());
 
         if (modelName != null && !modelName.equals(model.getModelName())) {
             if (deviceModelRepository.countActiveModelName(modelName, modelId) > 0) {
@@ -112,10 +112,10 @@ public class DeviceModelService {
 
         model.update(
                 modelName,
-                normalize(request.manufacturerName()),
-                normalize(request.deviceTypeCd()),
-                normalizeYnNullable(request.activeYn()),
-                normalize(request.remark())
+                normalize(request.getManufacturerName()),
+                normalize(request.getDeviceTypeCd()),
+                normalizeYnNullable(request.getActiveYn()),
+                normalize(request.getRemark())
         );
 
         return new DeviceModelCommandResponse(model.getModelId());

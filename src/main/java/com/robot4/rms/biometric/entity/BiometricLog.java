@@ -64,13 +64,13 @@ public class BiometricLog extends BaseEntity {
     public static BiometricLog of(BiometricLogCreateRequest request, String remark) {
         BiometricLog log = new BiometricLog();
 
-        log.deviceId = request.deviceId();
-        log.rentalId = request.rentalId();
-        log.userId = request.userId();
-        log.logDate = request.logDate();
-        log.dailyUsageMins = request.dailyUsageMins();
-        log.avgRespRate = request.avgRespRate();
-        log.dailySteps = request.dailySteps();
+        log.deviceId = request.getDeviceId();
+        log.rentalId = request.getRentalId();
+        log.userId = request.getUserId();
+        log.logDate = request.getLogDate();
+        log.dailyUsageMins = request.getDailyUsageMins();
+        log.avgRespRate = request.getAvgRespRate();
+        log.dailySteps = request.getDailySteps();
         log.remark = remark;
         log.deletedYn = "N";
         log.activeYn = "Y";

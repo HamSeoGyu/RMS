@@ -1,35 +1,41 @@
 package com.robot4.rms.biometric.dto;
 
-import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
-public record BiometricLogCreateRequest(
+@Getter
+@Builder
+@NoArgsConstructor  // 추가
+@AllArgsConstructor // 추가
+public class BiometricLogCreateRequest {
 
         @NotNull(message = "디바이스 ID는 필수입니다.")
-        Integer deviceId,
+        private Integer deviceId;
 
         @NotNull(message = "임대 ID는 필수입니다.")
-        Long rentalId,
+        private Long rentalId;
 
         @NotNull(message = "사용자 ID는 필수입니다.")
-        Integer userId,
+        private Integer userId;
 
         @NotNull(message = "로그 날짜는 필수입니다.")
-        LocalDate logDate,
+        private LocalDate logDate;
 
         @NotNull(message = "일일 사용시간은 필수입니다.")
         @Min(value = 0, message = "일일 사용시간은 0 이상이어야 합니다.")
-        Integer dailyUsageMins,
+        private Integer dailyUsageMins;
 
-        BigDecimal avgRespRate,
+        private BigDecimal avgRespRate;
 
         @NotNull(message = "일일 걸음수는 필수입니다.")
         @Min(value = 0, message = "일일 걸음수는 0 이상이어야 합니다.")
-        Integer dailySteps,
+        private Integer dailySteps;
 
-        String remark
-) {
+        private String remark;
 }

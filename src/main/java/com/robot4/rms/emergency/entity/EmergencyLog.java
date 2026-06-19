@@ -70,14 +70,14 @@ public class EmergencyLog extends BaseEntity {
     ) {
         EmergencyLog log = new EmergencyLog();
 
-        log.deviceId = request.deviceId();
-        log.rentalId = request.rentalId();
-        log.userId = request.userId();
-        log.occurredAt = request.occurredAt();
+        log.deviceId = request.getDeviceId();
+        log.rentalId = request.getRentalId();
+        log.userId = request.getUserId();
+        log.occurredAt = request.getOccurredAt();
         log.emergencyTypeCd = emergencyTypeCd;
         log.severityCd = severityCd;
         log.actionStatusCd = actionStatusCd;
-        log.respRateAtEvent = request.respRateAtEvent();
+        log.respRateAtEvent = request.getRespRateAtEvent();
         log.actionContent = actionContent;
         log.remark = remark;
         log.deletedYn = "N";
@@ -97,14 +97,14 @@ public class EmergencyLog extends BaseEntity {
     ) {
         EmergencyLog log = new EmergencyLog();
 
-        log.deviceId = request.deviceId();
-        log.rentalId = request.rentalId();
-        log.userId = request.userId();
+        log.deviceId = request.getDeviceId();
+        log.rentalId = request.getRentalId();
+        log.userId = request.getUserId();
         log.occurredAt = occurredAt;
         log.emergencyTypeCd = emergencyTypeCd;
         log.severityCd = severityCd;
         log.actionStatusCd = actionStatusCd;
-        log.respRateAtEvent = request.respRateAtEvent();
+        log.respRateAtEvent = request.getRespRateAtEvent();
         log.actionContent = actionContent;
         log.remark = remark;
         log.deletedYn = "N";

@@ -1,42 +1,49 @@
 package com.robot4.rms.asrequest.dto;
 
 import jakarta.validation.constraints.Size;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 
-public record AsRequestUpdateRequest(
-        Integer deviceId,
-        Integer userId,
-        Integer centerId,
+@Getter
+@Builder
+@NoArgsConstructor  // 추가
+@AllArgsConstructor // 추가
+public class AsRequestUpdateRequest {
 
-        Integer checkManagerId,
+        private Integer deviceId;
+        private Integer userId;
+        private Integer centerId;
+        private Integer checkManagerId;
 
         @Size(max = 50, message = "점검 담당자명은 50자 이하이어야 합니다.")
-        String checkManagerNameSnapshot,
+        private String checkManagerNameSnapshot;
 
-        Integer repairManagerId,
+        private Integer repairManagerId;
 
         @Size(max = 50, message = "수리 담당자명은 50자 이하이어야 합니다.")
-        String repairManagerNameSnapshot,
+        private String repairManagerNameSnapshot;
 
         @Size(max = 30, message = "AS 요청 유형 코드는 30자 이하이어야 합니다.")
-        String requestTypeCd,
+        private String requestTypeCd;
 
         @Size(max = 30, message = "AS 요청 상태 코드는 30자 이하이어야 합니다.")
-        String requestStatusCd,
+        private String requestStatusCd;
 
-        LocalDateTime receivedAt,
-        LocalDateTime checkedAt,
-        LocalDateTime pickedUpAt,
-        LocalDateTime completedAt,
-        LocalDateTime sentToManagementCompanyAt,
-        LocalDateTime reshippedAt,
+        private LocalDateTime receivedAt;
+        private LocalDateTime checkedAt;
+        private LocalDateTime pickedUpAt;
+        private LocalDateTime completedAt;
+        private LocalDateTime sentToManagementCompanyAt;
+        private LocalDateTime reshippedAt;
 
         @Size(max = 100, message = "증상은 100자 이하이어야 합니다.")
-        String symptom,
+        private String symptom;
 
-        String requestDetail,
-        String processResultDetail,
-        String remark
-) {
+        private String requestDetail;
+        private String processResultDetail;
+        private String remark;
 }

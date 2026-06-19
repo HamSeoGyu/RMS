@@ -102,8 +102,8 @@ public class StoredFileService {
         StoredFile file = findManualFile(manualFileId);
 
         file.updateMetadata(
-                normalize(request.originalFileName()),
-                normalizeYnNullable(request.activeYn())
+                normalize(request.getOriginalFileName()),
+                normalizeYnNullable(request.getActiveYn())
         );
 
         return new ManualFileCommandResponse(file.getFileId());

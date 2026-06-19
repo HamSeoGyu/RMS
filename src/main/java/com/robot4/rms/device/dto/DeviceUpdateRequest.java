@@ -1,41 +1,42 @@
 package com.robot4.rms.device.dto;
 
-import jakarta.validation.constraints.Max;
-import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.NoArgsConstructor;
+import lombok.Getter;
 
 import java.time.LocalDateTime;
 
-public record DeviceUpdateRequest(
+@Getter
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class DeviceUpdateRequest {
 
-        Integer modelVersionId,
-
-        Integer centerId,
+        Integer modelVersionId;
+        Integer centerId;
 
         @Size(max = 100, message = "디바이스 ID는 100자 이하로 입력해 주세요.")
-        String deviceNo,
+        private String deviceNo;
 
         @Size(max = 30)
-        String deviceStatusCd,
+        private String deviceStatusCd;
 
         @Size(max = 30)
-        String rentalAvailabilityCd,
+        private String rentalAvailabilityCd;
 
         @Min(value = 0, message = "배터리는 0 이상이어야 합니다.")
         @Max(value = 100, message = "배터리는 100 이하이어야 합니다.")
-        Integer batteryLevel,
+        private Integer batteryLevel;
 
-        LocalDateTime warehousedAt,
-
-        String remark,
-
-        LocalDateTime sentToCenterAt,
+        private LocalDateTime warehousedAt;
+        private String remark;
+        private LocalDateTime sentToCenterAt;
 
         @Size(max = 30)
-        String shipmentStatusCd,
+        private String shipmentStatusCd;
 
-        LocalDateTime replacedAt,
-
-        String replacementReason
-) {
+        private LocalDateTime replacedAt;
+        private String replacementReason;
 }

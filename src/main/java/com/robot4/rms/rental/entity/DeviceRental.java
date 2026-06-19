@@ -81,21 +81,21 @@ public class DeviceRental extends BaseEntity {
     ) {
         DeviceRental rental = new DeviceRental();
 
-        rental.deviceId = request.deviceId();
-        rental.userId = request.userId();
-        rental.centerId = request.centerId();
-        rental.requestManagerId = request.requestManagerId();
-        rental.requestManagerNameSnapshot = request.requestManagerNameSnapshot();
-        rental.approvalManagerId = request.approvalManagerId();
-        rental.approvalManagerNameSnapshot = request.approvalManagerNameSnapshot();
-        rental.plannedStartAt = request.plannedStartAt();
-        rental.returnDueAt = request.returnDueAt();
-        rental.receivedAt = request.receivedAt();
-        rental.returnedAt = request.returnedAt();
+        rental.deviceId = request.getDeviceId();
+        rental.userId = request.getUserId();
+        rental.centerId = request.getCenterId();
+        rental.requestManagerId = request.getRequestManagerId();
+        rental.requestManagerNameSnapshot = request.getRequestManagerNameSnapshot();
+        rental.approvalManagerId = request.getApprovalManagerId();
+        rental.approvalManagerNameSnapshot = request.getApprovalManagerNameSnapshot();
+        rental.plannedStartAt = request.getPlannedStartAt();
+        rental.returnDueAt = request.getReturnDueAt();
+        rental.receivedAt = request.getReceivedAt();
+        rental.returnedAt = request.getReturnedAt();
         rental.wearingYn = wearingYn;
         rental.rentalStatusCd = rentalStatusCd;
-        rental.approvalStatusCd = request.approvalStatusCd();
-        rental.remark = request.remark();
+        rental.approvalStatusCd = request.getApprovalStatusCd();
+        rental.remark = request.getRemark();
         rental.deletedYn = "N";
         rental.activeYn = "Y";
 

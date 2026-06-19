@@ -52,9 +52,9 @@ public class CodeService {
 
     @Transactional
     public CodeGroupCommandResponse createCodeGroup(CodeGroupCreateRequest request) {
-        String codeGroupCd = requireText(request.codeGroupCd(), "코드 그룹 코드는 필수입니다.");
-        String codeGroupName = requireText(request.codeGroupName(), "코드 그룹명은 필수입니다.");
-        String activeYn = normalizeYn(request.activeYn(), "Y");
+        String codeGroupCd = requireText(request.getCodeGroupCd(), "코드 그룹 코드는 필수입니다.");
+        String codeGroupName = requireText(request.getCodeGroupName(), "코드 그룹명은 필수입니다.");
+        String activeYn = normalizeYn(request.getActiveYn(), "Y");
 
         if (codeRepository.existsByCodeGroupCdAndDeletedYn(codeGroupCd, "N")) {
             throw new BusinessException(ErrorCode.CODE_GROUP_DUPLICATED, "codeGroupCd=" + codeGroupCd);
@@ -64,7 +64,7 @@ public class CodeService {
                 codeGroupCd,
                 codeGroupName,
                 activeYn,
-                normalize(request.remark())
+                normalize(request.getRemark())
         );
 
         try {
@@ -85,9 +85,9 @@ public class CodeService {
                 .orElseThrow(() -> new BusinessException(ErrorCode.CODE_GROUP_NOT_FOUND, "codeId=" + codeId));
 
         codeGroup.update(
-                normalize(request.codeGroupName()),
-                normalizeYnNullable(request.activeYn()),
-                normalize(request.remark())
+                normalize(request.getCodeGroupName()),
+                normalizeYnNullable(request.getActiveYn()),
+                normalize(request.getRemark())
         );
 
         return new CodeGroupCommandResponse(codeGroup.getCodeId());
@@ -109,14 +109,14 @@ public class CodeService {
 
     @Transactional
     public CodeDetailCommandResponse createCodeDetail(CodeDetailCreateRequest request) {
-        Integer codeId = request.codeId();
+        Integer codeId = request.getCodeId();
 
         codeRepository.findByCodeIdAndDeletedYnAndActiveYn(codeId, "N", "Y")
                 .orElseThrow(() -> new BusinessException(ErrorCode.CODE_GROUP_INACTIVE, "codeId=" + codeId));
 
-        String codeValueCd = requireText(request.codeValueCd(), "코드값은 필수입니다.");
-        String codeName = requireText(request.codeName(), "코드명은 필수입니다.");
-        String activeYn = normalizeYn(request.activeYn(), "Y");
+        String codeValueCd = requireText(request.getCodeValueCd(), "코드값은 필수입니다.");
+        String codeName = requireText(request.getCodeName(), "코드명은 필수입니다.");
+        String activeYn = normalizeYn(request.getActiveYn(), "Y");
 
         if (codeDetailRepository.existsByCodeIdAndCodeValueCdAndDeletedYn(codeId, codeValueCd, "N")) {
             throw new BusinessException(
@@ -129,9 +129,9 @@ public class CodeService {
                 codeId,
                 codeValueCd,
                 codeName,
-                request.sortOrder(),
+                request.getSortOrder(),
                 activeYn,
-                normalize(request.remark())
+                normalize(request.getRemark())
         );
 
         try {
@@ -152,10 +152,10 @@ public class CodeService {
                 .orElseThrow(() -> new BusinessException(ErrorCode.CODE_DETAIL_NOT_FOUND, "codeDtlId=" + codeDtlId));
 
         codeDetail.update(
-                normalize(request.codeName()),
-                request.sortOrder(),
-                normalizeYnNullable(request.activeYn()),
-                normalize(request.remark())
+                normalize(request.getCodeName()),
+                request.getSortOrder(),
+                normalizeYnNullable(request.getActiveYn()),
+                normalize(request.getRemark())
         );
 
         return new CodeDetailCommandResponse(codeDetail.getCodeDtlId());

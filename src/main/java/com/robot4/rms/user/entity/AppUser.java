@@ -67,12 +67,12 @@ public class AppUser extends BaseEntity {
 
         user.userName = userName;
         user.userPhone = userPhone;
-        user.birthDate = request.birthDate();
-        user.gender = request.gender();
-        user.address = request.address();
-        user.addressDetail = request.addressDetail();
-        user.zipCode = request.zipCode();
-        user.joinedAt = request.joinedAt() == null ? LocalDateTime.now() : request.joinedAt();
+        user.birthDate = request.getBirthDate();
+        user.gender = request.getGender();
+        user.address = request.getAddress();
+        user.addressDetail = request.getAddressDetail();
+        user.zipCode = request.getZipCode();
+        user.joinedAt = request.getJoinedAt() == null ? LocalDateTime.now() : request.getJoinedAt();
         user.remark = remark;
         user.deletedYn = "N";
         user.activeYn = "Y";

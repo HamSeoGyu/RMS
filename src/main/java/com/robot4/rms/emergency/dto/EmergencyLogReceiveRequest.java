@@ -1,40 +1,43 @@
 package com.robot4.rms.emergency.dto;
 
-import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 
-public record EmergencyLogReceiveRequest(
+@Getter
+@Builder
+@NoArgsConstructor  // 추가
+@AllArgsConstructor // 추가
+public class EmergencyLogReceiveRequest {
 
         @NotNull(message = "디바이스 ID는 필수입니다.")
-        Integer deviceId,
+        private Integer deviceId;
 
         @NotNull(message = "임대 ID는 필수입니다.")
-        Long rentalId,
+        private Long rentalId;
 
         @NotNull(message = "사용자 ID는 필수입니다.")
-        Integer userId,
+        private Integer userId;
 
-        LocalDateTime occurredAt,
+        private LocalDateTime occurredAt;
 
         @NotBlank(message = "응급 유형 코드는 필수입니다.")
         @Size(max = 30)
-        String emergencyTypeCd,
+        private String emergencyTypeCd;
 
         @Size(max = 30)
-        String severityCd,
+        private String severityCd;
 
         @Size(max = 30)
-        String actionStatusCd,
+        private String actionStatusCd;
 
         @Min(value = 0, message = "응급 발생 당시 호흡수는 0 이상이어야 합니다.")
-        Integer respRateAtEvent,
+        private Integer respRateAtEvent;
 
-        String actionContent,
-
-        String remark
-) {
+        private String actionContent;
+        private String remark;
 }

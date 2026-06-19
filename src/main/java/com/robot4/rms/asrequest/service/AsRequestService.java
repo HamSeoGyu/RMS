@@ -109,20 +109,20 @@ public class AsRequestService {
 
     @Transactional
     public AsRequestCommandResponse createAsRequest(AsRequestCreateRequest request) {
-        referenceValidator.validateDeviceExists(request.deviceId());
-        referenceValidator.validateUserExists(request.userId());
-        referenceValidator.validateCenterExists(request.centerId());
+        referenceValidator.validateDeviceExists(request.getDeviceId());
+        referenceValidator.validateUserExists(request.getUserId());
+        referenceValidator.validateCenterExists(request.getCenterId());
 
         AsRequest asRequest = AsRequest.of(
                 request,
-                normalize(request.requestTypeCd()),
-                normalize(request.requestStatusCd()),
-                normalize(request.checkManagerNameSnapshot()),
-                normalize(request.repairManagerNameSnapshot()),
-                normalize(request.symptom()),
-                normalize(request.requestDetail()),
-                normalize(request.processResultDetail()),
-                normalize(request.remark())
+                normalize(request.getRequestTypeCd()),
+                normalize(request.getRequestStatusCd()),
+                normalize(request.getCheckManagerNameSnapshot()),
+                normalize(request.getRepairManagerNameSnapshot()),
+                normalize(request.getSymptom()),
+                normalize(request.getRequestDetail()),
+                normalize(request.getProcessResultDetail()),
+                normalize(request.getRemark())
         );
 
         AsRequest savedAsRequest = asRequestRepository.save(asRequest);
@@ -138,38 +138,38 @@ public class AsRequestService {
         AsRequest asRequest = asRequestRepository.findActiveById(asId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.AS_REQUEST_NOT_FOUND, "asId=" + asId));
 
-        if (request.deviceId() != null) {
-            referenceValidator.validateDeviceExists(request.deviceId());
+        if (request.getDeviceId() != null) {
+            referenceValidator.validateDeviceExists(request.getDeviceId());
         }
 
-        if (request.userId() != null) {
-            referenceValidator.validateUserExists(request.userId());
+        if (request.getUserId() != null) {
+            referenceValidator.validateUserExists(request.getUserId());
         }
 
-        if (request.centerId() != null) {
-            referenceValidator.validateCenterExists(request.centerId());
+        if (request.getCenterId() != null) {
+            referenceValidator.validateCenterExists(request.getCenterId());
         }
 
         asRequest.update(
-                request.deviceId(),
-                request.userId(),
-                request.centerId(),
-                request.checkManagerId(),
-                normalize(request.checkManagerNameSnapshot()),
-                request.repairManagerId(),
-                normalize(request.repairManagerNameSnapshot()),
-                normalize(request.requestTypeCd()),
-                normalize(request.requestStatusCd()),
-                request.receivedAt(),
-                request.checkedAt(),
-                request.pickedUpAt(),
-                request.completedAt(),
-                request.sentToManagementCompanyAt(),
-                request.reshippedAt(),
-                normalize(request.symptom()),
-                normalize(request.requestDetail()),
-                normalize(request.processResultDetail()),
-                normalize(request.remark())
+                request.getDeviceId(),
+                request.getUserId(),
+                request.getCenterId(),
+                request.getCheckManagerId(),
+                normalize(request.getCheckManagerNameSnapshot()),
+                request.getRepairManagerId(),
+                normalize(request.getRepairManagerNameSnapshot()),
+                normalize(request.getRequestTypeCd()),
+                normalize(request.getRequestStatusCd()),
+                request.getReceivedAt(),
+                request.getCheckedAt(),
+                request.getPickedUpAt(),
+                request.getCompletedAt(),
+                request.getSentToManagementCompanyAt(),
+                request.getReshippedAt(),
+                normalize(request.getSymptom()),
+                normalize(request.getRequestDetail()),
+                normalize(request.getProcessResultDetail()),
+                normalize(request.getRemark())
         );
 
         return new AsRequestCommandResponse(asRequest.getAsId());

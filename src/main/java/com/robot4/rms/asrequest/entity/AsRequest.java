@@ -104,21 +104,21 @@ public class AsRequest extends BaseEntity {
     ) {
         AsRequest asRequest = new AsRequest();
 
-        asRequest.deviceId = request.deviceId();
-        asRequest.userId = request.userId();
-        asRequest.centerId = request.centerId();
-        asRequest.checkManagerId = request.checkManagerId();
+        asRequest.deviceId = request.getDeviceId();
+        asRequest.userId = request.getUserId();
+        asRequest.centerId = request.getCenterId();
+        asRequest.checkManagerId = request.getCheckManagerId();
         asRequest.checkManagerNameSnapshot = checkManagerNameSnapshot;
-        asRequest.repairManagerId = request.repairManagerId();
+        asRequest.repairManagerId = request.getRepairManagerId();
         asRequest.repairManagerNameSnapshot = repairManagerNameSnapshot;
         asRequest.requestTypeCd = requestTypeCd;
         asRequest.requestStatusCd = requestStatusCd == null ? "REQUESTED" : requestStatusCd;
-        asRequest.receivedAt = request.receivedAt() == null ? LocalDateTime.now() : request.receivedAt();
-        asRequest.checkedAt = request.checkedAt();
-        asRequest.pickedUpAt = request.pickedUpAt();
-        asRequest.completedAt = request.completedAt();
-        asRequest.sentToManagementCompanyAt = request.sentToManagementCompanyAt();
-        asRequest.reshippedAt = request.reshippedAt();
+        asRequest.receivedAt = request.getReceivedAt() == null ? LocalDateTime.now() : request.getReceivedAt();
+        asRequest.checkedAt = request.getCheckedAt();
+        asRequest.pickedUpAt = request.getPickedUpAt();
+        asRequest.completedAt = request.getCompletedAt();
+        asRequest.sentToManagementCompanyAt = request.getSentToManagementCompanyAt();
+        asRequest.reshippedAt = request.getReshippedAt();
         asRequest.symptom = symptom;
         asRequest.requestDetail = requestDetail;
         asRequest.processResultDetail = processResultDetail;

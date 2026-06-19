@@ -82,20 +82,20 @@ public class DrValueIntegration {
 
             DrValueCurrentRentalRow rental = rentalOpt.get();
 
-            BiometricStatusReceiveRequest request = new BiometricStatusReceiveRequest(
-                    rental.getDeviceId(),
-                    rental.getRentalId(),
-                    rental.getUserId(),
-                    toBatteryLevel(report.battery()),
-                    "Y",
-                    BigDecimal.valueOf(report.breathRate()),
-                    null,
-                    toIntegerSafely(report.stepCount()),
-                    BigDecimal.valueOf(report.gpsLatitude()),
-                    BigDecimal.valueOf(report.gpsLongitude()),
-                    null,
-                    toLocalDateTime(report.timestamp())
-            );
+            BiometricStatusReceiveRequest request = BiometricStatusReceiveRequest.builder()
+                    .deviceId(rental.getDeviceId())
+                    .rentalId(rental.getRentalId())
+                    .userId(rental.getUserId())
+                    .batteryLevel(toBatteryLevel(report.battery()))
+                    .wearingYn("Y")
+                    .respRate(BigDecimal.valueOf(report.breathRate()))
+                    .heartRate(null)
+                    .stepCount(toIntegerSafely(report.stepCount()))
+                    .latitude(BigDecimal.valueOf(report.gpsLatitude()))
+                    .longitude(BigDecimal.valueOf(report.gpsLongitude()))
+                    .locationAddress(null)
+                    .lastReceivedAt(toLocalDateTime(report.timestamp()))
+                    .build();
 
             biometricService.receiveCurrentStatus(request);
 
@@ -159,18 +159,18 @@ public class DrValueIntegration {
 
             DrValueCurrentRentalRow rental = rentalOpt.get();
 
-            EmergencyLogReceiveRequest request = new EmergencyLogReceiveRequest(
-                    rental.getDeviceId(),
-                    rental.getRentalId(),
-                    rental.getUserId(),
-                    toLocalDateTime(emergency.timestamp()),
-                    resolveEmergencyTypeCd(emergency),
-                    "HIGH",
-                    "RECEIVED",
-                    null,
-                    emergency.emergencyLabel(),
-                    "DrValue 응급 메시지 수신"
-            );
+            EmergencyLogReceiveRequest request = EmergencyLogReceiveRequest.builder()
+                    .deviceId(rental.getDeviceId())
+                    .rentalId(rental.getRentalId())
+                    .userId(rental.getUserId())
+                    .occurredAt(toLocalDateTime(emergency.timestamp()))
+                    .emergencyTypeCd(resolveEmergencyTypeCd(emergency))
+                    .severityCd("HIGH")
+                    .actionStatusCd("RECEIVED")
+                    .respRateAtEvent(null)
+                    .actionContent(emergency.emergencyLabel())
+                    .remark("DrValue 응급 메시지 수신")
+                    .build();
 
             emergencyService.receiveEmergencyLog(request);
 

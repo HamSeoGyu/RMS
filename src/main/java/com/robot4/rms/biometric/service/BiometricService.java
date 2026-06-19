@@ -159,38 +159,38 @@ public class BiometricService {
      */
     @Transactional
     public BiometricLogCommandResponse createBiometricLog(BiometricLogCreateRequest request) {
-        referenceValidator.validateDeviceExists(request.deviceId());
-        referenceValidator.validateRentalExists(request.rentalId());
-        referenceValidator.validateUserExists(request.userId());
+        referenceValidator.validateDeviceExists(request.getDeviceId());
+        referenceValidator.validateRentalExists(request.getRentalId());
+        referenceValidator.validateUserExists(request.getUserId());
         referenceValidator.validateRentalMapping(
-                request.rentalId(),
-                request.deviceId(),
-                request.userId()
+                request.getRentalId(),
+                request.getDeviceId(),
+                request.getUserId()
         );
 
         if (biometricRepository.countActiveDailyLog(
-                request.deviceId(),
-                request.userId(),
-                request.logDate()
+                request.getDeviceId(),
+                request.getUserId(),
+                request.getLogDate()
         ) > 0) {
             throw new BusinessException(
                     ErrorCode.BIOMETRIC_LOG_DUPLICATED,
-                    "deviceId=" + request.deviceId()
-                            + ", userId=" + request.userId()
-                            + ", logDate=" + request.logDate()
+                    "deviceId=" + request.getDeviceId()
+                            + ", userId=" + request.getUserId()
+                            + ", logDate=" + request.getLogDate()
             );
         }
 
-        BiometricLog biometricLog = BiometricLog.of(request, normalize(request.remark()));
+        BiometricLog biometricLog = BiometricLog.of(request, normalize(request.getRemark()));
 
         try {
             BiometricLog savedLog = biometricRepository.save(biometricLog);
             return new BiometricLogCommandResponse(savedLog.getLogId());
         } catch (DataIntegrityViolationException e) {
             throw new BusinessException(ErrorCode.BIOMETRIC_LOG_DUPLICATED,
-                    "동시 요청으로 인한 중복입니다. deviceId=" + request.deviceId()
-                            + ", userId=" + request.userId()
-                            + ", logDate=" + request.logDate());
+                    "동시 요청으로 인한 중복입니다. deviceId=" + request.getDeviceId()
+                            + ", userId=" + request.getUserId()
+                            + ", logDate=" + request.getLogDate());
         }
     }
 
@@ -206,41 +206,41 @@ public class BiometricService {
         BiometricLog biometricLog = biometricRepository.findActiveLogById(logId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.BIOMETRIC_LOG_NOT_FOUND, "logId=" + logId));
 
-        if (request.deviceId() != null) {
-            referenceValidator.validateDeviceExists(request.deviceId());
+        if (request.getDeviceId() != null) {
+            referenceValidator.validateDeviceExists(request.getDeviceId());
         }
 
-        if (request.rentalId() != null) {
-            referenceValidator.validateRentalExists(request.rentalId());
+        if (request.getRentalId() != null) {
+            referenceValidator.validateRentalExists(request.getRentalId());
         }
 
-        if (request.userId() != null) {
-            referenceValidator.validateUserExists(request.userId());
+        if (request.getUserId() != null) {
+            referenceValidator.validateUserExists(request.getUserId());
         }
 
-        Integer finalDeviceId = request.deviceId() != null
-                ? request.deviceId()
+        Integer finalDeviceId = request.getDeviceId() != null
+                ? request.getDeviceId()
                 : biometricLog.getDeviceId();
 
-        Long finalRentalId = request.rentalId() != null
-                ? request.rentalId()
+        Long finalRentalId = request.getRentalId() != null
+                ? request.getRentalId()
                 : biometricLog.getRentalId();
 
-        Integer finalUserId = request.userId() != null
-                ? request.userId()
+        Integer finalUserId = request.getUserId() != null
+                ? request.getUserId()
                 : biometricLog.getUserId();
 
         referenceValidator.validateRentalMapping(finalRentalId, finalDeviceId, finalUserId);
 
         biometricLog.update(
-                request.deviceId(),
-                request.rentalId(),
-                request.userId(),
-                request.logDate(),
-                request.dailyUsageMins(),
-                request.avgRespRate(),
-                request.dailySteps(),
-                normalize(request.remark())
+                request.getDeviceId(),
+                request.getRentalId(),
+                request.getUserId(),
+                request.getLogDate(),
+                request.getDailyUsageMins(),
+                request.getAvgRespRate(),
+                request.getDailySteps(),
+                normalize(request.getRemark())
         );
 
         return new BiometricLogCommandResponse(biometricLog.getLogId());
@@ -267,44 +267,44 @@ public class BiometricService {
      */
     @Transactional
     public BiometricStatusReceiveResponse receiveCurrentStatus(BiometricStatusReceiveRequest request) {
-        referenceValidator.validateDeviceExists(request.deviceId());
-        referenceValidator.validateRentalExists(request.rentalId());
-        referenceValidator.validateUserExists(request.userId());
+        referenceValidator.validateDeviceExists(request.getDeviceId());
+        referenceValidator.validateRentalExists(request.getRentalId());
+        referenceValidator.validateUserExists(request.getUserId());
         referenceValidator.validateRentalMapping(
-                request.rentalId(),
-                request.deviceId(),
-                request.userId()
+                request.getRentalId(),
+                request.getDeviceId(),
+                request.getUserId()
         );
 
-        String normalizedWearingYn = normalize(request.wearingYn());
+        String normalizedWearingYn = normalize(request.getWearingYn());
         String finalWearingYn = normalizedWearingYn == null ? "N" : normalizedWearingYn;
 
         BiometricCurrentStatus currentStatus;
 
         var currentStatusOpt = biometricCurrentStatusRepository
-                .findByDeviceIdForReceive(request.deviceId());
+                .findByDeviceIdForReceive(request.getDeviceId());
 
         if (currentStatusOpt.isPresent()) {
             currentStatus = currentStatusOpt.get();
 
             currentStatus.receive(
-                    request.rentalId(),
-                    request.userId(),
-                    request.batteryLevel(),
+                    request.getRentalId(),
+                    request.getUserId(),
+                    request.getBatteryLevel(),
                     finalWearingYn,
-                    request.respRate(),
-                    request.heartRate(),
-                    request.stepCount(),
-                    request.latitude(),
-                    request.longitude(),
-                    normalize(request.locationAddress()),
-                    request.lastReceivedAt()
+                    request.getRespRate(),
+                    request.getHeartRate(),
+                    request.getStepCount(),
+                    request.getLatitude(),
+                    request.getLongitude(),
+                    normalize(request.getLocationAddress()),
+                    request.getLastReceivedAt()
             );
         } else {
             currentStatus = BiometricCurrentStatus.of(
                     request,
                     finalWearingYn,
-                    normalize(request.locationAddress())
+                    normalize(request.getLocationAddress())
             );
         }
 
@@ -316,24 +316,24 @@ public class BiometricService {
     }
 
     private void saveOrUpdateDailyBiometricLog(BiometricStatusReceiveRequest request) {
-        LocalDate logDate = resolveLogDate(request.lastReceivedAt());
+        LocalDate logDate = resolveLogDate(request.getLastReceivedAt());
 
         BiometricLog biometricLog = biometricRepository.findTodayLogForReceive(
-                request.deviceId(),
-                request.userId(),
+                request.getDeviceId(),
+                request.getUserId(),
                 logDate
         ).orElseGet(() -> BiometricLog.ofAuto(
-                request.deviceId(),
-                request.rentalId(),
-                request.userId(),
+                request.getDeviceId(),
+                request.getRentalId(),
+                request.getUserId(),
                 logDate,
-                request.respRate(),
-                request.stepCount()
+                request.getRespRate(),
+                request.getStepCount()
         ));
 
         biometricLog.applyReceivedStatus(
-                request.respRate(),
-                request.stepCount()
+                request.getRespRate(),
+                request.getStepCount()
         );
 
         biometricRepository.save(biometricLog);

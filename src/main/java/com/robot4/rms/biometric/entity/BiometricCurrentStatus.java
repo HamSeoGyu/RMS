@@ -72,20 +72,20 @@ public class BiometricCurrentStatus extends BaseEntity {
     ) {
         BiometricCurrentStatus status = new BiometricCurrentStatus();
 
-        status.deviceId = request.deviceId();
-        status.rentalId = request.rentalId();
-        status.userId = request.userId();
-        status.batteryLevel = request.batteryLevel();
+        status.deviceId = request.getDeviceId();
+        status.rentalId = request.getRentalId();
+        status.userId = request.getUserId();
+        status.batteryLevel = request.getBatteryLevel();
         status.wearingYn = wearingYn;
-        status.respRate = request.respRate();
-        status.heartRate = request.heartRate();
-        status.stepCount = request.stepCount();
-        status.latitude = request.latitude();
-        status.longitude = request.longitude();
+        status.respRate = request.getRespRate();
+        status.heartRate = request.getHeartRate();
+        status.stepCount = request.getStepCount();
+        status.latitude = request.getLatitude();
+        status.longitude = request.getLongitude();
         status.locationAddress = locationAddress;
-        status.lastReceivedAt = request.lastReceivedAt() == null
+        status.lastReceivedAt = request.getLastReceivedAt() == null
                 ? LocalDateTime.now()
-                : request.lastReceivedAt();
+                : request.getLastReceivedAt();
         status.deletedYn = "N";
         status.activeYn = "Y";
 

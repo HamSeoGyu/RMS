@@ -128,22 +128,22 @@ public class EmergencyService {
     }
     @Transactional
     public EmergencyLogCommandResponse createEmergencyLog(EmergencyLogCreateRequest request) {
-        referenceValidator.validateDeviceExists(request.deviceId());
-        referenceValidator.validateRentalExists(request.rentalId());
-        referenceValidator.validateUserExists(request.userId());
+        referenceValidator.validateDeviceExists(request.getDeviceId());
+        referenceValidator.validateRentalExists(request.getRentalId());
+        referenceValidator.validateUserExists(request.getUserId());
         referenceValidator.validateRentalMapping(
-                request.rentalId(),
-                request.deviceId(),
-                request.userId()
+                request.getRentalId(),
+                request.getDeviceId(),
+                request.getUserId()
         );
 
         EmergencyLog emergencyLog = EmergencyLog.of(
                 request,
-                requireText(request.emergencyTypeCd(), "응급 유형 코드는 필수입니다."),
-                normalize(request.severityCd()),
-                normalize(request.actionStatusCd()),
-                normalize(request.actionContent()),
-                normalize(request.remark())
+                requireText(request.getEmergencyTypeCd(), "응급 유형 코드는 필수입니다."),
+                normalize(request.getSeverityCd()),
+                normalize(request.getActionStatusCd()),
+                normalize(request.getActionContent()),
+                normalize(request.getRemark())
         );
 
         EmergencyLog savedLog = emergencyLogRepository.save(emergencyLog);
@@ -159,43 +159,43 @@ public class EmergencyService {
         EmergencyLog emergencyLog = emergencyLogRepository.findActiveLogById(emergencyLogId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.EMERGENCY_LOG_NOT_FOUND, "emergencyLogId=" + emergencyLogId));
 
-        if (request.deviceId() != null) {
-            referenceValidator.validateDeviceExists(request.deviceId());
+        if (request.getDeviceId() != null) {
+            referenceValidator.validateDeviceExists(request.getDeviceId());
         }
 
-        if (request.rentalId() != null) {
-            referenceValidator.validateRentalExists(request.rentalId());
+        if (request.getRentalId() != null) {
+            referenceValidator.validateRentalExists(request.getRentalId());
         }
 
-        if (request.userId() != null) {
-            referenceValidator.validateUserExists(request.userId());
+        if (request.getUserId() != null) {
+            referenceValidator.validateUserExists(request.getUserId());
         }
 
-        Integer finalDeviceId = request.deviceId() != null
-                ? request.deviceId()
+        Integer finalDeviceId = request.getDeviceId() != null
+                ? request.getDeviceId()
                 : emergencyLog.getDeviceId();
 
-        Long finalRentalId = request.rentalId() != null
-                ? request.rentalId()
+        Long finalRentalId = request.getRentalId() != null
+                ? request.getRentalId()
                 : emergencyLog.getRentalId();
 
-        Integer finalUserId = request.userId() != null
-                ? request.userId()
+        Integer finalUserId = request.getUserId() != null
+                ? request.getUserId()
                 : emergencyLog.getUserId();
 
         referenceValidator.validateRentalMapping(finalRentalId, finalDeviceId, finalUserId);
 
         emergencyLog.update(
-                request.deviceId(),
-                request.rentalId(),
-                request.userId(),
-                request.occurredAt(),
-                normalize(request.emergencyTypeCd()),
-                normalize(request.severityCd()),
-                normalize(request.actionStatusCd()),
-                request.respRateAtEvent(),
-                normalize(request.actionContent()),
-                normalize(request.remark())
+                request.getDeviceId(),
+                request.getRentalId(),
+                request.getUserId(),
+                request.getOccurredAt(),
+                normalize(request.getEmergencyTypeCd()),
+                normalize(request.getSeverityCd()),
+                normalize(request.getActionStatusCd()),
+                request.getRespRateAtEvent(),
+                normalize(request.getActionContent()),
+                normalize(request.getRemark())
         );
 
         return new EmergencyLogCommandResponse(emergencyLog.getEmergencyLogId());
@@ -219,20 +219,20 @@ public class EmergencyService {
      */
     @Transactional
     public EmergencyLogReceiveResponse receiveEmergencyLog(EmergencyLogReceiveRequest request) {
-        referenceValidator.validateDeviceExists(request.deviceId());
-        referenceValidator.validateRentalExists(request.rentalId());
-        referenceValidator.validateUserExists(request.userId());
+        referenceValidator.validateDeviceExists(request.getDeviceId());
+        referenceValidator.validateRentalExists(request.getRentalId());
+        referenceValidator.validateUserExists(request.getUserId());
         referenceValidator.validateRentalMapping(
-                request.rentalId(),
-                request.deviceId(),
-                request.userId()
+                request.getRentalId(),
+                request.getDeviceId(),
+                request.getUserId()
         );
 
-        LocalDateTime occurredAt = request.occurredAt() == null
+        LocalDateTime occurredAt = request.getOccurredAt() == null
                 ? LocalDateTime.now()
-                : request.occurredAt();
+                : request.getOccurredAt();
 
-        String actionStatusCd = normalize(request.actionStatusCd());
+        String actionStatusCd = normalize(request.getActionStatusCd());
         if (actionStatusCd == null) {
             actionStatusCd = "RECEIVED";
         }
@@ -240,11 +240,11 @@ public class EmergencyService {
         EmergencyLog emergencyLog = EmergencyLog.ofReceive(
                 request,
                 occurredAt,
-                requireText(request.emergencyTypeCd(), "응급 유형 코드는 필수입니다."),
+                requireText(request.getEmergencyTypeCd(), "응급 유형 코드는 필수입니다."),
                 actionStatusCd,
-                normalize(request.severityCd()),
-                normalize(request.actionContent()),
-                normalize(request.remark())
+                normalize(request.getSeverityCd()),
+                normalize(request.getActionContent()),
+                normalize(request.getRemark())
         );
 
         EmergencyLog savedLog = emergencyLogRepository.save(emergencyLog);

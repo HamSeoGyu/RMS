@@ -1,51 +1,56 @@
 package com.robot4.rms.rental.dto;
 
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 
-public record RentalCreateRequest(
+@Getter
+@Builder
+@NoArgsConstructor  // 추가
+@AllArgsConstructor // 추가
+public class RentalCreateRequest {
 
         @NotNull(message = "디바이스 ID는 필수입니다.")
-        Integer deviceId,
+        private Integer deviceId;
 
         @NotNull(message = "사용자 ID는 필수입니다.")
-        Integer userId,
+        private Integer userId;
 
         @NotNull(message = "지점 ID는 필수입니다.")
-        Integer centerId,
+        private Integer centerId;
 
-        Integer requestManagerId,
-
-        @Size(max = 50)
-        String requestManagerNameSnapshot,
-
-        Integer approvalManagerId,
+        private Integer requestManagerId;
 
         @Size(max = 50)
-        String approvalManagerNameSnapshot,
+        private String requestManagerNameSnapshot;
 
-        LocalDateTime plannedStartAt,
+        private Integer approvalManagerId;
 
-        LocalDateTime returnDueAt,
+        @Size(max = 50)
+        private String approvalManagerNameSnapshot;
 
-        LocalDateTime receivedAt,
+        private LocalDateTime plannedStartAt;
 
-        LocalDateTime returnedAt,
+        private LocalDateTime returnDueAt;
+
+        private LocalDateTime receivedAt;
+
+        private LocalDateTime returnedAt;
 
         @NotBlank(message = "착용 여부는 필수입니다.")
         @Size(max = 1)
-        String wearingYn,
+        private String wearingYn;
 
         @NotBlank(message = "임대 상태 코드는 필수입니다.")
         @Size(max = 30)
-        String rentalStatusCd,
+        private String rentalStatusCd;
 
         @Size(max = 30)
-        String approvalStatusCd,
+        private String approvalStatusCd;
 
-        String remark
-) {
+        private String remark;
 }

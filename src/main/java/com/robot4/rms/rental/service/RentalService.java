@@ -97,14 +97,14 @@ public class RentalService {
      */
     @Transactional
     public RentalCommandResponse createRental(RentalCreateRequest request) {
-        validateDeviceExists(request.deviceId());
-        validateCenterExists(request.centerId());
-        validateUserExists(request.userId());
+        validateDeviceExists(request.getDeviceId());
+        validateCenterExists(request.getCenterId());
+        validateUserExists(request.getUserId());
 
         DeviceRental rental = DeviceRental.of(
                 request,
-                requireText(request.wearingYn(), "착용 여부는 필수입니다."),
-                requireText(request.rentalStatusCd(), "임대 상태 코드는 필수입니다.")
+                requireText(request.getWearingYn(), "착용 여부는 필수입니다."),
+                requireText(request.getRentalStatusCd(), "임대 상태 코드는 필수입니다.")
         );
 
         DeviceRental savedRental = deviceRentalRepository.save(rental);
@@ -122,34 +122,34 @@ public class RentalService {
         DeviceRental rental = deviceRentalRepository.findActiveById(rentalId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.RENTAL_NOT_FOUND, "rentalId=" + rentalId));
 
-        if (request.deviceId() != null) {
-            validateDeviceExists(request.deviceId());
+        if (request.getDeviceId() != null) {
+            validateDeviceExists(request.getDeviceId());
         }
 
-        if (request.centerId() != null) {
-            validateCenterExists(request.centerId());
+        if (request.getCenterId() != null) {
+            validateCenterExists(request.getCenterId());
         }
 
-        if (request.userId() != null) {
-            validateUserExists(request.userId());
+        if (request.getUserId() != null) {
+            validateUserExists(request.getUserId());
         }
 
         rental.update(
-                request.deviceId(),
-                request.userId(),
-                request.centerId(),
-                request.requestManagerId(),
-                normalize(request.requestManagerNameSnapshot()),
-                request.approvalManagerId(),
-                normalize(request.approvalManagerNameSnapshot()),
-                request.plannedStartAt(),
-                request.returnDueAt(),
-                request.receivedAt(),
-                request.returnedAt(),
-                normalize(request.wearingYn()),
-                normalize(request.rentalStatusCd()),
-                normalize(request.approvalStatusCd()),
-                normalize(request.remark())
+                request.getDeviceId(),
+                request.getUserId(),
+                request.getCenterId(),
+                request.getRequestManagerId(),
+                normalize(request.getRequestManagerNameSnapshot()),
+                request.getApprovalManagerId(),
+                normalize(request.getApprovalManagerNameSnapshot()),
+                request.getPlannedStartAt(),
+                request.getReturnDueAt(),
+                request.getReceivedAt(),
+                request.getReturnedAt(),
+                normalize(request.getWearingYn()),
+                normalize(request.getRentalStatusCd()),
+                normalize(request.getApprovalStatusCd()),
+                normalize(request.getRemark())
         );
 
         syncDeviceByRentalStatus(rental);
