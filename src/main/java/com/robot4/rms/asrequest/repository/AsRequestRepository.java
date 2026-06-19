@@ -53,6 +53,11 @@ public interface AsRequestRepository extends JpaRepository<AsRequest, Long> {
             ar.as_id as asId,
             ar.device_id as deviceId,
             d.device_no as deviceNo,
+            d.sent_to_center_at as sentToCenterAt,
+            m.model_id as modelId,
+            m.model_name as modelName,
+            mv.model_version_id as modelVersionId,
+            mv.model_version as modelVersion,
             ar.user_id as userId,
             u.user_name as userName,
             ar.center_id as centerId,
@@ -78,6 +83,8 @@ public interface AsRequestRepository extends JpaRepository<AsRequest, Long> {
             ar.updated_at as updatedAt
         from as_request ar
         join device d on d.device_id = ar.device_id
+        join device_model_version mv on mv.model_version_id = d.model_version_id
+        join device_model m on m.model_id = mv.model_id
         join app_user u on u.user_id = ar.user_id
         join center c on c.center_id = ar.center_id
         where ar.deleted_yn = 'N'
@@ -93,6 +100,7 @@ public interface AsRequestRepository extends JpaRepository<AsRequest, Long> {
                 or d.device_no like concat('%', :searchKeyword, '%')
                 or u.user_name like concat('%', :searchKeyword, '%')
                 or c.center_name like concat('%', :searchKeyword, '%')
+                or m.model_name like concat('%', :searchKeyword, '%')
                 or ar.symptom like concat('%', :searchKeyword, '%')
                 or ar.request_detail like concat('%', :searchKeyword, '%')
               )
@@ -102,6 +110,8 @@ public interface AsRequestRepository extends JpaRepository<AsRequest, Long> {
         select count(*)
         from as_request ar
         join device d on d.device_id = ar.device_id
+        join device_model_version mv on mv.model_version_id = d.model_version_id
+        join device_model m on m.model_id = mv.model_id
         join app_user u on u.user_id = ar.user_id
         join center c on c.center_id = ar.center_id
         where ar.deleted_yn = 'N'
@@ -117,6 +127,7 @@ public interface AsRequestRepository extends JpaRepository<AsRequest, Long> {
                 or d.device_no like concat('%', :searchKeyword, '%')
                 or u.user_name like concat('%', :searchKeyword, '%')
                 or c.center_name like concat('%', :searchKeyword, '%')
+                or m.model_name like concat('%', :searchKeyword, '%')
                 or ar.symptom like concat('%', :searchKeyword, '%')
                 or ar.request_detail like concat('%', :searchKeyword, '%')
               )
@@ -139,6 +150,11 @@ public interface AsRequestRepository extends JpaRepository<AsRequest, Long> {
             ar.as_id as asId,
             ar.device_id as deviceId,
             d.device_no as deviceNo,
+            d.sent_to_center_at as sentToCenterAt,
+            m.model_id as modelId,
+            m.model_name as modelName,
+            mv.model_version_id as modelVersionId,
+            mv.model_version as modelVersion,
             ar.user_id as userId,
             u.user_name as userName,
             ar.center_id as centerId,
@@ -164,6 +180,8 @@ public interface AsRequestRepository extends JpaRepository<AsRequest, Long> {
             ar.updated_at as updatedAt
         from as_request ar
         join device d on d.device_id = ar.device_id
+        join device_model_version mv on mv.model_version_id = d.model_version_id
+        join device_model m on m.model_id = mv.model_id
         join app_user u on u.user_id = ar.user_id
         join center c on c.center_id = ar.center_id
         where ar.as_id = :asId
@@ -178,4 +196,46 @@ public interface AsRequestRepository extends JpaRepository<AsRequest, Long> {
           and ar.deletedYn = 'N'
         """)
     Optional<AsRequest> findActiveById(@Param("asId") Long asId);
+
+    @Query(value = """
+        select
+            c.center_id as centerId,
+            c.center_name as centerName,
+            (
+                select count(*)
+                from device d
+                where d.center_id = c.center_id
+                  and d.deleted_yn = 'N'
+                  and d.active_yn = 'Y'
+            ) as deviceCount,
+            (
+                select count(*)
+                from as_request ar
+                where ar.center_id = c.center_id
+                  and ar.deleted_yn = 'N'
+                  and ar.active_yn = 'Y'
+            ) as asTotalCount,
+            (
+                select count(*)
+                from as_request ar
+                where ar.center_id = c.center_id
+                  and ar.request_status_cd = 'RECEIVED'
+                  and ar.deleted_yn = 'N'
+                  and ar.active_yn = 'Y'
+            ) as asReceivedCount,
+            (
+                select count(*)
+                from as_request ar
+                where ar.center_id = c.center_id
+                  and ar.request_status_cd in ('CHECKED', 'PICKED_UP', 'SENT_MC', 'REPAIRING', 'HOLD')
+                  and ar.deleted_yn = 'N'
+                  and ar.active_yn = 'Y'
+            ) as asInProgressCount
+        from center c
+        where c.deleted_yn = 'N'
+          and c.active_yn = 'Y'
+          and (:searchKeyword is null or c.center_name like concat('%', :searchKeyword, '%'))
+        order by c.center_name asc
+        """, nativeQuery = true)
+    List<AsCountByCenterRow> countAsByCenter(@Param("searchKeyword") String searchKeyword);
 }

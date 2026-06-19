@@ -43,6 +43,7 @@ public enum ErrorCode {
     RENTAL_COMPANY_NOT_FOUND(HttpStatus.NOT_FOUND, "존재하지 않는 렌탈 업체입니다."),
     MANAGEMENT_COMPANY_NOT_FOUND(HttpStatus.NOT_FOUND, "존재하지 않는 관리업체입니다."),
     CENTER_MANAGER_NOT_FOUND(HttpStatus.NOT_FOUND, "존재하지 않는 센터 담당자입니다."),
+    CENTER_PRIMARY_MANAGER_DUPLICATED(HttpStatus.BAD_REQUEST, "해당 센터에는 이미 주담당자가 존재합니다."),
     MANAGEMENT_COMPANY_MANAGER_NOT_FOUND(HttpStatus.NOT_FOUND, "존재하지 않는 관리업체 담당자입니다."),
 
     // 공통코드

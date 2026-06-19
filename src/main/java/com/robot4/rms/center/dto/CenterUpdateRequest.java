@@ -5,6 +5,8 @@ public record CenterUpdateRequest(
         String centerTypeCd,
         String headquartersYn,
         String representativePhone,
+        String representativeFax,
+        String centerHeadName,
         String address,
         String addressDetail,
         String zipCode,
