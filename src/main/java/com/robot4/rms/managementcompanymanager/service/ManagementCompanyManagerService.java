@@ -63,14 +63,7 @@ public class ManagementCompanyManagerService {
         ManagementCompanyManager m = managerRepository.findByManagerIdAndDeletedYn(id, "N")
                 .orElseThrow(() -> new BusinessException(ErrorCode.MANAGEMENT_COMPANY_MANAGER_NOT_FOUND));
 
-        if (request.managerName() != null) m.setManagerName(normalize(request.managerName()));
-        if (request.managerRole() != null) m.setManagerRole(normalize(request.managerRole()));
-        if (request.managerPhone() != null) m.setManagerPhone(normalize(request.managerPhone()));
-        if (request.managerEmail() != null) m.setManagerEmail(normalize(request.managerEmail()));
-        if (request.sortOrder() != null) m.setSortOrder(request.sortOrder());
-        if (request.activeYn() != null) m.setActiveYn(normalizeYnNullable(request.activeYn()));
-        if (request.remark() != null) m.setRemark(normalize(request.remark()));
-
+        m.updateInfo(request, normalizeYnNullable(request.activeYn()));
         return ApiResponse.ok("담당자 정보가 수정되었습니다.", null);
     }
 
@@ -79,10 +72,7 @@ public class ManagementCompanyManagerService {
         ManagementCompanyManager m = managerRepository.findByManagerIdAndDeletedYn(id, "N")
                 .orElseThrow(() -> new BusinessException(ErrorCode.MANAGEMENT_COMPANY_MANAGER_NOT_FOUND));
 
-        m.setDeletedYn("Y");
-        m.setActiveYn("N");
-        m.setDeletedAt(LocalDateTime.now());
-
+        m.deleteEntity();
         return ApiResponse.ok("담당자가 삭제되었습니다.", null);
     }
 
@@ -91,7 +81,7 @@ public class ManagementCompanyManagerService {
         ManagementCompanyManager m = managerRepository.findByManagerIdAndDeletedYn(id, "N")
                 .orElseThrow(() -> new BusinessException(ErrorCode.MANAGEMENT_COMPANY_MANAGER_NOT_FOUND));
 
-        m.setActiveYn(normalizeYnNullable(activeYn));
+        m.changeActivation(normalizeYnNullable(activeYn));
         return ApiResponse.ok("사용 여부가 변경되었습니다.", null);
     }
 }

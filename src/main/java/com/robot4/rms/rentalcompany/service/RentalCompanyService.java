@@ -66,15 +66,7 @@ public class RentalCompanyService {
         RentalCompany r = rentalCompanyRepository.findByRentalCompanyIdAndDeletedYn(id, "N")
                 .orElseThrow(() -> new BusinessException(ErrorCode.RENTAL_COMPANY_NOT_FOUND, "rentalCompanyId=" + id));
 
-        if (request.companyName() != null) r.setCompanyName(normalize(request.companyName()));
-        if (request.businessRegistrationNo() != null) r.setBusinessRegistrationNo(normalize(request.businessRegistrationNo()));
-        if (request.representativePhone() != null) r.setRepresentativePhone(normalize(request.representativePhone()));
-        if (request.address() != null) r.setAddress(normalize(request.address()));
-        if (request.addressDetail() != null) r.setAddressDetail(normalize(request.addressDetail()));
-        if (request.zipCode() != null) r.setZipCode(normalize(request.zipCode()));
-        if (request.activeYn() != null) r.setActiveYn(normalizeYnNullable(request.activeYn()));
-        if (request.remark() != null) r.setRemark(normalize(request.remark()));
-
+        r.updateInfo(request, normalizeYnNullable(request.activeYn()));
         return ApiResponse.ok("임대업체 정보가 수정되었습니다.", null);
     }
 
@@ -83,10 +75,7 @@ public class RentalCompanyService {
         RentalCompany r = rentalCompanyRepository.findByRentalCompanyIdAndDeletedYn(id, "N")
                 .orElseThrow(() -> new BusinessException(ErrorCode.RENTAL_COMPANY_NOT_FOUND, "rentalCompanyId=" + id));
 
-        r.setDeletedYn("Y");
-        r.setActiveYn("N");
-        r.setDeletedAt(LocalDateTime.now());
-
+        r.deleteEntity();
         return ApiResponse.ok("임대업체가 삭제되었습니다.", null);
     }
 
@@ -95,7 +84,7 @@ public class RentalCompanyService {
         RentalCompany r = rentalCompanyRepository.findByRentalCompanyIdAndDeletedYn(id, "N")
                 .orElseThrow(() -> new BusinessException(ErrorCode.RENTAL_COMPANY_NOT_FOUND, "rentalCompanyId=" + id));
 
-        r.setActiveYn(normalizeYnNullable(activeYn));
+        r.changeActivation(normalizeYnNullable(activeYn));
         return ApiResponse.ok("사용 여부가 변경되었습니다.", null);
     }
 }

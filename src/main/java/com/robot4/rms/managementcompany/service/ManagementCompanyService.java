@@ -12,8 +12,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
-
 import static com.robot4.rms.global.util.TextUtils.*;
 
 @Service
@@ -62,15 +60,7 @@ public class ManagementCompanyService {
         ManagementCompany m = managementCompanyRepository.findByManagementCompanyIdAndDeletedYn(id, "N")
                 .orElseThrow(() -> new BusinessException(ErrorCode.MANAGEMENT_COMPANY_NOT_FOUND));
 
-        if (request.companyName() != null) m.setCompanyName(normalize(request.companyName()));
-        if (request.businessRegistrationNo() != null) m.setBusinessRegistrationNo(normalize(request.businessRegistrationNo()));
-        if (request.representativePhone() != null) m.setRepresentativePhone(normalize(request.representativePhone()));
-        if (request.address() != null) m.setAddress(normalize(request.address()));
-        if (request.addressDetail() != null) m.setAddressDetail(normalize(request.addressDetail()));
-        if (request.zipCode() != null) m.setZipCode(normalize(request.zipCode()));
-        if (request.activeYn() != null) m.setActiveYn(normalizeYnNullable(request.activeYn()));
-        if (request.remark() != null) m.setRemark(normalize(request.remark()));
-
+        m.updateInfo(request, normalizeYnNullable(request.activeYn()));
         return ApiResponse.ok("관리업체 정보가 수정되었습니다.", null);
     }
 
@@ -79,10 +69,7 @@ public class ManagementCompanyService {
         ManagementCompany m = managementCompanyRepository.findByManagementCompanyIdAndDeletedYn(id, "N")
                 .orElseThrow(() -> new BusinessException(ErrorCode.MANAGEMENT_COMPANY_NOT_FOUND));
 
-        m.setDeletedYn("Y");
-        m.setActiveYn("N");
-        m.setDeletedAt(LocalDateTime.now());
-
+        m.deleteEntity();
         return ApiResponse.ok("관리업체가 삭제되었습니다.", null);
     }
 
@@ -91,7 +78,7 @@ public class ManagementCompanyService {
         ManagementCompany m = managementCompanyRepository.findByManagementCompanyIdAndDeletedYn(id, "N")
                 .orElseThrow(() -> new BusinessException(ErrorCode.MANAGEMENT_COMPANY_NOT_FOUND));
 
-        m.setActiveYn(normalizeYnNullable(activeYn));
+        m.changeActivation(normalizeYnNullable(activeYn));
         return ApiResponse.ok("사용 여부가 변경되었습니다.", null);
     }
 }

@@ -1,19 +1,18 @@
 package com.robot4.rms.rentalcompany.entity;
 
+import com.robot4.rms.rentalcompany.dto.RentalCompanyUpdateRequest;
+import com.robot4.rms.global.entity.BaseEntity;
 import jakarta.persistence.*;
 import lombok.*;
-import org.hibernate.annotations.CreationTimestamp;
-import org.hibernate.annotations.UpdateTimestamp;
 import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "rental_company")
 @Getter
-@Setter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor
 @Builder
-public class RentalCompany {
+public class RentalCompany extends BaseEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -44,14 +43,6 @@ public class RentalCompany {
     @Column(name = "remark", columnDefinition = "TEXT")
     private String remark;
 
-    @CreationTimestamp
-    @Column(name = "created_at", updatable = false)
-    private LocalDateTime createdAt;
-
-    @UpdateTimestamp
-    @Column(name = "updated_at")
-    private LocalDateTime updatedAt;
-
     @Column(name = "deleted_yn", length = 1)
     @Builder.Default
     private String deletedYn = "N";
@@ -62,4 +53,25 @@ public class RentalCompany {
     @Column(name = "active_yn", length = 1)
     @Builder.Default
     private String activeYn = "Y";
+
+    public void updateInfo(RentalCompanyUpdateRequest request, String normalizedActiveYn) {
+        if (request.companyName() != null) this.companyName = request.companyName();
+        if (request.businessRegistrationNo() != null) this.businessRegistrationNo = request.businessRegistrationNo();
+        if (request.representativePhone() != null) this.representativePhone = request.representativePhone();
+        if (request.address() != null) this.address = request.address();
+        if (request.addressDetail() != null) this.addressDetail = request.addressDetail();
+        if (request.zipCode() != null) this.zipCode = request.zipCode();
+        if (normalizedActiveYn != null) this.activeYn = normalizedActiveYn;
+        if (request.remark() != null) this.remark = request.remark();
+    }
+
+    public void deleteEntity() {
+        this.deletedYn = "Y";
+        this.activeYn = "N";
+        this.deletedAt = LocalDateTime.now();
+    }
+
+    public void changeActivation(String activeYn) {
+        if (activeYn != null) this.activeYn = activeYn;
+    }
 }
