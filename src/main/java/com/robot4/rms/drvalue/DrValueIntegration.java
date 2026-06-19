@@ -62,9 +62,10 @@ public class DrValueIntegration {
         long count = reportCount.incrementAndGet();
 
         try {
+            // CRLF_INJECTION_LOGS: 외부 수신값은 s()로 sanitize 후 로그 출력
             log.info("[DrValue REPORT 수신] #{} deviceNo={}, battery={}, step={}, breath={}, lat={}, lng={}",
                     count,
-                    report.deviceId(),
+                    s(report.deviceId()),
                     report.battery(),
                     report.stepCount(),
                     report.breathRate(),
@@ -76,7 +77,7 @@ public class DrValueIntegration {
                     deviceRentalRepository.findCurrentRentalByDeviceNoForDrValue(report.deviceId());
 
             if (rentalOpt.isEmpty()) {
-                log.warn("[DrValue REPORT 무시] 현재 진행 중인 임대가 없습니다. deviceNo={}", report.deviceId());
+                log.warn("[DrValue REPORT 무시] 현재 진행 중인 임대가 없습니다. deviceNo={}", s(report.deviceId()));
                 return;
             }
 
@@ -100,7 +101,7 @@ public class DrValueIntegration {
             biometricService.receiveCurrentStatus(request);
 
             log.info("[DrValue REPORT 저장 완료] deviceNo={}, deviceId={}, rentalId={}, userId={}",
-                    report.deviceId(),
+                    s(report.deviceId()),
                     rental.getDeviceId(),
                     rental.getRentalId(),
                     rental.getUserId()
@@ -108,11 +109,11 @@ public class DrValueIntegration {
         } catch (BusinessException e) {
             log.warn("[DrValue REPORT 처리 실패] message={}, deviceNo={}",
                     e.getMessage(),
-                    report.deviceId()
+                    s(report.deviceId())
             );
         } catch (Exception e) {
             log.error("[DrValue REPORT 처리 중 알 수 없는 오류] deviceNo={}",
-                    report.deviceId(),
+                    s(report.deviceId()),
                     e
             );
         }
@@ -122,15 +123,16 @@ public class DrValueIntegration {
         long count = poweronCount.incrementAndGet();
 
         try {
+            // CRLF_INJECTION_LOGS: 외부 수신값은 s()로 sanitize 후 로그 출력
             log.info("[DrValue POWERON 수신] #{} deviceNo={}, model={}, firmware={}",
                     count,
-                    poweron.deviceId(),
-                    poweron.modelName(),
-                    poweron.firmwareVersion()
+                    s(poweron.deviceId()),
+                    s(poweron.modelName()),
+                    s(poweron.firmwareVersion())
             );
         } catch (Exception e) {
             log.error("[DrValue POWERON 처리 중 알 수 없는 오류] deviceNo={}",
-                    poweron.deviceId(),
+                    s(poweron.deviceId()),
                     e
             );
         }
@@ -140,11 +142,12 @@ public class DrValueIntegration {
         long count = emergencyCount.incrementAndGet();
 
         try {
+            // CRLF_INJECTION_LOGS: 외부 수신값은 s()로 sanitize 후 로그 출력
             log.warn("[DrValue EMERGENCY 수신] #{} deviceNo={}, type={}, label={}, lat={}, lng={}",
                     count,
-                    emergency.deviceId(),
+                    s(emergency.deviceId()),
                     emergency.emergencyType(),
-                    emergency.emergencyLabel(),
+                    s(emergency.emergencyLabel()),
                     emergency.gpsLatitude(),
                     emergency.gpsLongitude()
             );
@@ -153,7 +156,7 @@ public class DrValueIntegration {
                     deviceRentalRepository.findCurrentRentalByDeviceNoForDrValue(emergency.deviceId());
 
             if (rentalOpt.isEmpty()) {
-                log.warn("[DrValue EMERGENCY 무시] 현재 진행 중인 임대가 없습니다. deviceNo={}", emergency.deviceId());
+                log.warn("[DrValue EMERGENCY 무시] 현재 진행 중인 임대가 없습니다. deviceNo={}", s(emergency.deviceId()));
                 return;
             }
 
@@ -175,7 +178,7 @@ public class DrValueIntegration {
             emergencyService.receiveEmergencyLog(request);
 
             log.warn("[DrValue EMERGENCY 저장 완료] deviceNo={}, deviceId={}, rentalId={}, userId={}",
-                    emergency.deviceId(),
+                    s(emergency.deviceId()),
                     rental.getDeviceId(),
                     rental.getRentalId(),
                     rental.getUserId()
@@ -183,11 +186,11 @@ public class DrValueIntegration {
         } catch (BusinessException e) {
             log.warn("[DrValue EMERGENCY 처리 실패] message={}, deviceNo={}",
                     e.getMessage(),
-                    emergency.deviceId()
+                    s(emergency.deviceId())
             );
         } catch (Exception e) {
             log.error("[DrValue EMERGENCY 처리 중 알 수 없는 오류] deviceNo={}",
-                    emergency.deviceId(),
+                    s(emergency.deviceId()),
                     e
             );
         }
@@ -237,6 +240,15 @@ public class DrValueIntegration {
         }
 
         return (int) value;
+    }
+
+    /**
+     * CRLF_INJECTION_LOGS 방어 — 외부 수신 문자열을 로그에 출력하기 전에 개행/탭 문자를 '_'로 치환.
+     * null이면 빈 문자열 반환.
+     */
+    private String s(String input) {
+        if (input == null) return "";
+        return input.replaceAll("[\r\n\t]", "_");
     }
 
     public long getReportCount() {

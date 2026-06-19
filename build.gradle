@@ -4,6 +4,7 @@ plugins {
     id 'io.spring.dependency-management' version '1.1.7'
     // A06: 의존성 취약점 스캔 — ./gradlew dependencyCheckAnalyze 로 실행
     id 'org.owasp.dependencycheck' version '10.0.4'
+    id 'com.github.spotbugs' version '6.0.9'
 }
 
 group = 'com.robot4'
@@ -24,6 +25,7 @@ repositories {
 dependencyManagement {
     imports {
         mavenBom org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES
+
     }
 }
 dependencies {
@@ -47,6 +49,8 @@ dependencies {
 
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+
+    spotbugsPlugins 'com.h3xstream.findsecbugs:findsecbugs-plugin:1.12.0'
 }
 
 tasks.named('test') {
@@ -67,5 +71,17 @@ dependencyCheck {
         ossIndex {
             enabled = false
         }
+    }
+}
+
+spotbugs {
+    ignoreFailures = true
+    effort = 'max'
+    reportLevel = 'low'
+}
+
+spotbugsMain {
+    reports {
+        html { required = true }
     }
 }
