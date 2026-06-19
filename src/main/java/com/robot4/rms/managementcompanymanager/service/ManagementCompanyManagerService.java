@@ -12,8 +12,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
-
 import static com.robot4.rms.global.util.TextUtils.*;
 
 @Service
@@ -44,7 +42,6 @@ public class ManagementCompanyManagerService {
     @Transactional
     public ApiResponse<Integer> create(ManagementCompanyManagerCreateRequest request) {
         String managerName = requireText(request.managerName(), "담당자명은 필수입니다.");
-        String activeYn = normalizeYn(request.activeYn(), "Y");
 
         ManagementCompanyManager saved = managerRepository.save(ManagementCompanyManager.builder()
                 .managementCompanyId(request.managementCompanyId())
@@ -63,7 +60,9 @@ public class ManagementCompanyManagerService {
         ManagementCompanyManager m = managerRepository.findByManagerIdAndDeletedYn(id, "N")
                 .orElseThrow(() -> new BusinessException(ErrorCode.MANAGEMENT_COMPANY_MANAGER_NOT_FOUND));
 
+        // 엔티티의 updateInfo() 메서드 사용 (setter 대신)
         m.updateInfo(request, normalizeYnNullable(request.activeYn()));
+
         return ApiResponse.ok("담당자 정보가 수정되었습니다.", null);
     }
 
@@ -72,7 +71,9 @@ public class ManagementCompanyManagerService {
         ManagementCompanyManager m = managerRepository.findByManagerIdAndDeletedYn(id, "N")
                 .orElseThrow(() -> new BusinessException(ErrorCode.MANAGEMENT_COMPANY_MANAGER_NOT_FOUND));
 
+        // 엔티티의 deleteEntity() 메서드 사용 (setter 대신)
         m.deleteEntity();
+
         return ApiResponse.ok("담당자가 삭제되었습니다.", null);
     }
 
@@ -81,6 +82,7 @@ public class ManagementCompanyManagerService {
         ManagementCompanyManager m = managerRepository.findByManagerIdAndDeletedYn(id, "N")
                 .orElseThrow(() -> new BusinessException(ErrorCode.MANAGEMENT_COMPANY_MANAGER_NOT_FOUND));
 
+        // 엔티티의 changeActivation() 메서드 사용 (setter 대신)
         m.changeActivation(normalizeYnNullable(activeYn));
         return ApiResponse.ok("사용 여부가 변경되었습니다.", null);
     }

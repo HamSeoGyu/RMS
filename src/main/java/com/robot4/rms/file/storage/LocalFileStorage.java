@@ -5,6 +5,7 @@ import com.robot4.rms.file.entity.StoredFile;
 import com.robot4.rms.global.exception.BusinessException;
 import com.robot4.rms.global.exception.ErrorCode;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
 import org.springframework.http.MediaType;
@@ -21,8 +22,9 @@ import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.Locale;
 import java.util.UUID;
-import lombok.extern.slf4j.Slf4j;
+
 @Slf4j
 @Component
 @RequiredArgsConstructor
@@ -125,21 +127,23 @@ public class LocalFileStorage implements FileStorage {
                     .normalize();
 
             if (!targetPath.startsWith(basePath)) {
-                log.warn("[파일 정리 실패] basePath 밖의 경로입니다. targetPath={}", targetPath);
+                // CRLF_INJECTION_LOGS: Path.toString()은 안전하지만 일관성을 위해 s() 적용
+                log.warn("[파일 정리 실패] basePath 밖의 경로입니다. targetPath={}", s(targetPath.toString()));
                 return;
             }
 
             boolean deleted = Files.deleteIfExists(targetPath);
 
             if (deleted) {
-                log.info("[파일 정리 완료] path={}", targetPath);
+                log.info("[파일 정리 완료] path={}", s(targetPath.toString()));
             } else {
-                log.warn("[파일 정리 생략] 실제 파일이 존재하지 않습니다. path={}", targetPath);
+                log.warn("[파일 정리 생략] 실제 파일이 존재하지 않습니다. path={}", s(targetPath.toString()));
             }
         } catch (Exception e) {
+            // CRLF_INJECTION_LOGS: storedFileName과 e.getMessage()를 s()로 sanitize
             log.warn("[파일 정리 실패] storedFileName={}, message={}",
-                    storeResult.storedFileName(),
-                    e.getMessage()
+                    s(storeResult.storedFileName()),
+                    s(e.getMessage())
             );
         }
     }
@@ -165,7 +169,8 @@ public class LocalFileStorage implements FileStorage {
             return null;
         }
 
-        return originalFileName.substring(lastDotIndex + 1).toLowerCase();
+        // DM_CONVERT_CASE: Locale.ROOT 지정
+        return originalFileName.substring(lastDotIndex + 1).toLowerCase(Locale.ROOT);
     }
 
     private String resolveUploadMimeType(MultipartFile multipartFile) {
@@ -254,5 +259,13 @@ public class LocalFileStorage implements FileStorage {
         }
 
         return MediaType.APPLICATION_OCTET_STREAM_VALUE;
+    }
+
+    /**
+     * CRLF_INJECTION_LOGS 방어 — 외부 수신 문자열을 로그에 출력하기 전에 개행/탭 문자를 '_'로 치환.
+     */
+    private String s(String input) {
+        if (input == null) return "";
+        return input.replaceAll("[\r\n\t]", "_");
     }
 }

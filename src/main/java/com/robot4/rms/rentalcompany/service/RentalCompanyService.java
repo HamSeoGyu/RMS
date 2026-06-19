@@ -12,8 +12,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
-
 import static com.robot4.rms.global.util.TextUtils.*;
 
 @Service
@@ -46,7 +44,6 @@ public class RentalCompanyService {
     @Transactional
     public ApiResponse<Integer> create(RentalCompanyCreateRequest request) {
         String companyName = requireText(request.companyName(), "업체명은 필수입니다.");
-        String activeYn = normalizeYn(request.activeYn(), "Y");
 
         RentalCompany saved = rentalCompanyRepository.save(RentalCompany.builder()
                 .managementCompanyId(request.managementCompanyId())
@@ -66,7 +63,9 @@ public class RentalCompanyService {
         RentalCompany r = rentalCompanyRepository.findByRentalCompanyIdAndDeletedYn(id, "N")
                 .orElseThrow(() -> new BusinessException(ErrorCode.RENTAL_COMPANY_NOT_FOUND, "rentalCompanyId=" + id));
 
+        // 엔티티의 updateInfo() 메서드 사용 (setter 대신)
         r.updateInfo(request, normalizeYnNullable(request.activeYn()));
+
         return ApiResponse.ok("임대업체 정보가 수정되었습니다.", null);
     }
 
@@ -75,7 +74,9 @@ public class RentalCompanyService {
         RentalCompany r = rentalCompanyRepository.findByRentalCompanyIdAndDeletedYn(id, "N")
                 .orElseThrow(() -> new BusinessException(ErrorCode.RENTAL_COMPANY_NOT_FOUND, "rentalCompanyId=" + id));
 
+        // 엔티티의 deleteEntity() 메서드 사용 (setter 대신)
         r.deleteEntity();
+
         return ApiResponse.ok("임대업체가 삭제되었습니다.", null);
     }
 
@@ -84,6 +85,7 @@ public class RentalCompanyService {
         RentalCompany r = rentalCompanyRepository.findByRentalCompanyIdAndDeletedYn(id, "N")
                 .orElseThrow(() -> new BusinessException(ErrorCode.RENTAL_COMPANY_NOT_FOUND, "rentalCompanyId=" + id));
 
+        // 엔티티의 changeActivation() 메서드 사용 (setter 대신)
         r.changeActivation(normalizeYnNullable(activeYn));
         return ApiResponse.ok("사용 여부가 변경되었습니다.", null);
     }

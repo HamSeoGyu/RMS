@@ -40,9 +40,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                             .setAuthentication(authentication);
                 }
             } catch (Exception e) {
+                // CRLF_INJECTION_LOGS: URI와 메시지는 s()로 sanitize
                 log.warn("JWT 토큰 검증 실패. uri={}, message={}",
-                        request.getRequestURI(),
-                        e.getMessage()
+                        s(request.getRequestURI()),
+                        s(e.getMessage())
                 );
 
                 SecurityContextHolder.clearContext();
@@ -61,5 +62,13 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         }
 
         return null;
+    }
+
+    /**
+     * CRLF_INJECTION_LOGS 방어 — 외부 수신 문자열을 로그에 출력하기 전에 개행/탭 문자를 '_'로 치환.
+     */
+    private String s(String input) {
+        if (input == null) return "";
+        return input.replaceAll("[\r\n\t]", "_");
     }
 }

@@ -12,6 +12,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import java.net.URI;
+import java.util.Locale;
 import java.util.Set;
 
 @Configuration
@@ -52,7 +53,8 @@ public class DrValueClientConfig {
             throw new BusinessException(ErrorCode.INVALID_REQUEST, "DrValue brokerUrl이 설정되지 않았습니다.");
         }
         try {
-            String scheme = brokerUrl.split(":")[0].toLowerCase();
+            // DM_CONVERT_CASE: Locale.ROOT 지정
+            String scheme = brokerUrl.split(":")[0].toLowerCase(Locale.ROOT);
             if (!ALLOWED_BROKER_SCHEMES.contains(scheme)) {
                 throw new BusinessException(ErrorCode.INVALID_REQUEST,
                         "허용되지 않은 brokerUrl 프로토콜입니다: " + scheme);
@@ -70,7 +72,8 @@ public class DrValueClientConfig {
         }
         try {
             URI uri = URI.create(restApiUrl);
-            String scheme = uri.getScheme() == null ? "" : uri.getScheme().toLowerCase();
+            // DM_CONVERT_CASE: Locale.ROOT 지정
+            String scheme = uri.getScheme() == null ? "" : uri.getScheme().toLowerCase(Locale.ROOT);
 
             if (!ALLOWED_REST_API_SCHEMES.contains(scheme)) {
                 throw new BusinessException(ErrorCode.INVALID_REQUEST,

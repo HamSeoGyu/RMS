@@ -107,8 +107,9 @@ public class DrValueIntegration {
                     rental.getUserId()
             );
         } catch (BusinessException e) {
+            // CRLF_INJECTION_LOGS: e.getMessage()도 s()로 sanitize
             log.warn("[DrValue REPORT 처리 실패] message={}, deviceNo={}",
-                    e.getMessage(),
+                    s(e.getMessage()),
                     s(report.deviceId())
             );
         } catch (Exception e) {
@@ -184,8 +185,9 @@ public class DrValueIntegration {
                     rental.getUserId()
             );
         } catch (BusinessException e) {
+            // CRLF_INJECTION_LOGS: e.getMessage()도 s()로 sanitize
             log.warn("[DrValue EMERGENCY 처리 실패] message={}, deviceNo={}",
-                    e.getMessage(),
+                    s(e.getMessage()),
                     s(emergency.deviceId())
             );
         } catch (Exception e) {
@@ -219,47 +221,28 @@ public class DrValueIntegration {
     private Integer toBatteryLevel(double battery) {
         int value = (int) Math.round(battery);
 
-        if (value < 0) {
-            return 0;
-        }
-
-        if (value > 100) {
-            return 100;
-        }
+        if (value < 0) return 0;
+        if (value > 100) return 100;
 
         return value;
     }
 
     private Integer toIntegerSafely(long value) {
-        if (value > Integer.MAX_VALUE) {
-            return Integer.MAX_VALUE;
-        }
-
-        if (value < Integer.MIN_VALUE) {
-            return Integer.MIN_VALUE;
-        }
+        if (value > Integer.MAX_VALUE) return Integer.MAX_VALUE;
+        if (value < Integer.MIN_VALUE) return Integer.MIN_VALUE;
 
         return (int) value;
     }
 
     /**
      * CRLF_INJECTION_LOGS 방어 — 외부 수신 문자열을 로그에 출력하기 전에 개행/탭 문자를 '_'로 치환.
-     * null이면 빈 문자열 반환.
      */
     private String s(String input) {
         if (input == null) return "";
         return input.replaceAll("[\r\n\t]", "_");
     }
 
-    public long getReportCount() {
-        return reportCount.get();
-    }
-
-    public long getPoweronCount() {
-        return poweronCount.get();
-    }
-
-    public long getEmergencyCount() {
-        return emergencyCount.get();
-    }
+    public long getReportCount() { return reportCount.get(); }
+    public long getPoweronCount() { return poweronCount.get(); }
+    public long getEmergencyCount() { return emergencyCount.get(); }
 }

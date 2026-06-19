@@ -16,13 +16,14 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.multipart.MultipartFile;
-
-import static com.robot4.rms.global.util.TextUtils.*;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.util.Locale;
 import java.util.Set;
+
+import static com.robot4.rms.global.util.TextUtils.*;
 
 @Service
 @Transactional(readOnly = true)
@@ -74,7 +75,6 @@ public class StoredFileService {
         StoredFile file = findManualFile(manualFileId);
         return ManualFileResponse.from(file);
     }
-
 
     @Transactional
     public ManualFileCommandResponse uploadManualFile(
@@ -200,9 +200,10 @@ public class StoredFileService {
             throw new BusinessException(ErrorCode.INVALID_ORIGINAL_FILE_NAME);
         }
 
+        // DM_CONVERT_CASE: Locale.ROOT 지정
         String extension = originalFileName
                 .substring(originalFileName.lastIndexOf('.') + 1)
-                .toLowerCase();
+                .toLowerCase(Locale.ROOT);
 
         if (!ALLOWED_MANUAL_EXTENSIONS.contains(extension)) {
             throw new BusinessException(ErrorCode.INVALID_REQUEST,

@@ -25,7 +25,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 @Slf4j
 public class LoginRateLimitFilter extends OncePerRequestFilter {
 
-    private static final String LOGIN_PATH = "/api/auth/login";
+    private static final String LOGIN_PATH    = "/api/auth/login";
     private static final int    MAX_ATTEMPTS  = 10;
     private static final long   WINDOW_MILLIS = 60_000L; // 1분
 
@@ -50,7 +50,8 @@ public class LoginRateLimitFilter extends OncePerRequestFilter {
         AttemptBucket bucket = buckets.computeIfAbsent(clientIp, k -> new AttemptBucket());
 
         if (!bucket.tryAcquire()) {
-            log.warn("[RATE LIMIT] 로그인 시도 초과. ip={}", clientIp);
+            // CRLF_INJECTION_LOGS: 클라이언트 IP는 외부 입력이므로 s()로 sanitize
+            log.warn("[RATE LIMIT] 로그인 시도 초과. ip={}", s(clientIp));
             writeRateLimitResponse(response);
             return;
         }
@@ -76,6 +77,14 @@ public class LoginRateLimitFilter extends OncePerRequestFilter {
         );
 
         response.getWriter().write(body);
+    }
+
+    /**
+     * CRLF_INJECTION_LOGS 방어 — 외부 수신 문자열을 로그에 출력하기 전에 개행/탭 문자를 '_'로 치환.
+     */
+    private String s(String input) {
+        if (input == null) return "";
+        return input.replaceAll("[\r\n\t]", "_");
     }
 
     /** IP별 슬라이딩 윈도우 카운터 */
