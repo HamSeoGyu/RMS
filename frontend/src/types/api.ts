@@ -93,6 +93,7 @@ export interface RentalCenterCountResponse {
   centerName: string;
   totalDeviceCount: number;
   rentedDeviceCount: number;
+  availableDeviceCount: number;
 }
 
 export interface RentalListItem {

@@ -59,8 +59,12 @@ public class RentalService {
                 .mapToLong(row -> row.getRentedDeviceCount() == null ? 0L : row.getRentedDeviceCount())
                 .sum();
 
+        long availableDeviceCount = rows.stream()
+                .mapToLong(row -> row.getAvailableDeviceCount() == null ? 0L : row.getAvailableDeviceCount())
+                .sum();
+
         List<RentalCenterCountResponse> result = new ArrayList<>();
-        result.add(new RentalCenterCountResponse(null, "전체", totalDeviceCount, rentedDeviceCount));
+        result.add(new RentalCenterCountResponse(null, "전체", totalDeviceCount, rentedDeviceCount, availableDeviceCount));
 
         rows.stream()
                 .map(RentalCenterCountResponse::from)

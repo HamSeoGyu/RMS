@@ -131,13 +131,13 @@ export default function RentalsPage() {
             label="가용률"
             value={
               overall && overall.totalDeviceCount > 0
-                ? `${Math.round((1 - overall.rentedDeviceCount / overall.totalDeviceCount) * 100)}%`
+                ? `${Math.round((overall.availableDeviceCount / overall.totalDeviceCount) * 100)}%`
                 : "-"
             }
             icon={Activity}
             tone="default"
             loading={countQuery.isLoading}
-            hint="(전체 - 임대중) / 전체"
+            hint="임대가능 / 전체"
           />
         </div>
 

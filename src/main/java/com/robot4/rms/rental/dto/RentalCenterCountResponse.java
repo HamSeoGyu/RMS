@@ -6,14 +6,16 @@ public record RentalCenterCountResponse(
         Integer centerId,
         String centerName,
         long totalDeviceCount,
-        long rentedDeviceCount
+        long rentedDeviceCount,
+        long availableDeviceCount
 ) {
     public static RentalCenterCountResponse from(RentalCenterCountRow row) {
         return new RentalCenterCountResponse(
                 row.getCenterId(),
                 row.getCenterName(),
                 safe(row.getTotalDeviceCount()),
-                safe(row.getRentedDeviceCount())
+                safe(row.getRentedDeviceCount()),
+                safe(row.getAvailableDeviceCount())
         );
     }
 

@@ -190,9 +190,9 @@ export default function BiometricPage() {
                     <TableHead>사용자</TableHead>
                     <TableHead className="text-right">배터리</TableHead>
                     <TableHead>최근 사용</TableHead>
-                    <TableHead className="text-right">사용시간/일</TableHead>
-                    <TableHead className="text-right">호흡수/일</TableHead>
-                    <TableHead className="text-right">걸음수/일</TableHead>
+                    <TableHead className="text-right">일일 사용시간(분)</TableHead>
+                    <TableHead className="text-right">평균 호흡수(회/분)</TableHead>
+                    <TableHead className="text-right">일일 걸음수</TableHead>
                     <TableHead>응급</TableHead>
                     <TableHead>최근 위치</TableHead>
                   </TableRow>

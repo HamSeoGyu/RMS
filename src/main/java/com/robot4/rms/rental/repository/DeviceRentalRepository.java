@@ -20,7 +20,8 @@ public interface DeviceRentalRepository extends JpaRepository<DeviceRental, Long
                 c.center_id as centerId,
                 c.center_name as centerName,
                 count(d.device_id) as totalDeviceCount,
-                sum(case when d.rental_availability_cd = 'RENTED' then 1 else 0 end) as rentedDeviceCount
+                sum(case when d.rental_availability_cd = 'RENTED' then 1 else 0 end) as rentedDeviceCount,
+                sum(case when d.rental_availability_cd = 'AVAILABLE' then 1 else 0 end) as availableDeviceCount
             from center c
             left join device d
                    on d.center_id = c.center_id

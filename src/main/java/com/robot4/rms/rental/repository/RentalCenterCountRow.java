@@ -9,4 +9,6 @@ public interface RentalCenterCountRow {
     Long getTotalDeviceCount();
 
     Long getRentedDeviceCount();
+
+    Long getAvailableDeviceCount();
 }
